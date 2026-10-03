@@ -1,0 +1,45 @@
+# Build outputs
+drivers/jmrtd/target/
+*.jar
+!drivers/jmrtd/pom.xml
+
+# Go
+/bin/
+*.exe
+*.test
+
+# Python
+.venv/
+.venv-pa-regen/
+__pycache__/
+*.pyc
+
+# Run output
+logs/
+*.log
+
+# Published artifact pointers
+artifacts/*
+!artifacts/.gitkeep
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Vendor (cloned by scripts/bootstrap-vendor.sh)
+../_vendor/
+
+# Compiled Java probes
+*.class
+
+
+# .NET driver build output
+drivers/dotnet/bin/
+drivers/dotnet/obj/
+
+# Dart driver
+drivers/dart/.dart_tool/
+drivers/dart/pubspec.lock
+drivers/dart/build/
