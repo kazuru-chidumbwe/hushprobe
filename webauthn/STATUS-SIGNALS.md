@@ -17,3 +17,12 @@ The observations are derived in `webauthn/run.py` (`observe`, `STATUS_FIELDS`); 
 **Arms.** One caller choice is measured: webauthn4j offers two ways to build its manager, and the non-strict factory replaces the attestation statement verifiers with ones that do not verify. Every other library is called with its defaults and with user verification required, which is the relying-party policy that makes 7.1 step 16 and 7.2 step 17 mandatory.
 
 **Expectations.** Expectations for an evaluation run are derived from each library's source at the pinned version, written to a file with the source reason for every entry, and committed before that run; the run is verified against the file with `python3 webauthn/run.py --expectations FILE`. The rule above is frozen with this file.
+
+**Separate faults (8 October 2026, before any separate run and before expectations).** The fault sets in `run.py` extend to the 11 separate faults (SEPARATE-DESIGN.md) by the rule above, with no new field:
+
+- `verified` (simplewebauthn) covers every registration and authentication fault.
+- `isSuccess` (java-webauthn-server) covers every authentication fault.
+- `CloneWarning` (go-webauthn) and `isSignatureCounterValid` (java-webauthn-server) also cover A-CNTEQ. That fault violates the same counter check (7.2 steps 22 and 23) as A-CNT.
+- The UV fields stay limited to R-UV and A-UV. In R-UPUV and A-UPUV the UV flag is set, so a true `user_verified` says nothing about user presence.
+
+A separate arm `lib@release` uses the fields of `lib`.
