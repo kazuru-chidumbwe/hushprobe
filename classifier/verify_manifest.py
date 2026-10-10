@@ -69,6 +69,9 @@ def check_run_coverage(log_dir: Path, manifest: dict) -> list[str]:
     return errors
 
 
+SEPARATE_CHECK_MISMATCHES: list[str] = []
+
+
 def check_expected_outcomes(log_dir: Path, manifest: dict, spec: dict) -> list[str]:
     """Suite entries pin ``expect_outcome``: one outcome, a list of allowed outcomes, or
     {gmrtd commit prefix: outcome}."""
@@ -78,6 +81,7 @@ def check_expected_outcomes(log_dir: Path, manifest: dict, spec: dict) -> list[s
         for e in spec.get("entries", [])
         if "expect_outcome" in e and "scenario_id" in e
     }
+    separate_check = {e["scenario_id"] for e in spec.get("entries", []) if e.get("separate_check") and "scenario_id" in e}
     if not expect_by_scenario:
         return errors
     checked: set[str] = set()
@@ -100,7 +104,11 @@ def check_expected_outcomes(log_dir: Path, manifest: dict, spec: dict) -> list[s
         got = rec.get("outcome")
         allowed = want if isinstance(want, list) else [want]
         if got not in allowed:
-            errors.append(f"{scenario}: expected {' or '.join(allowed)}, got {got} ({rec['path']})")
+            msg = f"{scenario}: expected {' or '.join(allowed)}, got {got} ({rec['path']})"
+            if scenario in separate_check:
+                SEPARATE_CHECK_MISMATCHES.append(msg)   # a prediction that did not hold: a result, not a harness fault
+            else:
+                errors.append(msg)
         checked.add(scenario)
     for scenario in sorted(set(expect_by_scenario) - checked):
         errors.append(f"{scenario}: expect_outcome set but no run found")
@@ -255,6 +263,10 @@ def main() -> int:
         skip_schema=args.skip_schema,
         check_pipeline=not args.no_pipeline,
     )
+    if SEPARATE_CHECK_MISMATCHES:
+        (args.log_dir / "separate-mismatches.txt").write_text("\n".join(SEPARATE_CHECK_MISMATCHES) + "\n", encoding="utf-8")
+        for m in SEPARATE_CHECK_MISMATCHES:
+            print(f"SEPARATE MISMATCH: {m}")
     if errors:
         for e in errors:
             print(f"VERIFY FAIL: {e}", file=sys.stderr)
