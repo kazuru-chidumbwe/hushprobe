@@ -53,3 +53,6 @@ webauthn/drivers/dotnet/obj/
 webauthn/drivers/dotnet/out/
 
 
+
+# real-chip profiles carry a real MRZ: generated on the run host only
+profiles/real/local/
