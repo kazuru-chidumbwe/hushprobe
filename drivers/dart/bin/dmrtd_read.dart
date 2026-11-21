@@ -288,7 +288,8 @@ Future<Map<String, Object?>> _provenance(String root, String profilePath, Map<St
         ? Platform.environment['EMRTD_HARNESS_COMMIT']!.trim()
         : (await git(root, ['rev-parse', 'HEAD']) ?? 'unknown'),
     'harness_dirty': ((await git(root, ['status', '--porcelain', '--untracked-files=no'])) ?? '').isNotEmpty,
-    'dmrtd_commit': await git('$root/../_vendor/dmrtd', ['rev-parse', 'HEAD']),
+    // CBO_DMRTD_DIR names the dmrtd checkout a second build of this driver was compiled against (T21 PR #53 arm).
+    'dmrtd_commit': await git(Platform.environment['CBO_DMRTD_DIR'] ?? '$root/../_vendor/dmrtd', ['rev-parse', 'HEAD']),
     'dart_version': Platform.version.split(' ').first,
     'profile_path': rel,
     'profile_sha256': await _sha256(full),
