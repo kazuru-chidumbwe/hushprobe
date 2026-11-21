@@ -1,0 +1,5 @@
+# Pinned inputs of the TLS arm (sourced by tls/build.sh). SHA-256 values match the release notes.
+MBEDTLS_362_SHA256=8b54fb9bcf4d5a7078028e0520acddefb7900b3e66fec7f7175bb5b7d85ccdca
+MBEDTLS_368_SHA256=bc54b818e87f49c0b3281dd85d24adaede0e63b4e822e3fbd49c005a38b9595b
+# System packages (Debian 13): openssl 3.5.7-1~deb13u3 (libssl-dev), libgnutls28-dev 3.8.9-3+deb13u4,
+# python3 3.13.5; Go 1.26.5 (/usr/local/go); OpenJDK 21.0.12; Node.js 24.21.0 and .NET SDK 10.0.401 in _vendor.

@@ -1,0 +1,11 @@
+[package]
+name = "cbo-rustls-driver"
+version = "1.0.0"
+edition = "2021"
+
+[dependencies]
+rustls = { version = "=0.23.46", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+serde_json = "1"
+
+[profile.release]
+debug = false

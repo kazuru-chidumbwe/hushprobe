@@ -56,3 +56,8 @@ webauthn/drivers/dotnet/out/
 
 # real-chip profiles carry a real MRZ: generated on the run host only
 profiles/real/local/
+
+# TLS arm build outputs
+tls/drivers/rust/target/
+tls/drivers/dotnet/bin/
+tls/drivers/dotnet/obj/
