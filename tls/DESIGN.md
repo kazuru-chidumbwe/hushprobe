@@ -1,6 +1,6 @@
-# TLS arm: server certificate verification in TLS client libraries
+# TLS domain: server certificate verification in TLS client libraries
 
-Third domain for the caller-boundary oracle, written 21 November 2026 before any fault run. The oracle is `classifier/observability.py`, unchanged since`f9f253d` (SHA-256 `e29e03eca5bfd6b935453a5bac7af68a6449564ede074e284c6156e4014a1bb9`, `classifier/ORACLE-NOTE.md`). Everything specific to TLS is in this folder: the fault peer, the drivers, the status-field rule and the runner.
+The third domain of HushProbe, after eMRTD and WebAuthn. The oracle is `classifier/observability.py`, shared by all domains; `tls/run.py` checks its SHA-256 before a run. Everything specific to TLS is in this folder: the fault peer, the drivers, the status-field rule and the runner.
 
 ## Why TLS
 
@@ -86,24 +86,20 @@ The five observations are those of the other domains:
 - `failed`: `returned_error` or `status_signal`.
 - `succeeded`: the handshake completed and no counted field records a failure.
 
-Rule fixed with this file, as in `webauthn/STATUS-SIGNALS.md`.
+## Running
 
-## Expectations
+```
+hushprobe doctor --component tls                   # toolchains and bin/tls
+hushprobe run tls                                  # every arm by every case
+hushprobe run tls --arm openssl-none --case T-EXP  # one run
+hushprobe run tls --record-expectations tls-baseline.json
+hushprobe run tls --expect tls-baseline.json --junit tls.xml
+```
 
-1. Pilot: P-OK and P-WILD only, on every arm, to check the plumbing. No fault case runs before step 2.
-2. Expectations: for every (arm, case) pair, the expected outcome and its reason from the pinned release's source, in `tls/expectations.json`, committed before the first fault run.
-3. Reference run: all 23 arms by 19 cases, twice (the second pass checks determinism), at one clean harness commit; `tls/run.py --expectations tls/expectations.json` scores the run and lists every mismatch. A mismatch is reported as a result and traced to its cause in the source; expectations are not edited after the run.
+`tls/build.sh` builds the peer and the drivers into `bin/tls`. `tls/run.py` writes one JSON line per run to
+`results.jsonl` (driver record, peer report, observations, outcome) and `RUN.json` (commit, oracle hash, binaries,
+PKI manifest). With `--passes 2` every (arm, case) pair runs twice, which checks that the outcome is deterministic.
 
-## Baselines on the same runs
-
-Three other ways of reading the same runs, each computed from the recorded observations by `tls/baselines.py`:
-
-- **Any error**: a failure is reported if the connect call returned an error.
-- **Accept or reject differential** (as in differential testing of certificate validation): for each case, compare whether the connection was accepted (`app_ok`) across arms; a case is flagged if the arms disagree, and an arm's run counts as reported if it rejected.
-- **Error-code specification**: a failure is reported if any library function in the caller's path returned a value its documentation lists as an error or failure value, whether or not the caller's control flow must handle it (the specification idea of error-handling checkers, applied to the runs). For the arms above this is `returned_error` or a counted status field.
-
-The question is which of the oracle's three outcomes each reading can tell apart.
-
-## Limits stated here once
+## Limits
 
 Revocation by CRL or OCSP fetch is not injected (no network responder). Trust stores are the test root only, so platform trust stores and their policies are not measured. One TLS stack (Go) plays the server.

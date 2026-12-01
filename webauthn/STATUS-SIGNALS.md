@@ -1,6 +1,6 @@
-# WebAuthn arm: what each library tells its caller, and which fields count as a status signal
+# WebAuthn: what each library tells its caller, and which fields count as a status signal
 
-The observations are derived in `webauthn/run.py` (`observe`, `STATUS_FIELDS`); the oracle is `classifier/observability.py`, unchanged since`f9f253d`.
+The observations are derived in `webauthn/run.py` (`observe`, `STATUS_FIELDS`); the oracle is `classifier/observability.py`.
 
 **Rule.** A field of the result a library returns counts as a status signal for a fault only if its value alone states that the property the violated step enforces did not hold. A raw value that the caller would have to compare with something else does not count: a new signature count that must be compared with the stored count, or a BS flag that must be compared with the BE flag. `returned_error` is an exception (Python, JavaScript, Java, C#) or a non-nil error (Go) from the verification call.
 
@@ -16,13 +16,13 @@ The observations are derived in `webauthn/run.py` (`observe`, `STATUS_FIELDS`); 
 
 **Arms.** One caller choice is measured: webauthn4j offers two ways to build its manager, and the non-strict factory replaces the attestation statement verifiers with ones that do not verify. Every other library is called with its defaults and with user verification required, which is the relying-party policy that makes 7.1 step 16 and 7.2 step 17 mandatory.
 
-**Expectations.** Expectations for an evaluation run are derived from each library's source at the pinned version, written to a file with the source reason for every entry, and committed before that run; the run is verified against the file with `python3 webauthn/run.py --expectations FILE`. The rule above is frozen with this file.
+**Expectations.** Expected outcomes are derived from each library's source at the pinned version and written to a file with the source reason for every entry; a run is compared with the file by `hushprobe run webauthn --expect FILE` (or `python3 webauthn/run.py --expectations FILE`). `hushprobe run webauthn --record-expectations FILE` records the outcomes of a run as a baseline for later runs.
 
-**Separate faults (8 October 2026, before any separate run and before expectations).** The fault sets in `run.py` extend to the 11 separate faults (SEPARATE-DESIGN.md) by the rule above, with no new field:
+**Further faults.** The fault sets in `run.py` extend to the further faults (R-UPUV, R-ORIGPORT, R-XORIG, R-NONESTMT, R-ALG, A-UPUV, A-ORIGPORT, A-XORIG, A-UH, A-CRED, A-CNTEQ) by the rule above, with no new field:
 
 - `verified` (simplewebauthn) covers every registration and authentication fault.
 - `isSuccess` (java-webauthn-server) covers every authentication fault.
 - `CloneWarning` (go-webauthn) and `isSignatureCounterValid` (java-webauthn-server) also cover A-CNTEQ. That fault violates the same counter check (7.2 steps 22 and 23) as A-CNT.
 - The UV fields stay limited to R-UV and A-UV. In R-UPUV and A-UPUV the UV flag is set, so a true `user_verified` says nothing about user presence.
 
-A separate arm `lib@release` uses the fields of `lib`.
+An arm `lib@release` (another release of the same library) uses the fields of `lib`.
