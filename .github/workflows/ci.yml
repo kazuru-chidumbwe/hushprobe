@@ -1,0 +1,138 @@
+name: ci
+
+# unit:      the hushprobe command and the oracle in Python, with line coverage
+# go:        Go packages (oracle, harness chip, guard, drivers) at the three gmrtd pins, with coverage
+# emrtd:     every Linux eMRTD driver; oracle vectors in five languages; smoke suite and the two-peer
+#            crosscheck gate through the hushprobe command, with JUnit and SARIF artifacts
+# container: on a version tag, build the image and publish it to ghcr.io
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Tools
+        run: python3 -m pip install --user -q coverage==7.18.0 -r classifier/requirements-verify.txt
+      - name: Tests with coverage
+        run: |
+          python3 -m coverage run --branch --source=hushprobe,classifier -m unittest discover -s tests -v
+          (cd classifier && python3 -m coverage run --branch --data-file=../.coverage.classifier \
+             --source=. -m unittest test_schemas test_observability_vectors -v)
+          python3 -m coverage combine --keep .coverage .coverage.classifier 2>/dev/null || true
+      - name: Coverage summary
+        run: |
+          echo '### Python coverage' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          python3 -m coverage report | tee -a "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+  go:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          path: harness
+      - uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5 # v5.5.0
+        with:
+          go-version: '1.26.10'
+          cache: false
+      - name: Pinned gmrtd sources
+        working-directory: harness
+        run: bash scripts/bootstrap-vendor.sh
+      - name: Tests with coverage at each gmrtd pin
+        working-directory: harness
+        env:
+          GOTOOLCHAIN: local
+        run: |
+          echo '### Go coverage' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          go vet ./...
+          go test -coverprofile=cover-default.out ./...
+          go test -modfile=gomod/gmrtd-8fea245.mod -tags gmrtd_8fea245 -coverprofile=cover-8fea245.out ./...
+          go test -modfile=gomod/gmrtd-b861835.mod -tags gmrtd_b861835 -coverprofile=cover-b861835.out ./...
+          for f in cover-*.out; do echo "$f: $(go tool cover -func="$f" | tail -1)"; done | tee -a "$GITHUB_STEP_SUMMARY"
+          go tool cover -func=cover-default.out | grep -E "simulator/|guard/|classifier/" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+  emrtd:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          path: harness
+      - uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5 # v5.5.0
+        with:
+          go-version: '1.26.10'
+          cache: false
+      - uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - name: Build dependencies for the independent chip
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq autoconf automake libtool pkg-config libssl-dev swig python3-dev gengetopt help2man
+      - name: Pinned library sources and SDKs
+        working-directory: harness
+        run: |
+          bash scripts/bootstrap-vendor.sh
+          bash scripts/install-jmrtd-local.sh
+          bash scripts/bootstrap-passauf.sh
+          bash scripts/bootstrap-vsmartcard.sh
+          bash scripts/bootstrap-dotnet.sh
+          bash scripts/bootstrap-dart.sh
+      - name: Tests in every language (oracle vectors in Go, Python, Java, C# and Dart)
+        working-directory: harness
+        run: make test
+      - name: Toolchain check
+        working-directory: harness
+        run: .venv/bin/hushprobe doctor --suite crosscheck
+      - name: Smoke suite
+        working-directory: harness
+        run: .venv/bin/hushprobe run smoke --log-dir out/smoke --junit out/smoke.xml --sarif out/smoke.sarif
+      - name: Two-peer crosscheck gate
+        working-directory: harness
+        run: .venv/bin/hushprobe crosscheck --log-dir out/crosscheck --junit out/crosscheck.xml
+      - name: Run times
+        if: always()
+        working-directory: harness
+        run: |
+          echo '### Run time' >> "$GITHUB_STEP_SUMMARY"
+          for f in out/*/hushprobe-timing.json; do echo '```' >> "$GITHUB_STEP_SUMMARY"; cat "$f" >> "$GITHUB_STEP_SUMMARY"; echo '```' >> "$GITHUB_STEP_SUMMARY"; done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: hushprobe-results
+          path: harness/out/
+          retention-days: 30
+
+  container:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [unit, go, emrtd]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Build, test and publish the image
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          IMAGE=ghcr.io/kazuru-chidumbwe/hushprobe
+          VERSION="${GITHUB_REF_NAME#v}"
+          docker build --build-arg HARNESS_COMMIT="$GITHUB_SHA" \
+            --label org.opencontainers.image.source=https://github.com/kazuru-chidumbwe/hushprobe \
+            --label org.opencontainers.image.revision="$GITHUB_SHA" \
+            --label org.opencontainers.image.licenses=MIT \
+            -t "$IMAGE:$VERSION" .
+          docker run --rm "$IMAGE:$VERSION"
+          echo "$TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker push "$IMAGE:$VERSION"
