@@ -1,0 +1,67 @@
+name: HushProbe
+description: >-
+  Run a HushProbe suite in CI: inject one failure per case into a security library's peer and check
+  whether the failure reaches the calling application. Writes JUnit XML and SARIF.
+author: Seke Kazuru
+branding:
+  icon: shield
+  color: gray-dark
+
+inputs:
+  suite:
+    description: Suite to run (hushprobe list suites), or webauthn, or tls.
+    default: smoke
+  library:
+    description: Only this library (optional).
+    default: ""
+  arm:
+    description: Only this arm (optional).
+    default: ""
+  case:
+    description: Only this test case (optional).
+    default: ""
+  expect:
+    description: Expectations file in the workspace to compare with (optional; see hushprobe run --expect).
+    default: ""
+  output-dir:
+    description: Directory in the workspace for run records, JUnit XML and SARIF.
+    default: hushprobe-out
+  image:
+    description: HushProbe container image.
+    default: ghcr.io/kazuru-chidumbwe/hushprobe:1.0.0
+
+outputs:
+  junit:
+    description: Path of the JUnit XML file.
+    value: ${{ steps.run.outputs.junit }}
+  sarif:
+    description: Path of the SARIF file.
+    value: ${{ steps.run.outputs.sarif }}
+
+runs:
+  using: composite
+  steps:
+    - id: run
+      shell: bash
+      env:
+        HP_SUITE: ${{ inputs.suite }}
+        HP_LIBRARY: ${{ inputs.library }}
+        HP_ARM: ${{ inputs.arm }}
+        HP_CASE: ${{ inputs.case }}
+        HP_EXPECT: ${{ inputs.expect }}
+        HP_OUT: ${{ inputs.output-dir }}
+        HP_IMAGE: ${{ inputs.image }}
+      run: |
+        set -euo pipefail
+        mkdir -p "$GITHUB_WORKSPACE/$HP_OUT"
+        args=(hushprobe run "$HP_SUITE" --log-dir "/out/records" --junit /out/hushprobe.xml --sarif /out/hushprobe.sarif)
+        if [ -n "$HP_LIBRARY" ]; then args+=(--library "$HP_LIBRARY"); fi
+        if [ -n "$HP_ARM" ]; then args+=(--arm "$HP_ARM"); fi
+        if [ -n "$HP_CASE" ]; then args+=(--case "$HP_CASE"); fi
+        if [ -n "$HP_EXPECT" ]; then args+=(--expect "/caller/$HP_EXPECT"); fi
+        echo "junit=$HP_OUT/hushprobe.xml" >> "$GITHUB_OUTPUT"
+        echo "sarif=$HP_OUT/hushprobe.sarif" >> "$GITHUB_OUTPUT"
+        docker run --rm \
+          -v "$GITHUB_WORKSPACE/$HP_OUT:/out" \
+          -v "$GITHUB_WORKSPACE:/caller:ro" \
+          "$HP_IMAGE" "${args[@]}"

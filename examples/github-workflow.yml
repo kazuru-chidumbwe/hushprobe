@@ -1,0 +1,32 @@
+# Example: run a HushProbe suite in CI with the published image.
+# Copy to .github/workflows/hushprobe.yml. The suite runs against the library releases HushProbe pins
+# (hushprobe list drivers). With "expect", the run fails when an outcome differs from the expectations
+# file; record one first with: hushprobe run pace --library gmrtd --record-expectations FILE.
+name: hushprobe
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  hushprobe:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      # One library, every PACE fault of the harness chip. Drop "expect" for the first run.
+      - uses: kazuru-chidumbwe/hushprobe@v1.0.0
+        id: hushprobe
+        with:
+          suite: pace
+          library: gmrtd
+          expect: hushprobe-expectations.json
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: hushprobe
+          path: hushprobe-out/
