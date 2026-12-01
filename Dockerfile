@@ -1,12 +1,14 @@
-# Reproduction image for the caller-boundary oracle harness.
+# HushProbe container: every toolchain and pinned library source, ready to run.
 #
-#   docker build --build-arg HARNESS_COMMIT=$(git rev-parse HEAD) -t caller-boundary-oracle .
-#   docker run --rm caller-boundary-oracle                       # make smoke: one profile per library, verified
-#   docker run --rm caller-boundary-oracle make evaluate         # every Linux suite, verified
+#   docker build --build-arg HARNESS_COMMIT=$(git rev-parse HEAD) -t hushprobe .
+#   docker run --rm hushprobe                                   # hushprobe run smoke
+#   docker run --rm hushprobe hushprobe list suites
+#   docker run --rm -v "$PWD/out:/out" hushprobe hushprobe run pace --log-dir /out/pace --junit /out/pace.xml
 #
 # Requires network at build time: pinned library sources (gmrtd, emrtd-dotnet, dmrtd, passauf, OpenPACE,
 # vsmartcard) are fetched by the bootstrap scripts, JMRTD 0.8.9 comes from Maven Central and is checked by
-# SHA-256. The same steps as the Linux CI workflow. Synthetic and emulated chips only.
+# SHA-256. The source trees stay in the image under /workspace/_vendor (THIRD-PARTY.md lists their licences;
+# vsmartcard and OpenPACE are GPL). Synthetic and emulated chips only.
 
 FROM eclipse-temurin:17-jdk-jammy
 
@@ -44,6 +46,8 @@ RUN bash scripts/bootstrap-vendor.sh \
     && bash scripts/bootstrap-dotnet.sh \
     && bash scripts/bootstrap-dart.sh \
     && make venv \
-    && go test ./classifier/...
+    && go test ./classifier/... \
+    && .venv/bin/python3 -m hushprobe.runner
 
-CMD ["make", "smoke"]
+ENV PATH="/workspace/hushprobe/.venv/bin:${PATH}"
+CMD ["hushprobe", "run", "smoke"]

@@ -1,0 +1,237 @@
+"""Run a suite and return one CaseRecord per run, with the wall-clock time of each case.
+
+eMRTD suites are manifests (``suites/*.json``): each entry names a driver, a profile and the expected
+outcome. The drivers are built once, every run is timed, and afterwards the existing gates check the
+log directory (``classifier/aggregate.py`` and ``classifier/verify_manifest.py``). WebAuthn and TLS run
+through their own runners (``webauthn/run.py``, ``tls/run.py``), and their rows are read back.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+import time
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Callable, Optional
+
+from hushprobe import records
+from hushprobe.paths import ROOT, VENDOR
+
+_SKIP_FILES = {"artifact-manifest.json", "environment.json", "suite.json"}
+
+
+@dataclass
+class RunResult:
+    suite_id: str
+    log_dir: Path
+    records: list[records.CaseRecord] = field(default_factory=list)
+    errors: list[str] = field(default_factory=list)      # driver failures and gate failures
+    seconds: float = 0.0
+    build_seconds: float = 0.0
+
+    @property
+    def mismatches(self) -> list[records.CaseRecord]:
+        return [r for r in self.records if r.as_expected is False]
+
+    @property
+    def ok(self) -> bool:
+        return not self.errors and not self.mismatches and all(r.outcome != "invalid" for r in self.records)
+
+
+def _source_env() -> None:
+    """Put the pinned SDKs first on PATH, as the bootstrap scripts' .env files describe."""
+    for name in ("vsmartcard.env", "dotnet.env", "dart.env"):
+        f = VENDOR / name
+        if not f.is_file():
+            continue
+        out = subprocess.run(["bash", "-c", f"source '{f}' && env -0"], capture_output=True, text=True)
+        if out.returncode == 0:
+            for item in out.stdout.split("\0"):
+                if "=" in item:
+                    k, v = item.split("=", 1)
+                    os.environ[k] = v
+    os.environ.setdefault("GOTOOLCHAIN", "local")
+    venv = ROOT / ".venv" / "bin"
+    if venv.is_dir() and str(venv) not in os.environ.get("PATH", ""):
+        os.environ["PATH"] = f"{venv}{os.pathsep}{os.environ.get('PATH', '')}"
+
+
+def select(entries: list[dict], library: Optional[str] = None, arm: Optional[str] = None,
+           case: Optional[str] = None) -> list[dict]:
+    def keep(e: dict) -> bool:
+        if library and e["library"] != library:
+            return False
+        if arm and e["variant"] != arm and f"{e['library']}/{e['variant']}" != arm:
+            return False
+        if case and case not in (e.get("test_case"), e.get("scenario_id")):
+            return False
+        return True
+    return [e for e in entries if keep(e)]
+
+
+def build(entries: list[dict]):
+    """Build the drivers these entries need (each build tool skips what is already up to date)."""
+    _source_env()
+    from classifier import run_suite as rs
+    drivers = {e["driver"] for e in entries}
+    go_builds = {(e["command"], e.get("gmrtd_pin", rs.DEFAULT_GMRTD_PIN)) for e in entries if e["driver"] == "go"}
+    go_bins = rs.build_go_bins(ROOT, go_builds) if go_builds else {}
+    jar = rs.ensure_jmrtd_jar(ROOT) if "java" in drivers else None
+    chip = rs.ensure_chip_serve(ROOT) if drivers & {"dotnet", "dart", "java", "rust"} else None
+    dll = rs.ensure_dotnet_driver(ROOT) if "dotnet" in drivers else None
+    dart = rs.ensure_dart_driver(ROOT) if "dart" in drivers else None
+    rust = rs.ensure_rust_driver(ROOT) if "rust" in drivers else None
+    return go_bins, jar, chip, dll, dart, rust
+
+
+def build_all() -> None:
+    """Build every Linux eMRTD driver once (the container image does this at build time)."""
+    from hushprobe import catalogue
+    entries = [e for s in catalogue.suites() if s["suite_id"] != "ios" for e in s["entries"]]
+    build(entries)
+
+
+def run_emrtd(suite: dict, entries: list[dict], log_dir: Path, n: Optional[int] = None,
+              on_record: Callable[[records.CaseRecord], None] = lambda r: None) -> RunResult:
+    _source_env()
+    from classifier import run_suite as rs   # imported late: it reads the environment set above
+    rs.QUIET = True
+
+    log_dir.mkdir(parents=True, exist_ok=True)
+    manifest = {k: v for k, v in suite.items() if not k.startswith("_")}
+    manifest["entries"] = entries
+    manifest_path = log_dir / "suite.json"
+    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
+    result = RunResult(manifest["suite_id"], log_dir)
+
+    t_build = time.monotonic()
+    go_bins, jar, chip, dll, dart, rust = build(entries)
+    result.build_seconds = time.monotonic() - t_build
+    (log_dir / "environment.json").write_text(json.dumps(rs.tool_versions(ROOT), indent=2) + "\n", encoding="utf-8", newline="\n")
+
+    t_suite = time.monotonic()
+    default_n = int(manifest.get("n", 1))
+    for entry in entries:
+        runs = int(entry.get("n", n if n is not None else default_n))
+        for i in range(1, runs + 1):
+            flags = rs.common_flags(entry, manifest, ROOT / entry["profile"], i, runs)
+            before = {p.name for p in log_dir.glob("*.json")}
+            t0 = time.monotonic()
+            try:
+                d = entry["driver"]
+                if d == "go":
+                    rs.run_go(go_bins[(entry["command"], entry.get("gmrtd_pin", rs.DEFAULT_GMRTD_PIN))], log_dir,
+                              flags + rs.go_flags(entry))
+                elif d == "java":
+                    rs.run_java(jar, log_dir, flags + ["-integrator", entry["integrator"], "-chip-serve", str(chip)])
+                elif d == "dotnet":
+                    rs.run_dotnet(dll, chip, log_dir, flags)
+                elif d == "dart":
+                    rs.run_dart(dart, chip, log_dir, flags)
+                elif d == "rust":
+                    rs.run_rust(rust, chip, log_dir, flags)
+                else:
+                    raise RuntimeError(f"unknown driver {d!r}")
+            except (subprocess.CalledProcessError, RuntimeError, KeyError) as exc:
+                result.errors.append(f"{entry['scenario_id']} run {i}: driver failed ({exc})")
+                continue
+            dt = time.monotonic() - t0
+            new = sorted({p.name for p in log_dir.glob("*.json")} - before - _SKIP_FILES)
+            if len(new) != 1:
+                result.errors.append(f"{entry['scenario_id']} run {i}: expected one run record, found {len(new)}")
+                continue
+            rec = records.from_emrtd_artifact(log_dir / new[0])
+            rec.seconds = round(dt, 3)
+            rec.expected = records.expected_outcomes(entry, rec.provenance)
+            rec.provenance["scenario_id"] = entry["scenario_id"]
+            result.records.append(rec)
+            on_record(rec)
+    result.seconds = time.monotonic() - t_suite
+
+    if not result.errors:
+        py = sys.executable
+        agg = subprocess.run([py, str(ROOT / "classifier/aggregate.py"), "--log-dir", str(log_dir), "--manifest",
+                              str(manifest_path), "--suite-id", manifest["suite_id"], "--suite-seed",
+                              str(manifest.get("seed", 1))], cwd=ROOT, capture_output=True, text=True)
+        if agg.returncode != 0:
+            result.errors.append("aggregate failed: " + (agg.stderr or agg.stdout).strip()[-800:])
+        else:
+            ver = subprocess.run([py, str(ROOT / "classifier/verify_manifest.py"), str(log_dir), "--manifest",
+                                  str(manifest_path), "--no-pipeline"], cwd=ROOT, capture_output=True, text=True)
+            if ver.returncode != 0:
+                result.errors.append("verification failed: " + (ver.stdout + ver.stderr).strip()[-1500:])
+    return result
+
+
+def run_domain(domain: str, log_dir: Path, only: Optional[str] = None, cases: Optional[str] = None,
+               on_record: Callable[[records.CaseRecord], None] = lambda r: None) -> RunResult:
+    """WebAuthn or TLS: call the domain runner, then read its rows."""
+    _source_env()
+    log_dir.mkdir(parents=True, exist_ok=True)
+    if domain == "webauthn":
+        cmd = [sys.executable, str(ROOT / "webauthn/run.py"), "--out", str(log_dir)]
+        if only:
+            cmd += ["--only", only]
+        if cases:
+            cmd += ["--case", cases]
+    elif domain == "tls":
+        cmd = [sys.executable, str(ROOT / "tls/run.py"), "--out", str(log_dir)]
+        if only:
+            cmd += ["--arms", only]
+        if cases:
+            cmd += ["--cases", cases]
+    else:
+        raise ValueError(domain)
+    result = RunResult(domain, log_dir)
+    t0 = time.monotonic()
+    p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+    result.seconds = time.monotonic() - t0
+    if p.returncode != 0:
+        result.errors.append(f"{domain} runner failed (exit {p.returncode}): {(p.stderr or p.stdout).strip()[-800:]}")
+    rows = log_dir / "results.jsonl"
+    if rows.is_file():
+        for rec in records.load(rows):
+            result.records.append(rec)
+            if rec.outcome in ("driver_failed", "run_error"):
+                result.errors.append(f"{rec.key}: {rec.outcome}")
+            on_record(rec)
+    return result
+
+
+def apply_expectations(result: RunResult, path: Path) -> None:
+    """Expectations file: {"<library or arm>|<case>": "<outcome>" or [outcomes]} (any domain)."""
+    exp = json.loads(path.read_text(encoding="utf-8"))
+    exp = exp.get("expectations", exp)
+    for r in result.records:
+        for key in (f"{r.arm}|{r.case}", f"{r.library}|{r.case}"):
+            if key in exp:
+                v = exp[key]
+                v = v.get("outcome", v) if isinstance(v, dict) else v
+                r.expected = list(v) if isinstance(v, list) else [v]
+                break
+
+
+def write_expectations(result: RunResult, path: Path) -> None:
+    """Record today's outcomes as the baseline a later run must match (a regression test)."""
+    data = {"recorded_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "suite": result.suite_id,
+            "expectations": {f"{r.arm}|{r.case}": r.outcome for r in result.records}}
+    path.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+
+
+def timing(result: RunResult) -> dict:
+    secs = sorted(r.seconds for r in result.records if r.seconds is not None)
+    def pct(q: float) -> Optional[float]:
+        if not secs:
+            return None
+        return secs[min(len(secs) - 1, int(round(q * (len(secs) - 1))))]
+    return {"suite": result.suite_id, "runs": len(result.records), "build_seconds": round(result.build_seconds, 1),
+            "suite_seconds": round(result.seconds, 1), "per_case_median": pct(0.5), "per_case_p90": pct(0.9),
+            "per_case_max": secs[-1] if secs else None}
+
+
+if __name__ == "__main__":
+    build_all()

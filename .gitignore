@@ -61,3 +61,6 @@ profiles/real/local/
 tls/drivers/rust/target/
 tls/drivers/dotnet/bin/
 tls/drivers/dotnet/obj/
+
+# Python packaging
+*.egg-info/

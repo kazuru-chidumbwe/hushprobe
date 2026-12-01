@@ -1,0 +1,277 @@
+"""Tests of the hushprobe command layer. Standard library only; no toolchains or peers needed.
+
+    python3 -m unittest discover -s tests -v
+"""
+
+from __future__ import annotations
+
+import io
+import itertools
+import json
+import sys
+import tempfile
+import unittest
+import xml.etree.ElementTree as ET
+from contextlib import redirect_stdout
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from hushprobe import catalogue, cli, crosscheck, explain, records, report, runner  # noqa: E402
+from hushprobe.oracle import FIELDS, RULES, Observation, Outcome, classify, decide  # noqa: E402
+
+VECTORS = json.loads((ROOT / "testdata/observability-vectors.json").read_text(encoding="utf-8"))
+
+
+def obs(**kw) -> dict:
+    base = {"fired": True, "failed": True, "succeeded": False, "returned_error": False, "status_signal": False}
+    base.update(kw)
+    return base
+
+
+def artifact(tmp: Path, name: str, **kw) -> Path:
+    d = {
+        "run_id": name, "test_case": kw.pop("test_case", "PACE-mse-set-at-6a80"), "library": kw.pop("library", "gmrtd"),
+        "mechanism": "PACE", "condition": "c", "tier": "wire", "variant": kw.pop("variant", "64bd6ab-default"),
+        "provenance": kw.pop("provenance", {"profile_path": "profiles/pace/PACE-mse-set-at-6a80.json",
+                                            "harness_commit": "abc", "suite_id": "pace", "gmrtd_commit": "64bd6ab8"}),
+        "observation": kw.pop("observation", obs(returned_error=True)), "fault_point": "PACE/mse_set_at",
+        "read_document_err": "pace failed: 6A80", "pace_err": "6A80", "bac_success": False,
+        "trace": [{"label": "MSE:Set AT", "capdu": "0022C1A4", "rapdu": "6A80", "success": False}],
+    }
+    d.update(kw)
+    d["outcome"] = classify(Observation.from_dict(d["observation"])).value
+    p = tmp / f"{name}.json"
+    p.write_text(json.dumps(d), encoding="utf-8")
+    return p
+
+
+class OracleTests(unittest.TestCase):
+    def test_decide_matches_classify_on_all_inputs(self):
+        for bits in itertools.product([False, True], repeat=5):
+            o = Observation(*bits)
+            self.assertEqual(decide(o)[0], classify(o), bits)
+
+    def test_shared_vectors(self):
+        for v in VECTORS:
+            self.assertEqual(decide(Observation.from_dict(v["input"]))[0].value, v["outcome"], v["id"])
+
+    def test_rule_order_is_the_oracle_order(self):
+        self.assertEqual([r.outcome for r in RULES], [Outcome.INVALID, Outcome.NOT_APPLICABLE, Outcome.SURFACED,
+                                                      Outcome.STATUS_ONLY, Outcome.SILENT])
+
+
+class CatalogueTests(unittest.TestCase):
+    def test_every_profile_is_one_cell(self):
+        profs = catalogue.profiles()
+        cat = catalogue.catalogue()
+        self.assertEqual(len(cat), len(profs), "two profiles map to the same cell")
+
+    def test_every_suite_profile_is_catalogued(self):
+        known = set(catalogue.catalogue().values())
+        for s in catalogue.suites():
+            for e in s["entries"]:
+                if e["profile"].startswith("profiles/"):
+                    self.assertIn(e["profile"], known, f"{s['suite_id']}: {e['profile']}")
+
+    def test_pace_suite_covers_both_harness_pace_points(self):
+        cov = catalogue.coverage(catalogue.load_suite("pace"))
+        self.assertEqual(cov.by_group[("harness", "PACE", "mse_set_at")], (16, 16))
+        self.assertEqual(cov.by_group[("harness", "PACE", "general_authenticate")], (16, 16))
+
+    def test_cell_of_reads_each_injection_kind(self):
+        self.assertEqual(catalogue.cell_of({"mechanism": "PACE", "id": "x", "injection":
+                                            {"pace_fail_on": "mse_set_at", "pace_sw": "6fff", "pace_channel": "timeout"}}),
+                         catalogue.Cell("harness", "PACE", "mse_set_at", "timeout"))
+        self.assertEqual(catalogue.cell_of({"mechanism": "AA", "id": "x", "peer": "vsmartcard",
+                                            "vsmartcard": {"aa_sw": "6a80"}}),
+                         catalogue.Cell("independent", "AA", "internal_authenticate", "6A80"))
+        self.assertEqual(catalogue.cell_of({"mechanism": "PACE", "id": "CTRL-bac-only"}),
+                         catalogue.Cell("harness", "PACE", "control", "CTRL-bac-only"))
+
+
+class RecordTests(unittest.TestCase):
+    def test_emrtd_artifact(self):
+        with tempfile.TemporaryDirectory() as t:
+            r = records.from_emrtd_artifact(artifact(Path(t), "a"))
+        self.assertEqual((r.domain, r.library, r.arm, r.outcome), ("emrtd", "gmrtd", "64bd6ab-default", "surfaced"))
+        self.assertEqual(r.raw["pace_err"], "6A80")
+        self.assertNotIn("trace", r.raw)
+        self.assertEqual(r.delivery[-1]["rapdu"], "6A80")
+
+    def test_expected_by_gmrtd_pin(self):
+        e = {"expect_outcome": {"8fea245": "status_only", "64bd6ab": "surfaced"}}
+        self.assertEqual(records.expected_outcomes(e, {"gmrtd_commit": "64bd6ab8fb"}), ["surfaced"])
+        self.assertIsNone(records.expected_outcomes(e, {"gmrtd_commit": "ffff"}))
+        self.assertEqual(records.expected_outcomes({"expect_outcome": ["a", "b"]}, {}), ["a", "b"])
+
+    def test_result_rows(self):
+        tls = records.from_result_row({"arm": "openssl-none", "case": "T-EXP", "observation": obs(), "outcome": "silent",
+                                       "driver": {"error": "", "returned_error": False}, "elapsed_s": 0.2,
+                                       "peer": {"fired": True}, "pass": 1}, "tls", "x")
+        self.assertEqual((tls.library, tls.arm, tls.seconds), ("openssl", "openssl-none", 0.2))
+        wa = records.from_result_row({"library": "py_webauthn", "case": "A-SIG", "fault": "A-SIG", "outcome": "surfaced",
+                                      "observations": obs(returned_error=True), "seconds": 0.1,
+                                      "record": {"error_type": "InvalidSignature", "fields": {}}}, "webauthn", "y")
+        self.assertEqual((wa.library, wa.raw["error_type"]), ("py_webauthn", "InvalidSignature"))
+
+    def test_load_directory_skips_manifests(self):
+        with tempfile.TemporaryDirectory() as t:
+            artifact(Path(t), "a")
+            (Path(t) / "artifact-manifest.json").write_text("{}", encoding="utf-8")
+            (Path(t) / "suite.json").write_text("{}", encoding="utf-8")
+            self.assertEqual(len(list(records.load(Path(t)))), 1)
+
+
+class ExplainTests(unittest.TestCase):
+    def test_names_the_deciding_rule(self):
+        for o, n in ((obs(returned_error=True), 3), (obs(status_signal=True), 4), (obs(), 5), (obs(fired=False), 2),
+                     (obs(succeeded=True), 1)):
+            with tempfile.TemporaryDirectory() as t:
+                r = records.from_emrtd_artifact(artifact(Path(t), "a", observation=o))
+            text = "\n".join(explain.explain(r))
+            self.assertIn(f"decided by rule {n} of 5", text)
+            self.assertIn("what the library returned to the caller", text)
+
+    def test_flags_a_stored_outcome_the_oracle_disagrees_with(self):
+        with tempfile.TemporaryDirectory() as t:
+            p = artifact(Path(t), "a")
+            d = json.loads(p.read_text(encoding="utf-8"))
+            d["outcome"] = "silent"
+            p.write_text(json.dumps(d), encoding="utf-8")
+            text = "\n".join(explain.explain(records.from_emrtd_artifact(p)))
+        self.assertIn("WARNING", text)
+
+
+class ReportTests(unittest.TestCase):
+    def recs(self):
+        with tempfile.TemporaryDirectory() as t:
+            a = records.from_emrtd_artifact(artifact(Path(t), "a"))
+            b = records.from_emrtd_artifact(artifact(Path(t), "b", observation=obs(), test_case="AA-x"))
+        a.expected, b.expected, a.seconds = ["surfaced"], ["surfaced"], 0.5
+        return [a, b]
+
+    def test_junit(self):
+        with tempfile.TemporaryDirectory() as t:
+            p = Path(t) / "j.xml"
+            report.junit(self.recs(), "smoke", p, ["harness error"])
+            root = ET.parse(p).getroot()
+        self.assertEqual(root.get("tests"), "3")
+        self.assertEqual(root.get("failures"), "1")
+        self.assertEqual(root.get("errors"), "1")
+        self.assertEqual(len(root.findall("testcase/failure")), 1)
+
+    def test_sarif(self):
+        with tempfile.TemporaryDirectory() as t:
+            p = Path(t) / "s.sarif"
+            report.sarif(self.recs(), "smoke", p)
+            doc = json.loads(p.read_text(encoding="utf-8"))
+        self.assertEqual(doc["version"], "2.1.0")
+        ids = sorted(r["ruleId"] for r in doc["runs"][0]["results"])
+        self.assertEqual(ids, ["HP001", "HP003"])   # the silent run, which was also unexpected
+        for r in doc["runs"][0]["results"]:
+            self.assertTrue(r["locations"][0]["physicalLocation"]["artifactLocation"]["uri"])
+
+
+class RunnerTests(unittest.TestCase):
+    def test_select(self):
+        es = catalogue.load_suite("smoke")["entries"]
+        self.assertEqual({e["library"] for e in runner.select(es, library="dmrtd")}, {"dmrtd"})
+        self.assertEqual(len(runner.select(es, arm="gmrtd/64bd6ab-default")), 1)
+        self.assertEqual(runner.select(es, case="no-such-case"), [])
+
+    def test_expectations_roundtrip(self):
+        with tempfile.TemporaryDirectory() as t:
+            recs = ReportTests().recs()
+            res = runner.RunResult("smoke", Path(t), recs)
+            f = Path(t) / "exp.json"
+            runner.write_expectations(res, f)
+            for r in recs:
+                r.expected = None
+            recs[1].outcome = "surfaced"
+            runner.apply_expectations(res, f)
+            self.assertEqual([r.as_expected for r in recs], [True, False])
+            self.assertFalse(res.ok)
+
+    def test_timing(self):
+        res = runner.RunResult("s", Path("."), ReportTests().recs())
+        self.assertEqual(runner.timing(res)["per_case_max"], 0.5)
+
+
+class CrosscheckTests(unittest.TestCase):
+    def test_gate_pairs_every_entry(self):
+        suite = crosscheck.build_gate()
+        by_profile = {p: c for c, p in catalogue.catalogue().items()}
+        keys = {}
+        for e in suite["entries"]:
+            cell = by_profile[e["profile"]]
+            keys.setdefault((catalogue.arm_of(e), *crosscheck.pair_key(cell)), set()).add(cell.peer)
+        self.assertTrue(keys)
+        for k, peers in keys.items():
+            self.assertEqual(peers, {"harness", "independent"}, k)
+
+    def test_all_pairs_contains_gate(self):
+        gate = {json.dumps(e, sort_keys=True) for e in crosscheck.build_gate()["entries"]}
+        every = {json.dumps(e, sort_keys=True) for e in crosscheck.build_gate(all_pairs=True)["entries"]}
+        self.assertTrue(gate < every)
+
+    def test_committed_gate_suite_is_current(self):
+        committed = json.loads((ROOT / "suites/crosscheck.json").read_text(encoding="utf-8"))
+        self.assertEqual(committed, crosscheck.build_gate(), "run: hushprobe crosscheck --write-suite")
+
+    def test_compare(self):
+        def rec(profile, outcome, arm="64bd6ab-default"):
+            return records.CaseRecord("emrtd", "c", "gmrtd", arm, "f", {}, outcome, "x",
+                                      provenance={"profile_path": profile})
+        h, i = "profiles/pace/PACE-mse-set-at-6a80.json", "profiles/independent/VSC-pace-mse-6a80.json"
+        self.assertTrue(crosscheck.compare([rec(h, "surfaced"), rec(i, "surfaced")]).ok)
+        self.assertFalse(crosscheck.compare([rec(h, "surfaced"), rec(i, "silent")]).ok)
+        c = crosscheck.compare([rec(h, "surfaced"), rec(i, "not_applicable")])
+        self.assertTrue(c.ok)
+        self.assertEqual(len(c.one_sided_na), 1)
+        self.assertFalse(crosscheck.compare([rec(h, "surfaced")]).ok)
+
+
+class CliTests(unittest.TestCase):
+    def run_cli(self, *argv) -> tuple[int, str]:
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            code = cli.main(list(argv))
+        return code, buf.getvalue()
+
+    def test_subcommands(self):
+        sub = next(a for a in cli.parser()._actions if a.dest == "command")
+        self.assertEqual(set(sub.choices), {"doctor", "list", "run", "explain", "replay", "crosscheck", "report"})
+
+    def test_list(self):
+        for what in ("suites", "drivers", "faults"):
+            code, out = self.run_cli("list", what)
+            self.assertEqual(code, 0)
+            self.assertTrue(out.strip())
+        code, out = self.run_cli("list", "coverage", "smoke")
+        self.assertIn("suite smoke:", out)
+
+    def test_doctor_reports_every_component(self):
+        code, out = self.run_cli("doctor")
+        self.assertIn(code, (0, 1))
+        for c in ("core", "gmrtd", "jmrtd", "dotnet", "dart", "rust", "independent", "webauthn", "tls"):
+            self.assertIn(c, out)
+
+    def test_explain_and_report_on_a_log_dir(self):
+        with tempfile.TemporaryDirectory() as t:
+            artifact(Path(t), "a")
+            code, out = self.run_cli("explain", t)
+            self.assertEqual(code, 0)
+            self.assertIn("decided by rule 3 of 5", out)
+            j, s = Path(t) / "j.xml", Path(t) / "s.sarif"
+            code, _ = self.run_cli("report", t, "--junit", str(j), "--sarif", str(s))
+            self.assertEqual(code, 0)
+            self.assertTrue(j.is_file() and s.is_file())
+
+    def test_unknown_suite_is_a_plain_error(self):
+        self.assertEqual(cli.main(["list", "coverage", "no-such-suite"]), 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

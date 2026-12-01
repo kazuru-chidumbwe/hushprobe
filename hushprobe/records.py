@@ -1,0 +1,137 @@
+"""One normalised record per case, whatever the domain.
+
+eMRTD drivers write one JSON artifact per run (``schemas/run-artifact-v1.json``); the WebAuthn and TLS
+runners write one JSON line per (library or arm, case) to ``results.jsonl``. ``CaseRecord`` gives the
+commands below one shape for all three.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Iterator, Optional
+
+# Keys whose values are what the library returned to its caller, or what the caller chose.
+_RAW_SUFFIXES = ("_err", "_error", "_success", "_ok")
+_RAW_KEYS = ("caller_options", "fault_point", "normalized_failure", "access_control", "error", "error_type",
+             "status", "fields", "returned_error", "status_signal", "handshake_done", "integrator")
+_SKIP = {"observation", "observations", "provenance", "trace", "outcome", "observability_score",
+         "observability_meaning", "run_id"}
+
+
+@dataclass
+class CaseRecord:
+    domain: str                     # emrtd, webauthn or tls
+    case: str                       # test case or fault case id
+    library: str
+    arm: str                        # library plus the caller's choices (variant, arm or library@release)
+    fault: str                      # where the failure was injected, or the fault id
+    observation: dict[str, bool]
+    outcome: str
+    source: str                     # file the record came from
+    raw: dict[str, Any] = field(default_factory=dict)
+    expected: Optional[list[str]] = None
+    seconds: Optional[float] = None
+    delivery: list[dict] = field(default_factory=list)   # last wire exchanges or the peer's delivery report
+    provenance: dict[str, Any] = field(default_factory=dict)
+
+    @property
+    def key(self) -> str:
+        return f"{self.domain}/{self.library}/{self.arm}/{self.case}"
+
+    @property
+    def as_expected(self) -> Optional[bool]:
+        if self.expected is None:
+            return None
+        return self.outcome in self.expected
+
+
+def _raw_fields(d: dict) -> dict:
+    out = {}
+    for k, v in d.items():
+        if k in _SKIP:
+            continue
+        if k in _RAW_KEYS or k.endswith(_RAW_SUFFIXES):
+            out[k] = v
+    return out
+
+
+def from_emrtd_artifact(path: Path) -> CaseRecord:
+    d = json.loads(path.read_text(encoding="utf-8"))
+    trace = d.get("trace") or []
+    prov = d.get("provenance") or {}
+    return CaseRecord(
+        domain="emrtd",
+        case=d.get("test_case", ""),
+        library=d.get("library", ""),
+        arm=d.get("variant", "baseline"),
+        fault=d.get("fault_point") or d.get("mechanism", ""),
+        observation={k: bool(v) for k, v in (d.get("observation") or {}).items()},
+        outcome=d.get("outcome", ""),
+        source=str(path),
+        raw=_raw_fields(d),
+        delivery=trace[-4:],
+        provenance=prov,
+    )
+
+
+def from_result_row(row: dict, domain: str, source: str) -> CaseRecord:
+    """A row of webauthn/run.py or tls/run.py results.jsonl."""
+    if domain == "tls":
+        drv = row.get("driver") or {}
+        return CaseRecord(
+            domain="tls", case=row.get("case", ""), library=row.get("arm", "").split("-")[0],
+            arm=row.get("arm", ""), fault=row.get("case", ""),
+            observation=row.get("observation") or {}, outcome=row.get("outcome") or "run_error",
+            source=source, raw={**_raw_fields(drv), **({"run_error": row["run_error"]} if "run_error" in row else {})},
+            seconds=row.get("elapsed_s"), delivery=[row["peer"]] if row.get("peer") else [],
+            provenance={"pass": row.get("pass")},
+        )
+    rec = row.get("record") or {}
+    return CaseRecord(
+        domain="webauthn", case=row.get("case", ""), library=row.get("library", "").split("@")[0],
+        arm=row.get("library", ""), fault=row.get("fault", row.get("case", "")),
+        observation=row.get("observations") or {}, outcome=row.get("outcome", ""), source=source,
+        raw={**_raw_fields(rec), **({"fields": rec["fields"]} if "fields" in rec else {})},
+        seconds=row.get("seconds"),
+        delivery=[{"peer_sha256": row.get("peer_sha256"), "passed_sha256": rec.get("passed_sha256")}],
+        provenance={"version": row.get("version"), "oracle_sha256": row.get("oracle_sha256")},
+    )
+
+
+def load(path: Path) -> Iterator[CaseRecord]:
+    """A run artifact, a results.jsonl, or a log directory holding either."""
+    path = Path(path)
+    if path.is_dir():
+        if (path / "results.jsonl").is_file():
+            yield from load(path / "results.jsonl")
+            return
+        for p in sorted(path.glob("*.json")):
+            if p.name in {"artifact-manifest.json", "environment.json", "RUN.json", "SCORE.json", "suite.json"} \
+                    or p.name.startswith("summary") or p.name.startswith("hushprobe-"):
+                continue
+            yield from_emrtd_artifact(p)
+        return
+    if path.suffix == ".jsonl":
+        meta = path.parent / "RUN.json"
+        domain = "tls" if meta.is_file() and "arms" in json.loads(meta.read_text(encoding="utf-8")) else "webauthn"
+        for i, line in enumerate(path.read_text(encoding="utf-8").splitlines()):
+            if line.strip():
+                yield from_result_row(json.loads(line), domain, f"{path}:{i + 1}")
+        return
+    yield from_emrtd_artifact(path)
+
+
+def expected_outcomes(entry: dict, provenance: dict) -> Optional[list[str]]:
+    """A suite entry's ``expect_outcome``: one outcome, a list, or {gmrtd commit prefix: outcome}."""
+    want = entry.get("expect_outcome")
+    if want is None:
+        return None
+    if isinstance(want, dict):
+        pin = provenance.get("gmrtd_commit") or ""
+        matches = [v for k, v in want.items() if pin.startswith(k)]
+        if not matches:
+            return None
+        want = matches[0]
+    return list(want) if isinstance(want, list) else [want]

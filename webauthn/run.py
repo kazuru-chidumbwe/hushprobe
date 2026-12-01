@@ -29,6 +29,7 @@ import os
 import shlex
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -87,6 +88,7 @@ def main() -> None:
     ap.add_argument("--cases", default=None, help="existing case directory; default: generate into <out>/cases")
     ap.add_argument("--out", required=True)
     ap.add_argument("--only", default=None, help="comma-separated library names")
+    ap.add_argument("--case", default=None, help="comma-separated case ids (default: every case)")
     ap.add_argument("--expectations", default=None, help="expectations JSON committed before the run")
     a = ap.parse_args()
     out = Path(a.out)
@@ -98,6 +100,7 @@ def main() -> None:
     drivers = {k: v.replace("{ROOT}", str(ROOT)).replace("{VENDOR}", vendor)
                for k, v in json.loads(Path(a.drivers).read_text(encoding="utf-8")).items()}
     only = set(a.only.split(",")) if a.only else None
+    case_ids = set(a.case.split(",")) if a.case else None
     oracle_sha = hashlib.sha256((ROOT / "classifier" / "observability.py").read_bytes()).hexdigest()
     git = lambda *c: subprocess.run(["git", "-C", str(ROOT), *c], capture_output=True, text=True).stdout.strip()
     (out / "RUN.json").write_text(json.dumps({
@@ -109,7 +112,11 @@ def main() -> None:
             continue
         for case_dir in sorted(p for p in cases.iterdir() if p.is_dir()):
             report = json.loads((case_dir / "report.json").read_text(encoding="utf-8"))
+            if case_ids and report["case"] not in case_ids:
+                continue
+            t0 = time.monotonic()
             rec = run_driver(cmd, case_dir)
+            seconds = round(time.monotonic() - t0, 3)
             if rec.get("driver_failed"):
                 row = {"library": lib, "case": report["case"], "outcome": "driver_failed", "record": rec}
             else:
@@ -119,6 +126,7 @@ def main() -> None:
                        "outcome": classify(Observation.from_dict(obs)).value,
                        "ceremony_accepted": not rec["returned_error"], "record": rec,
                        "peer_sha256": report["peer_sha256"], "oracle_sha256": oracle_sha}
+            row["seconds"] = seconds
             rows.append(row)
             print(f"{lib:16} {row['case']:12} {row['outcome']:15} {(row.get('record', {}).get('error_type') or '')}", flush=True)
     with (out / "results.jsonl").open("w", encoding="utf-8") as f:

@@ -1,0 +1,281 @@
+"""hushprobe: one command for the harness.
+
+  hushprobe doctor [--fix] [--suite NAME]   check toolchains and pinned sources; --fix runs the bootstraps
+  hushprobe list suites|drivers|faults      what can be run
+  hushprobe list coverage SUITE             how much of the fault catalogue a suite covers
+  hushprobe run SUITE [options]             run a suite (eMRTD manifest, or webauthn, or tls)
+  hushprobe explain RECORD|LOGDIR           why each run got its outcome
+  hushprobe replay RECORD                   rerun one case from its record and compare
+  hushprobe crosscheck [--all]              the two eMRTD fault peers must agree (self-check)
+  hushprobe report LOGDIR --junit F --sarif F
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+from hushprobe import __version__, catalogue, crosscheck, doctor, explain, records, replay, report, runner
+from hushprobe.paths import ROOT
+
+DOMAINS = ("webauthn", "tls")
+
+
+def _line(r: records.CaseRecord) -> str:
+    mark = {True: "ok      ", False: "DIFFERS ", None: "        "}[r.as_expected]
+    exp = f"(expected {' or '.join(r.expected)})" if r.expected else ""
+    secs = f"{r.seconds:6.2f}s" if r.seconds is not None else "       "
+    return f"{mark}{r.library:13} {r.arm:24} {r.case:34} {r.outcome:15} {secs} {exp}"
+
+
+def _log_dir(name: str, given: str | None) -> Path:
+    if given:
+        return Path(given)
+    ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    return ROOT / "logs" / f"{name}-{ts}"
+
+
+def cmd_doctor(a) -> int:
+    only = None
+    if a.suite:
+        only = doctor.needed_for_suite(catalogue.load_suite(a.suite))
+    elif a.component:
+        only = a.component
+    results = doctor.diagnose(only)
+    ok = doctor.report(results)
+    if not ok and a.fix:
+        doctor.fix(results)
+        ok = doctor.report(doctor.diagnose(only))
+    print("doctor: " + ("everything needed is ready" if ok else "some components are missing (see fix lines above)"))
+    return 0 if ok else 1
+
+
+def cmd_list(a) -> int:
+    if a.what == "suites":
+        for s in catalogue.suites():
+            arms = {catalogue.arm_of(e) for e in s["entries"]}
+            print(f"{s['suite_id']:20} {len(s['entries']):4} runs  {len(arms):3} arms   {s.get('description', '')}")
+        print(f"{'webauthn':20} every case x every relying-party driver in webauthn/drivers.json")
+        print(f"{'tls':20} every case x every client arm in tls/arms.json")
+    elif a.what == "drivers":
+        arms = {}
+        for s in catalogue.suites():
+            for e in s["entries"]:
+                arms[catalogue.arm_of(e)] = e["driver"]
+        for arm, drv in sorted(arms.items()):
+            print(f"emrtd     {arm:36} driver {drv}")
+        for name in json.loads((ROOT / "webauthn/drivers.json").read_text(encoding="utf-8")):
+            print(f"webauthn  {name}")
+        for name in json.loads((ROOT / "tls/arms.json").read_text(encoding="utf-8")):
+            print(f"tls       {name}")
+    elif a.what == "faults":
+        cat = catalogue.catalogue()
+        for cell in sorted(cat):
+            print(f"{cell.label():48} {cat[cell]}")
+        print(f"{len(cat)} eMRTD cells")
+    elif a.what == "coverage":
+        if not a.suite:
+            print("usage: hushprobe list coverage SUITE", file=sys.stderr)
+            return 2
+        for line in catalogue.coverage_lines(catalogue.coverage(catalogue.load_suite(a.suite))):
+            print(line)
+    return 0
+
+
+def _finish(res: runner.RunResult, a) -> int:
+    if a.expect:
+        runner.apply_expectations(res, Path(a.expect))
+        if not a.quiet:
+            for r in res.mismatches:
+                print(_line(r))
+    if a.record_expectations:
+        runner.write_expectations(res, Path(a.record_expectations))
+        print(f"expectations written to {a.record_expectations}")
+    t = runner.timing(res)
+    (res.log_dir / "hushprobe-timing.json").write_text(json.dumps(t, indent=2) + "\n", encoding="utf-8", newline="\n")
+    if a.junit:
+        report.junit(res.records, res.suite_id, Path(a.junit), res.errors)
+    if a.sarif:
+        report.sarif(res.records, res.suite_id, Path(a.sarif), a.suite if a.suite.endswith(".json") else
+                     f"suites/{a.suite}.json" if a.suite not in DOMAINS else f"{a.suite}/")
+    for e in res.errors:
+        print("error: " + e, file=sys.stderr)
+    counts: dict[str, int] = {}
+    for r in res.records:
+        counts[r.outcome] = counts.get(r.outcome, 0) + 1
+    print(f"{res.suite_id}: {len(res.records)} runs ({', '.join(f'{k} {v}' for k, v in sorted(counts.items()))}); "
+          f"{len(res.mismatches)} differ from expectation; {len(res.errors)} errors; "
+          f"{t['suite_seconds']} s (build {t['build_seconds']} s, median {t['per_case_median']} s per case)")
+    print(f"records in {res.log_dir}")
+    print("RESULT " + ("PASS" if res.ok else "FAIL"))
+    return 0 if res.ok else 1
+
+
+def cmd_run(a) -> int:
+    show = (lambda r: None) if a.quiet else (lambda r: print(_line(r), flush=True))
+    if a.suite in DOMAINS:
+        res = runner.run_domain(a.suite, _log_dir(a.suite, a.log_dir), only=a.library or a.arm, cases=a.case,
+                                on_record=show)
+        return _finish(res, a)
+    suite = catalogue.load_suite(a.suite)
+    entries = runner.select(suite["entries"], a.library, a.arm, a.case)
+    if not entries:
+        print("no suite entries match the filters", file=sys.stderr)
+        return 2
+    missing = [c for c, checks in doctor.diagnose(doctor.needed_for_suite({"entries": entries}))
+               if not all(ch.ok for ch in checks)]
+    if missing and not a.skip_doctor:
+        print("not ready: " + ", ".join(c.name for c in missing) + " (run: hushprobe doctor --fix)", file=sys.stderr)
+        return 3
+    res = runner.run_emrtd(suite, entries, _log_dir(f"suite-{suite['suite_id']}", a.log_dir), n=a.n, on_record=show)
+    return _finish(res, a)
+
+
+def cmd_explain(a) -> int:
+    recs = list(records.load(Path(a.record)))
+    if a.case:
+        recs = [r for r in recs if r.case == a.case or a.case in r.source]
+    if not recs:
+        print("no records found", file=sys.stderr)
+        return 2
+    for i, r in enumerate(recs):
+        if i:
+            print("\n" + "-" * 72 + "\n")
+        for line in explain.explain(r):
+            print(line)
+    return 0
+
+
+def cmd_replay(a) -> int:
+    recs = list(records.load(Path(a.record)))
+    if a.case:
+        recs = [r for r in recs if r.case == a.case]
+    if len(recs) != 1:
+        print(f"replay needs exactly one record ({len(recs)} found); use --case to pick one", file=sys.stderr)
+        return 2
+    rp = replay.replay(recs[0], Path(a.log_dir) if a.log_dir else None, a.suite)
+    for line in replay.lines(rp):
+        print(line)
+    return 0 if rp.same and not rp.errors else 1
+
+
+def cmd_crosscheck(a) -> int:
+    if a.write_suite:
+        print(f"wrote {crosscheck.write_gate(a.all)}")
+        return 0
+    if a.log_dir_in:
+        recs = list(records.load(Path(a.log_dir_in)))
+        errors: list[str] = []
+    else:
+        suite = crosscheck.build_gate(a.all)
+        show = (lambda r: None) if a.quiet else (lambda r: print(_line(r), flush=True))
+        res = runner.run_emrtd(suite, suite["entries"], _log_dir(suite["suite_id"], a.log_dir), on_record=show)
+        recs, errors = res.records, res.errors
+        if a.junit:
+            report.junit(recs, suite["suite_id"], Path(a.junit), errors)
+    for e in errors:
+        print("error: " + e, file=sys.stderr)
+    c = crosscheck.compare(recs)
+    for line in crosscheck.lines(c):
+        print(line)
+    return 0 if c.ok and not errors else 1
+
+
+def cmd_report(a) -> int:
+    recs = list(records.load(Path(a.log_dir_in)))
+    saved = Path(a.log_dir_in) / "suite.json"
+    suite_id = "results"
+    if saved.is_file():
+        suite = json.loads(saved.read_text(encoding="utf-8"))
+        suite_id = suite.get("suite_id", suite_id)
+        by_key = {(e["test_case"], e["library"], e["variant"]): e for e in suite["entries"]}
+        for r in recs:
+            e = by_key.get((r.case, r.library, r.arm))
+            if e:
+                r.expected = records.expected_outcomes(e, r.provenance)
+    if a.expect:
+        res = runner.RunResult(suite_id, Path(a.log_dir_in), recs)
+        runner.apply_expectations(res, Path(a.expect))
+    if a.junit:
+        report.junit(recs, suite_id, Path(a.junit))
+    if a.sarif:
+        report.sarif(recs, suite_id, Path(a.sarif))
+    print(f"{len(recs)} records; " + ", ".join(p for p in (a.junit, a.sarif) if p))
+    return 0
+
+
+def parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="hushprobe", description=__doc__.split("\n\n")[0],
+                                formatter_class=argparse.RawDescriptionHelpFormatter, epilog=__doc__.split("\n\n", 1)[1])
+    p.add_argument("--version", action="version", version=f"hushprobe {__version__}")
+    sub = p.add_subparsers(dest="command", required=True)
+
+    d = sub.add_parser("doctor", help="check toolchains and pinned sources")
+    d.add_argument("--fix", action="store_true", help="run the bootstrap scripts for what is missing (needs network)")
+    d.add_argument("--suite", help="check only what this suite needs")
+    d.add_argument("--component", action="append", choices=[c.name for c in doctor.COMPONENTS])
+    d.set_defaults(func=cmd_doctor)
+
+    ls = sub.add_parser("list", help="suites, drivers, faults, or a suite's coverage")
+    ls.add_argument("what", choices=["suites", "drivers", "faults", "coverage"])
+    ls.add_argument("suite", nargs="?")
+    ls.set_defaults(func=cmd_list)
+
+    def outputs(sp):
+        sp.add_argument("--junit", help="write JUnit XML here")
+        sp.add_argument("--sarif", help="write SARIF 2.1.0 here")
+        sp.add_argument("--log-dir", help="directory for run records (default logs/<suite>-<time>)")
+        sp.add_argument("--quiet", action="store_true", help="no line per case")
+
+    r = sub.add_parser("run", help="run a suite")
+    r.add_argument("suite", help="suite name (hushprobe list suites), a manifest path, webauthn or tls")
+    r.add_argument("--library", help="only this library")
+    r.add_argument("--arm", help="only this arm (variant, or library/variant)")
+    r.add_argument("--case", help="only this test case")
+    r.add_argument("--n", type=int, help="runs per entry (default: the manifest's n)")
+    r.add_argument("--expect", help="expectations file to compare with (any domain)")
+    r.add_argument("--record-expectations", help="write today's outcomes here as a baseline")
+    r.add_argument("--skip-doctor", action="store_true", help="do not check toolchains first")
+    outputs(r)
+    r.set_defaults(func=cmd_run)
+
+    e = sub.add_parser("explain", help="why each run got its outcome")
+    e.add_argument("record", help="a run record, a results.jsonl or a log directory")
+    e.add_argument("--case", help="only this case")
+    e.set_defaults(func=cmd_explain)
+
+    rp = sub.add_parser("replay", help="rerun one case from its record")
+    rp.add_argument("record")
+    rp.add_argument("--case", help="pick one case from a log directory or results.jsonl")
+    rp.add_argument("--suite", help="suite to find the entry in (default: the one the record names)")
+    rp.add_argument("--log-dir")
+    rp.set_defaults(func=cmd_replay)
+
+    c = sub.add_parser("crosscheck", help="the two eMRTD fault peers must give the same outcome")
+    c.add_argument("--all", action="store_true", help="every pair in the suites, not only the gate pairs")
+    c.add_argument("--from", dest="log_dir_in", help="compare existing records instead of running")
+    c.add_argument("--write-suite", action="store_true", help="write suites/crosscheck.json and stop")
+    c.add_argument("--junit")
+    c.add_argument("--log-dir")
+    c.add_argument("--quiet", action="store_true")
+    c.set_defaults(func=cmd_crosscheck)
+
+    rep = sub.add_parser("report", help="JUnit or SARIF from an existing log directory")
+    rep.add_argument("log_dir_in", metavar="LOGDIR")
+    rep.add_argument("--junit")
+    rep.add_argument("--sarif")
+    rep.add_argument("--expect")
+    rep.set_defaults(func=cmd_report)
+    return p
+
+
+def main(argv: list[str] | None = None) -> int:
+    a = parser().parse_args(argv)
+    try:
+        return a.func(a)
+    except (FileNotFoundError, LookupError) as exc:
+        print(f"hushprobe: {exc}", file=sys.stderr)
+        return 2

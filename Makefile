@@ -8,9 +8,10 @@ GO8 := -modfile=gomod/gmrtd-8fea245.mod -tags gmrtd_8fea245
 GO132 := -modfile=gomod/gmrtd-b861835.mod -tags gmrtd_b861835
 export GOTOOLCHAIN ?= local
 
-$(VENV_STAMP): classifier/requirements-verify.txt
+$(VENV_STAMP): classifier/requirements-verify.txt pyproject.toml
 	python3 -m venv $(VENV)
 	$(PY) -m pip install -q -r classifier/requirements-verify.txt
+	$(PY) -m pip install -q -e .
 	touch $(VENV_STAMP)
 
 venv: $(VENV_STAMP)
@@ -41,6 +42,7 @@ test-go:
 
 test-python: $(VENV_STAMP)
 	cd classifier && ../$(PY) -m unittest test_schemas test_observability_vectors -v
+	$(PY) -m unittest discover -s tests -v
 
 test-java:
 	cd drivers/jmrtd && mvn -q test

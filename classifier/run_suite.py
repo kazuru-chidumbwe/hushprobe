@@ -95,17 +95,25 @@ def ensure_rust_driver(root: Path) -> Path:
     return root / RUST_EXE
 
 
+# The hushprobe command prints its own line per run; it sets QUIET to keep driver output off the console.
+QUIET = False
+
+
+def _stdout():
+    return subprocess.DEVNULL if QUIET else None
+
+
 def run_rust(exe: Path, chip: Path, log_dir: Path, flags: list[str]) -> None:
-    subprocess.check_call([str(exe), "-chip-serve", str(chip), "-log-dir", str(log_dir), *flags], cwd=ROOT)
+    subprocess.check_call([str(exe), "-chip-serve", str(chip), "-log-dir", str(log_dir), *flags], cwd=ROOT, stdout=_stdout())
 
 
 def run_dart(exe: Path, chip: Path, log_dir: Path, flags: list[str]) -> None:
-    subprocess.check_call([str(exe), "-chip-serve", str(chip), "-log-dir", str(log_dir), *flags], cwd=ROOT)
+    subprocess.check_call([str(exe), "-chip-serve", str(chip), "-log-dir", str(log_dir), *flags], cwd=ROOT, stdout=_stdout())
 
 
 def run_dotnet(dll: Path, chip: Path, log_dir: Path, flags: list[str]) -> None:
     dotnet = shutil.which("dotnet") or "dotnet"
-    subprocess.check_call([dotnet, str(dll), "-chip-serve", str(chip), "-log-dir", str(log_dir), *flags], cwd=ROOT)
+    subprocess.check_call([dotnet, str(dll), "-chip-serve", str(chip), "-log-dir", str(log_dir), *flags], cwd=ROOT, stdout=_stdout())
 
 
 def common_flags(entry: dict, manifest: dict, profile: Path, i: int, n: int) -> list[str]:
@@ -135,11 +143,11 @@ def go_flags(entry: dict) -> list[str]:
 
 
 def run_go(bin_path: Path, log_dir: Path, flags: list[str]) -> None:
-    subprocess.check_call([str(bin_path), "-log-dir", str(log_dir), *flags], cwd=ROOT)
+    subprocess.check_call([str(bin_path), "-log-dir", str(log_dir), *flags], cwd=ROOT, stdout=_stdout())
 
 
 def run_java(jar: Path, log_dir: Path, flags: list[str]) -> None:
-    subprocess.check_call(["java", "-jar", str(jar), "-log-dir", str(log_dir), *flags], cwd=ROOT)
+    subprocess.check_call(["java", "-jar", str(jar), "-log-dir", str(log_dir), *flags], cwd=ROOT, stdout=_stdout())
 
 
 def main() -> int:
