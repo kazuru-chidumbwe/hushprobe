@@ -8,6 +8,7 @@
   hushprobe replay RECORD                   rerun one case from its record and compare
   hushprobe crosscheck [--all]              the two eMRTD fault peers must agree (self-check)
   hushprobe report LOGDIR --junit F --sarif F
+  hushprobe generate --cells PATTERN [--arms PATTERN] --suite-id ID --out FILE
 """
 
 from __future__ import annotations
@@ -207,6 +208,23 @@ def cmd_report(a) -> int:
     return 0
 
 
+def cmd_generate(a) -> int:
+    from hushprobe import generate
+    g = generate.generate(a.cells, a.arms or ["*"], a.suite_id)
+    if not g.suite["entries"]:
+        print(f"no entries: {len(g.cells)} cells and {len(g.arms)} arms matched", file=sys.stderr)
+        return 2
+    generate.write(g, Path(a.out))
+    print(f"wrote {a.out}: {len(g.suite['entries'])} entries, {len(g.cells)} cells, {len(g.arms)} arms")
+    if g.missing:
+        print(f"{len(g.missing)} selected pairs have no entry in any suite (no expectation exists for them):")
+        for m in g.missing[:20]:
+            print("  " + m)
+    for line in catalogue.coverage_lines(catalogue.coverage(g.suite)):
+        print(line)
+    return 0
+
+
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="hushprobe", description=__doc__.split("\n\n")[0],
                                 formatter_class=argparse.RawDescriptionHelpFormatter, epilog=__doc__.split("\n\n", 1)[1])
@@ -269,6 +287,15 @@ def parser() -> argparse.ArgumentParser:
     rep.add_argument("--sarif")
     rep.add_argument("--expect")
     rep.set_defaults(func=cmd_report)
+
+    g = sub.add_parser("generate", help="a suite from the fault catalogue (cells and arms by pattern)")
+    g.add_argument("--cells", action="append", required=True,
+                   help="glob over cell labels, e.g. 'harness:PACE/mse_set_at/*' (hushprobe list faults); repeatable")
+    g.add_argument("--arms", action="append", default=None,
+                   help="glob over arms, e.g. 'gmrtd/*' (hushprobe list drivers); repeatable; default every arm")
+    g.add_argument("--suite-id", required=True)
+    g.add_argument("--out", required=True, help="manifest to write")
+    g.set_defaults(func=cmd_generate)
     return p
 
 

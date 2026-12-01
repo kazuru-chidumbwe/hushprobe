@@ -233,6 +233,35 @@ class CrosscheckTests(unittest.TestCase):
         self.assertFalse(crosscheck.compare([rec(h, "surfaced")]).ok)
 
 
+class GenerateTests(unittest.TestCase):
+    def test_selection_reuses_suite_entries(self):
+        from hushprobe import generate
+        g = generate.generate(["harness:PACE/mse_set_at/*"], ["gmrtd/*"], "t")
+        pace = {e["scenario_id"]: e for e in catalogue.load_suite("pace")["entries"]}
+        self.assertEqual(len(g.cells), 16)
+        self.assertEqual(len(g.suite["entries"]), 16 * 8)
+        for e in g.suite["entries"]:
+            self.assertEqual(e, pace[e["scenario_id"]])
+        self.assertEqual(g.missing, [])
+
+    def test_pairs_without_an_entry_are_reported_not_invented(self):
+        from hushprobe import generate
+        g = generate.generate(["harness:CA/*/*"], ["passauf/*"], "t")   # passauf has no Chip Authentication
+        self.assertEqual(g.suite["entries"], [])
+        self.assertEqual(len(g.missing), 13)
+
+    def test_cli_writes_a_runnable_manifest(self):
+        with tempfile.TemporaryDirectory() as t:
+            out = Path(t) / "mine.json"
+            code = cli.main(["generate", "--cells", "*:AA/*/6A80", "--arms", "jmrtd/*", "--suite-id", "mine",
+                             "--out", str(out)])
+            self.assertEqual(code, 0)
+            d = json.loads(out.read_text(encoding="utf-8"))
+            self.assertEqual(d["suite_id"], "mine")
+            self.assertEqual({e["library"] for e in d["entries"]}, {"jmrtd"})
+            self.assertEqual(catalogue.load_suite(str(out))["suite_id"], "mine")
+
+
 class CliTests(unittest.TestCase):
     def run_cli(self, *argv) -> tuple[int, str]:
         buf = io.StringIO()
@@ -242,7 +271,7 @@ class CliTests(unittest.TestCase):
 
     def test_subcommands(self):
         sub = next(a for a in cli.parser()._actions if a.dest == "command")
-        self.assertEqual(set(sub.choices), {"doctor", "list", "run", "explain", "replay", "crosscheck", "report"})
+        self.assertEqual(set(sub.choices), {"doctor", "list", "run", "explain", "replay", "crosscheck", "report", "generate"})
 
     def test_list(self):
         for what in ("suites", "drivers", "faults"):
