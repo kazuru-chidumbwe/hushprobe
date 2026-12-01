@@ -122,7 +122,23 @@ def cmd_run(a) -> int:
                                 on_record=show)
         return _finish(res, a)
     suite = catalogue.load_suite(a.suite)
-    entries = runner.select(suite["entries"], a.library, a.arm, a.case)
+    pool = suite["entries"]
+    if a.source:
+        sources = {}
+        for s in a.source:
+            lib, sep, path = s.partition("=")
+            if not sep or not path:
+                print(f"--source takes LIBRARY=PATH, got {s!r}", file=sys.stderr)
+                return 2
+            sources[lib] = path
+        try:
+            pool = runner.apply_sources(pool, sources)
+        except ValueError as exc:
+            print(f"hushprobe: {exc}", file=sys.stderr)
+            return 2
+        print(f"--source: {len(pool)} entries rebuilt against {', '.join(f'{k}={v}' for k, v in sources.items())}; "
+              f"expected outcomes are those measured for {runner.SOURCE_BASIS_PIN}")
+    entries = runner.select(pool, a.library, a.arm, a.case)
     if not entries:
         print("no suite entries match the filters", file=sys.stderr)
         return 2
@@ -257,6 +273,8 @@ def parser() -> argparse.ArgumentParser:
     r.add_argument("--expect", help="expectations file to compare with (any domain)")
     r.add_argument("--record-expectations", help="write today's outcomes here as a baseline")
     r.add_argument("--skip-doctor", action="store_true", help="do not check toolchains first")
+    r.add_argument("--source", action="append", metavar="LIBRARY=PATH",
+                   help="run the library's entries against your own checkout (gmrtd for now); repeatable")
     outputs(r)
     r.set_defaults(func=cmd_run)
 

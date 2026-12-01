@@ -74,13 +74,84 @@ def select(entries: list[dict], library: Optional[str] = None, arm: Optional[str
     return [e for e in entries if keep(e)]
 
 
+# --source: a library's own checkout in place of the pinned release. gmrtd only for now.
+SOURCE_PIN = "source"
+SOURCE_BASIS_PIN = "b861835"        # the newest pinned gmrtd release (v1.3.2): its entries and expectations are reused
+SOURCE_LIBRARIES = {"gmrtd"}
+
+
+def _git_commit(path: Path) -> str:
+    p = subprocess.run(["git", "-C", str(path), "rev-parse", "HEAD"], capture_output=True, text=True)
+    return p.stdout.strip() or "unknown"
+
+
+def build_gmrtd_source(command: str, src: Path) -> Path:
+    """Build cmd/<command> against a gmrtd checkout: go.mod with its gmrtd replace pointed at src, the build tag
+    for gmrtd v1.4.0 and later, and the checkout's commit compiled in (it is recorded in every run)."""
+    src = src.resolve()
+    if not (src / "go.mod").is_file():
+        raise RuntimeError(f"{src} is not a Go module (no go.mod); pass the root of a gmrtd checkout")
+    bindir = ROOT / "bin"
+    bindir.mkdir(exist_ok=True)
+    mod = bindir / "gmrtd-source.mod"
+    lines = []
+    for line in (ROOT / "go.mod").read_text(encoding="utf-8").splitlines():
+        if line.startswith("replace github.com/gmrtd/gmrtd =>"):
+            line = f"replace github.com/gmrtd/gmrtd => {src.as_posix()}"
+        lines.append(line)
+    mod.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    (bindir / "gmrtd-source.sum").write_bytes((ROOT / "go.sum").read_bytes())
+    dest = bindir / f"{command}-source"
+    ldflags = f"-X github.com/kazuru-chidumbwe/hushprobe/internal/gmrtdcompat.Commit={_git_commit(src)}"
+    env = dict(os.environ, GOFLAGS="-mod=mod")   # the checkout may need newer dependencies than go.sum lists
+    subprocess.check_call(["go", "build", f"-modfile={mod}", "-tags=gmrtd_sweep_authentic", "-ldflags", ldflags,
+                           "-o", str(dest), f"./cmd/{command}"], cwd=ROOT, env=env)
+    return dest
+
+
+def apply_sources(entries: list[dict], sources: dict[str, str]) -> list[dict]:
+    """Entries for --source: the library's entries at SOURCE_BASIS_PIN, rebuilt against the checkout, as
+    source-* arms. Their expected outcomes are those of the basis release, so a difference means that the
+    checkout reports this failure differently from that release."""
+    unknown = set(sources) - SOURCE_LIBRARIES
+    if unknown:
+        raise ValueError(f"--source supports {', '.join(sorted(SOURCE_LIBRARIES))} for now, not {', '.join(sorted(unknown))}")
+    out = []
+    for e in entries:
+        lib = e["library"]
+        if lib not in sources:
+            continue
+        if e.get("gmrtd_pin") != SOURCE_BASIS_PIN:
+            continue
+        n = dict(e)
+        suffix = e["variant"][len(SOURCE_BASIS_PIN) + 1:] if e["variant"].startswith(SOURCE_BASIS_PIN + "-") else e["variant"]
+        n["variant"] = f"source-{suffix}"
+        n["scenario_id"] = e["scenario_id"].replace(e["variant"], n["variant"])
+        n["gmrtd_pin"] = SOURCE_PIN
+        n["gmrtd_source"] = sources[lib]
+        want = e.get("expect_outcome")
+        if isinstance(want, dict):
+            want = next((v for k, v in want.items() if SOURCE_BASIS_PIN.startswith(k) or k.startswith(SOURCE_BASIS_PIN)), None)
+        if want is None:
+            n.pop("expect_outcome", None)
+        else:
+            n["expect_outcome"] = want
+        n["expect_basis"] = f"outcome measured for {lib} at {SOURCE_BASIS_PIN}"
+        out.append(n)
+    return out
+
+
 def build(entries: list[dict]):
     """Build the drivers these entries need (each build tool skips what is already up to date)."""
     _source_env()
     from classifier import run_suite as rs
     drivers = {e["driver"] for e in entries}
-    go_builds = {(e["command"], e.get("gmrtd_pin", rs.DEFAULT_GMRTD_PIN)) for e in entries if e["driver"] == "go"}
+    go_builds = {(e["command"], e.get("gmrtd_pin", rs.DEFAULT_GMRTD_PIN)) for e in entries
+                 if e["driver"] == "go" and e.get("gmrtd_pin") != SOURCE_PIN}
     go_bins = rs.build_go_bins(ROOT, go_builds) if go_builds else {}
+    for e in entries:
+        if e.get("gmrtd_pin") == SOURCE_PIN and (e["command"], SOURCE_PIN) not in go_bins:
+            go_bins[(e["command"], SOURCE_PIN)] = build_gmrtd_source(e["command"], Path(e["gmrtd_source"]))
     jar = rs.ensure_jmrtd_jar(ROOT) if "java" in drivers else None
     chip = rs.ensure_chip_serve(ROOT) if drivers & {"dotnet", "dart", "java", "rust"} else None
     dll = rs.ensure_dotnet_driver(ROOT) if "dotnet" in drivers else None

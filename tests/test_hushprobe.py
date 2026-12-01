@@ -233,6 +233,30 @@ class CrosscheckTests(unittest.TestCase):
         self.assertFalse(crosscheck.compare([rec(h, "surfaced")]).ok)
 
 
+class SourceTests(unittest.TestCase):
+    def test_source_entries_reuse_the_newest_pin(self):
+        pace = catalogue.load_suite("pace")["entries"]
+        out = runner.apply_sources(pace, {"gmrtd": "/src/gmrtd"})
+        basis = [e for e in pace if e.get("gmrtd_pin") == runner.SOURCE_BASIS_PIN]
+        self.assertEqual(len(out), len(basis))
+        self.assertTrue(out)
+        for n, b in zip(out, basis):
+            self.assertEqual(n["gmrtd_pin"], "source")
+            self.assertEqual(n["gmrtd_source"], "/src/gmrtd")
+            self.assertTrue(n["variant"].startswith("source-"))
+            self.assertEqual(n["profile"], b["profile"])
+            self.assertEqual(n["expect_outcome"], b["expect_outcome"])
+            self.assertIn(runner.SOURCE_BASIS_PIN, n["expect_basis"])
+        self.assertEqual({n["variant"] for n in out}, {"source-default", "source-allow-fallback", "source-guard"})
+
+    def test_other_libraries_are_refused(self):
+        with self.assertRaises(ValueError):
+            runner.apply_sources(catalogue.load_suite("smoke")["entries"], {"jmrtd": "/x"})
+
+    def test_cli_rejects_a_malformed_source(self):
+        self.assertEqual(cli.main(["run", "smoke", "--source", "gmrtd"]), 2)
+
+
 class GenerateTests(unittest.TestCase):
     def test_selection_reuses_suite_entries(self):
         from hushprobe import generate
