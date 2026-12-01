@@ -1,5 +1,5 @@
-// Command gmrtd-pace runs PACE once with gmrtd's own PACE implementation and stops (T21: D5 on a
-// genuine passport). It reads EF.CardAccess, calls pace.NewPace(...).DoPACE() of the gmrtd build it is
+// Command gmrtd-pace runs PACE once with gmrtd's own PACE implementation and stops, for repeated
+// PACE runs against a chip that performs key agreement (the independent chip or a genuine document). It reads EF.CardAccess, calls pace.NewPace(...).DoPACE() of the gmrtd build it is
 // compiled against, and on success selects the eMRTD application and reads EF.COM under secure
 // messaging. No data group is read. The run record keeps the PACE result, the failing step and its
 // status word, and for every GENERAL AUTHENTICATE the command and response data lengths; no APDU

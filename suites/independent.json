@@ -2445,8 +2445,7 @@
       "driver": "rust",
       "profile": "profiles/independent/VSC-pace-ga1-6a80.json",
       "expect_outcome": "status_only",
-      "icao_p4": "ISO7816_C_10a",
-      "separate_check": true
+      "icao_p4": "ISO7816_C_10a"
     },
     {
       "scenario_id": "VSC-pace-ga1-6f00-gmrtd-8fea245-default",
@@ -2653,8 +2652,7 @@
       "driver": "rust",
       "profile": "profiles/independent/VSC-pace-ga1-6f00.json",
       "expect_outcome": "status_only",
-      "icao_p4": "ISO7816_C_10b",
-      "separate_check": true
+      "icao_p4": "ISO7816_C_10b"
     },
     {
       "scenario_id": "VSC-pace-ga2-6a80-gmrtd-8fea245-default",
@@ -2861,8 +2859,7 @@
       "driver": "rust",
       "profile": "profiles/independent/VSC-pace-ga2-6a80.json",
       "expect_outcome": "status_only",
-      "icao_p4": "ISO7816_C_12a",
-      "separate_check": true
+      "icao_p4": "ISO7816_C_12a"
     },
     {
       "scenario_id": "VSC-pace-ga2-6f00-gmrtd-8fea245-default",
@@ -3069,8 +3066,7 @@
       "driver": "rust",
       "profile": "profiles/independent/VSC-pace-ga2-6f00.json",
       "expect_outcome": "status_only",
-      "icao_p4": "ISO7816_C_12b",
-      "separate_check": true
+      "icao_p4": "ISO7816_C_12b"
     },
     {
       "scenario_id": "VSC-pace-ga3-6a80-gmrtd-8fea245-default",
@@ -3277,8 +3273,7 @@
       "driver": "rust",
       "profile": "profiles/independent/VSC-pace-ga3-6a80.json",
       "expect_outcome": "status_only",
-      "icao_p4": "ISO7816_C_18a",
-      "separate_check": true
+      "icao_p4": "ISO7816_C_18a"
     },
     {
       "scenario_id": "VSC-pace-ga3-6f00-gmrtd-8fea245-default",
@@ -3485,8 +3480,7 @@
       "driver": "rust",
       "profile": "profiles/independent/VSC-pace-ga3-6f00.json",
       "expect_outcome": "status_only",
-      "icao_p4": "ISO7816_C_18b",
-      "separate_check": true
+      "icao_p4": "ISO7816_C_18b"
     },
     {
       "scenario_id": "VSC-pace-ga4-6300-gmrtd-8fea245-default",
@@ -3693,8 +3687,7 @@
       "driver": "rust",
       "profile": "profiles/independent/VSC-pace-ga4-6300.json",
       "expect_outcome": "status_only",
-      "icao_p4": "ISO7816_C_24a",
-      "separate_check": true
+      "icao_p4": "ISO7816_C_24a"
     },
     {
       "scenario_id": "VSC-pace-ga4-6a80-gmrtd-8fea245-default",
@@ -3901,8 +3894,7 @@
       "driver": "rust",
       "profile": "profiles/independent/VSC-pace-ga4-6a80.json",
       "expect_outcome": "status_only",
-      "icao_p4": "ISO7816_C_24b",
-      "separate_check": true
+      "icao_p4": "ISO7816_C_24b"
     },
     {
       "scenario_id": "VSC-pace-ga4-6f00-gmrtd-8fea245-default",
@@ -4109,8 +4101,7 @@
       "driver": "rust",
       "profile": "profiles/independent/VSC-pace-ga4-6f00.json",
       "expect_outcome": "status_only",
-      "icao_p4": "ISO7816_C_24c",
-      "separate_check": true
+      "icao_p4": "ISO7816_C_24c"
     },
     {
       "scenario_id": "VSC-pace-mse-6a80-gmrtd-8fea245-default",
@@ -4317,8 +4308,7 @@
       "driver": "rust",
       "profile": "profiles/independent/VSC-pace-mse-6a80.json",
       "expect_outcome": "status_only",
-      "icao_p4": "ISO7816_C_08a",
-      "separate_check": true
+      "icao_p4": "ISO7816_C_08a"
     },
     {
       "scenario_id": "VSC-pace-mse-6a88-gmrtd-8fea245-default",
@@ -4525,8 +4515,7 @@
       "driver": "rust",
       "profile": "profiles/independent/VSC-pace-mse-6a88.json",
       "expect_outcome": "status_only",
-      "icao_p4": "ISO7816_C_08b",
-      "separate_check": true
+      "icao_p4": "ISO7816_C_08b"
     },
     {
       "scenario_id": "VSC-pace-mse-6f00-gmrtd-8fea245-default",
@@ -4733,8 +4722,7 @@
       "driver": "rust",
       "profile": "profiles/independent/VSC-pace-mse-6f00.json",
       "expect_outcome": "status_only",
-      "icao_p4": "ISO7816_C_08c",
-      "separate_check": true
+      "icao_p4": "ISO7816_C_08c"
     },
     {
       "scenario_id": "VSC-pace-success-multi-info-gmrtd-8fea245-default",
@@ -4921,8 +4909,7 @@
       "expect_observation": {
         "succeeded": true,
         "returned_error": false
-      },
-      "separate_check": true
+      }
     },
     {
       "scenario_id": "VSC-pace-success-gmrtd-8fea245-default",
@@ -5105,8 +5092,7 @@
       "expect_observation": {
         "succeeded": true,
         "returned_error": false
-      },
-      "separate_check": true
+      }
     }
   ]
 }

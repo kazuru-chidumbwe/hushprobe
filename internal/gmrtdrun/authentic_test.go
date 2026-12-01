@@ -11,7 +11,7 @@ import (
 	"github.com/kazuru-chidumbwe/hushprobe/simulator"
 )
 
-// TestTrustedChip checks the trusted-chain chip and the RequireAuthenticDocument arm (U1) before
+// TestTrustedChip checks the trusted-chain chip and the RequireAuthenticDocument arm before
 // any measured run: the positive controls must read without error, so a refusal in the measured
 // cells is the reaction to the injected fault and not to the fixture.
 func TestTrustedChip(t *testing.T) {

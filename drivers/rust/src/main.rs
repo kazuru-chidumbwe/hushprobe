@@ -387,7 +387,7 @@ fn provenance(root: &str, profile_path: &str, a: &HashMap<String, String>, varia
         "harness_commit": std::env::var("HUSHPROBE_COMMIT").ok().map(|s| s.trim().to_string()).filter(|s| !s.is_empty())
             .or_else(|| git(root, &["rev-parse", "HEAD"])).unwrap_or_else(|| "unknown".into()),
         "harness_dirty": !git(root, &["status", "--porcelain", "--untracked-files=no"]).unwrap_or_default().is_empty(),
-        // HUSHPROBE_PASSAUF_SRC names the passauf checkout this build links when it is not the default one (U2: v0.2.1).
+        // HUSHPROBE_PASSAUF_SRC names the passauf checkout this build links when it is not the default one (e.g. v0.2.1).
         "passauf_commit": git(&std::env::var("HUSHPROBE_PASSAUF_SRC").unwrap_or_else(|_| format!("{}/../_vendor/passauf", root)), &["rev-parse", "HEAD"]),
         "rust_version": env!("DRIVER_RUSTC_VERSION"),
         "profile_path": rel,

@@ -288,7 +288,7 @@ Future<Map<String, Object?>> _provenance(String root, String profilePath, Map<St
         ? Platform.environment['HUSHPROBE_COMMIT']!.trim()
         : (await git(root, ['rev-parse', 'HEAD']) ?? 'unknown'),
     'harness_dirty': ((await git(root, ['status', '--porcelain', '--untracked-files=no'])) ?? '').isNotEmpty,
-    // HUSHPROBE_DMRTD_DIR names the dmrtd checkout a second build of this driver was compiled against (T21 PR #53 arm).
+    // HUSHPROBE_DMRTD_DIR names the dmrtd checkout this build of the driver was compiled against, when it is not the default one.
     'dmrtd_commit': await git(Platform.environment['HUSHPROBE_DMRTD_DIR'] ?? '$root/../_vendor/dmrtd', ['rev-parse', 'HEAD']),
     'dart_version': Platform.version.split(' ').first,
     'profile_path': rel,

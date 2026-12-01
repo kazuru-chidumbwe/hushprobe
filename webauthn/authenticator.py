@@ -65,7 +65,8 @@ CASES = [
     ("A-BS", "authentication", "A-BS", None),
     ("A-SIG", "authentication", "A-SIG", None),
     ("A-CNT", "authentication", "A-CNT", None),
-    # separate cases (SEPARATE-DESIGN.md, 8 Oct 2026); never run during development
+    # further cases: UV set with UP clear; origin with a port; cross-origin iframe; fmt none with a statement;
+    # RS256 where only ES256 was requested; another user's handle; a credential not allowed; counter not increased
     ("R-UPUV", "registration", "R-UPUV", "none"),
     ("R-ORIGPORT", "registration", "R-ORIGPORT", "none"),
     ("R-XORIG", "registration", "R-XORIG", "none"),

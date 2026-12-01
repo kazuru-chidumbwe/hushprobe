@@ -106,15 +106,10 @@ class TestSuites(unittest.TestCase):
                     # real-chip profiles carry a real MRZ and are generated on the run host only (.gitignore)
                     if not e["profile"].startswith("profiles/real/local/"):
                         self.assertTrue((ROOT / e["profile"]).is_file())
-                    # the T20 rehearsal's wrong-MRZ cells have no expectations by design: their direct-path
-                    # outcomes become the real-chip expectations, and the hub path is compared with the direct path
-                    if spec["suite_id"] == "real-rehearsal" and "expect_outcome" not in e:
-                        self.assertIn("wrong-mrz", e["test_case"])
-                        continue
                     want = e["expect_outcome"]
                     for o in want if isinstance(want, list) else [want]:
                         self.assertIn(o, outcomes)
-                    # a separate manifest gathers entries from several suites; source_suite keeps them apart
+                    # a manifest may gather entries from several suites; source_suite keeps them apart
                     key = (e["test_case"], e["library"], e["variant"], e.get("source_suite"))
                     self.assertNotIn(key, keys)
                     keys.add(key)

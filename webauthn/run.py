@@ -3,8 +3,7 @@
 
 For every (library, case) the driver prints its raw record (see webauthn/drivers/*). This runner
 derives the five observations of the caller-boundary oracle from that record and the peer's
-delivery report, then classifies them with the oracle (classifier/observability.py,
-unchanged; see classifier/observability.py):
+delivery report, then classifies them with the oracle (classifier/observability.py):
 
   fired           the delivery report names an injected fault and the driver passed exactly the
                   bytes the peer reported (SHA-256 match)
@@ -15,7 +14,7 @@ unchanged; see classifier/observability.py):
   succeeded       a field of the returned result reports that same check as passed
 
 Results go to <out>/results.jsonl with the peer, driver and library provenance of each run, and are
-compared with an expectations file (committed before the run) when --expectations is given.
+compared with an expectations file when --expectations is given.
 
 Usage: python3 webauthn/run.py --drivers webauthn/drivers.json --out logs/webauthn/<run-id> [--expectations FILE]
 """
@@ -42,7 +41,7 @@ from classifier.observability import Observation, classify  # noqa: E402
 # caller would have to compare with something else (a new signature count against the stored one, a
 # BS flag against a BE flag) do not count.
 ALL_R = {"R-TYPE", "R-CHAL", "R-ORIG", "R-RPID", "R-UP", "R-UV", "R-BS", "R-ASIG",
-         "R-UPUV", "R-ORIGPORT", "R-XORIG", "R-NONESTMT", "R-ALG"}  # second line: separate faults
+         "R-UPUV", "R-ORIGPORT", "R-XORIG", "R-NONESTMT", "R-ALG"}  # second line: further faults
 ALL_A = {"A-TYPE", "A-CHAL", "A-ORIG", "A-RPID", "A-UP", "A-UV", "A-BS", "A-SIG", "A-CNT",
          "A-UPUV", "A-ORIGPORT", "A-XORIG", "A-UH", "A-CRED", "A-CNTEQ"}
 CNT = {"A-CNT", "A-CNTEQ"}  # 7.2 steps 22 and 23

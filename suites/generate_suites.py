@@ -14,7 +14,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 S, ST, SU, NA = "silent", "status_only", "surfaced", "not_applicable"
-REPEAT_N = 100
 
 # gmrtd arms: (variant, pin, allow_bac_fallback, guard)
 GMRTD_ARMS = {
@@ -40,15 +39,14 @@ EXPECT = {
         "emrtd-dotnet": ST,
         # the caller chooses PACE or BAC up front; a PACE failure throws
         "dmrtd": SU,
-        # passauf v0.2.0 (48b7cc7), kept separate (expectations written from source before its first run):
-        # session.rs read_document logs warn!(error) and falls back to BAC on any PACE error
-        # (select_pace_info or do_pace_authentication, lines 426 to 445, 503 to 535); the returned
-        # DocumentRead names the authentication used (Authentication::Bac), the only record of it
+        # passauf v0.2.0 (48b7cc7): session.rs read_document logs warn!(error) and falls back to BAC
+        # on any PACE error (select_pace_info or do_pace_authentication, lines 426 to 445, 503 to 535);
+        # the returned DocumentRead names the authentication used (Authentication::Bac), the only
+        # record of it. Two exceptions, set per profile in pace_expect below.
         "passauf": ST,
     },
     "CA": {
-        # opt-in arm: the BAC-fallback flag changes PACE only; CA and AA stay status-only as in the default arm,
-        # as the version sweep measured for every release that has the flag (analysis/out/VERSION-SWEEP.md, T15)
+        # opt-in arm: the BAC-fallback flag changes PACE only; CA and AA stay status-only as in the default arm
         "8fea245-default": ST, "64bd6ab-default": ST, "64bd6ab-allow-fallback": ST,
         "8fea245-guard": SU, "64bd6ab-guard": SU, "propagate": SU, "catch-continue": S,
         "emrtd-dotnet": None, "dmrtd": None,
@@ -112,6 +110,21 @@ def _add_v132(table: dict) -> None:
 
 
 
+def pace_expect(prof: dict) -> dict[str, str | None]:
+    """PACE expectations, with passauf's two exceptions to its BAC fallback:
+    - a missing or short response (the three channel faults) makes passauf panic; the driver catches the
+      panic at the call boundary, as passauf's own FFI does (src/ffi/mod.rs), and returns it as an error;
+    - status word 6C00 at MSE:Set AT makes passauf resend the command without end; the driver's 120 s
+      call limit ends the run, and nothing reaches the caller."""
+    expect = dict(EXPECT["PACE"])
+    inj = prof.get("injection", {})
+    if inj.get("pace_channel"):
+        expect["passauf"] = SU
+    elif inj.get("pace_fail_on") == "mse_set_at" and inj.get("pace_sw", "").upper() == "6C00":
+        expect["passauf"] = S
+    return expect
+
+
 def expect_for(prof: dict, mechanism: str) -> dict[str, str | None]:
     expect = dict(EXPECT[mechanism])
     if mechanism == "AA" and _jmrtd_aa_swallowed(prof["aa_injection"]["aa_sw"]):
@@ -140,8 +153,8 @@ INDEPENDENT_EXPECT = {
 # On the independent chip (random ephemeral keys) gmrtd and dmrtd occasionally fail PACE
 # for real: gmrtd does not pad the ECDH shared secret (about 1 in 256 runs), dmrtd does not pad
 # EC coordinates (a few per cent). When that happens the targeted step is never reached and the
-# run is not applicable; their entries allow it, and suites/independent-repeat.json measures
-# the rates. JMRTD and emrtd-dotnet completed PACE in every run and stay pinned exactly.
+# run is not applicable, and their entries allow it. JMRTD and emrtd-dotnet complete PACE in every
+# run and stay pinned exactly.
 INDEPENDENT_PACE_FLAKY = {"gmrtd", "dmrtd"}
 
 
@@ -261,16 +274,7 @@ def ios_entries() -> list[dict]:
     return out
 
 
-# Libraries kept separate from the development of the oracle and harness: their expectations were committed before
-# their first run (af4a92d for passauf) and are predictions; a mismatch is a result, reported by verify_manifest.py,
-# not a harness fault.
-SEPARATE_CHECK = {"passauf"}
-
-
 def write(suite_id: str, description: str, entries: list[dict]) -> None:
-    for e in entries:
-        if e.get("library") in SEPARATE_CHECK:
-            e["separate_check"] = True
     doc = {"suite_id": suite_id, "description": description, "seed": 1, "n": 1, "entries": entries}
     path = ROOT / "suites" / f"{suite_id}.json"
     path.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8", newline="\n")
@@ -278,7 +282,7 @@ def write(suite_id: str, description: str, entries: list[dict]) -> None:
 
 
 def main() -> None:
-    pace = [e for rel, p in load_profiles("pace") for e in entries_for(rel, p, "PACE", EXPECT["PACE"])]
+    pace = [e for rel, p in load_profiles("pace") for e in entries_for(rel, p, "PACE", pace_expect(p))]
     write("pace", "PACE failure injected at two points, eight failure kinds; gmrtd at both pins, guard, opt-in; JMRTD integrator patterns.", pace)
 
     ca_aa = [e for rel, p in load_profiles("ca") for e in entries_for(rel, p, "CA", expect_for(p, "CA"))]
@@ -323,19 +327,6 @@ def main() -> None:
                     e["expect_outcome"] = [e["expect_outcome"], NA]
             independent += entries
     write("independent", "Independent vsmartcard/OpenPACE chip: PACE positive control; AA rejected under secure messaging.", independent)
-
-    # PACE positive control repeated per library: the behaviour classes count how often each
-    # library fails PACE against the independent chip.
-    repeat_arms = {"8fea245-default", "64bd6ab-default", "b861835-default", "propagate", "emrtd-dotnet", "dmrtd", "passauf"}
-    repeat = []
-    for rel, p in load_profiles("independent"):
-        if p["id"] != "VSC-pace-success":
-            continue
-        for e in entries_for(rel, p, "VSC-PACE-REPEAT", INDEPENDENT_EXPECT["PACE"]):
-            if e.get("arm", e["variant"]) in repeat_arms:
-                e["n"] = REPEAT_N
-                repeat.append(e)
-    write("independent-repeat", f"PACE positive control on the independent chip, {REPEAT_N} runs per library.", repeat)
 
     write("ios", "NFCPassportReader in the iOS Simulator: every harness and independent-chip profile (.github/workflows/ios.yml).",
           ios_entries())

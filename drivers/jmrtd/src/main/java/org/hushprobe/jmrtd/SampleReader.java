@@ -16,13 +16,13 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Consequence demo (T13): a small passport reader written the way public JMRTD integrations
+ * Example application: a small passport reader written the way public JMRTD integrations
  * use Active Authentication. It performs access control, reads DG1 and DG15, calls
  * {@code doAA} with the DG15 public key and a fresh challenge, and shows the document as
  * authentic unless the library throws. It does not inspect the returned AAResult: the library
  * is trusted to report a refused AA.
  *
- * <p>{@code -mode defensive} adds the one check the expectations fixes for the contrast run:
+ * <p>{@code -mode defensive} adds one check:
  * the returned response must be non-empty before the document is shown as authentic.
  *
  * <p>Usage: {@code java -cp jmrtd-driver.jar org.hushprobe.jmrtd.SampleReader

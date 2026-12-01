@@ -97,7 +97,7 @@ def build_manifest(
         for entry in suite_manifest.get("entries", []):
             key = run_key(entry)
             if key in entry_by_key:
-                # A separate manifest gathers one entry from several source suites (a single run and a repeat
+                # A manifest may gather one entry from several source suites (a single run and a repeat
                 # series of the same profile). Runs cannot be told apart, so such entries pool into one cell;
                 # this is only sound when they make the same claim.
                 prev = entry_by_key[key]

@@ -1,5 +1,5 @@
-"""TLS arm runner: one fault peer connection per (arm, case), observations classified by the
-oracle (classifier/observability.py), optional scoring against committed expectations.
+"""TLS runner: one fault peer connection per (arm, case), observations classified by the oracle
+(classifier/observability.py), optional scoring against an expectations file.
 
   python3 tls/run.py --out DIR [--arms a,b] [--cases P-OK,P-WILD] [--passes 2] [--expectations FILE]
 """

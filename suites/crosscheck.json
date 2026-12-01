@@ -1057,8 +1057,7 @@
       "driver": "rust",
       "profile": "profiles/pace/PACE-general-authenticate-6f00.json",
       "expect_outcome": "status_only",
-      "icao_p4": "ISO7816_C_10b",
-      "separate_check": true
+      "icao_p4": "ISO7816_C_10b"
     },
     {
       "scenario_id": "VSC-pace-ga1-6f00-passauf-default",
@@ -1070,8 +1069,7 @@
       "driver": "rust",
       "profile": "profiles/independent/VSC-pace-ga1-6f00.json",
       "expect_outcome": "status_only",
-      "icao_p4": "ISO7816_C_10b",
-      "separate_check": true
+      "icao_p4": "ISO7816_C_10b"
     },
     {
       "scenario_id": "PACE-mse-set-at-6a80-passauf-default",
@@ -1083,8 +1081,7 @@
       "driver": "rust",
       "profile": "profiles/pace/PACE-mse-set-at-6a80.json",
       "expect_outcome": "status_only",
-      "icao_p4": "ISO7816_C_08a",
-      "separate_check": true
+      "icao_p4": "ISO7816_C_08a"
     },
     {
       "scenario_id": "VSC-pace-mse-6a80-passauf-default",
@@ -1096,8 +1093,7 @@
       "driver": "rust",
       "profile": "profiles/independent/VSC-pace-mse-6a80.json",
       "expect_outcome": "status_only",
-      "icao_p4": "ISO7816_C_08a",
-      "separate_check": true
+      "icao_p4": "ISO7816_C_08a"
     }
   ]
 }

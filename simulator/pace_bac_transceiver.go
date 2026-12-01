@@ -56,10 +56,9 @@ func NewPaceBacTransceiverWithInjection(paceStatusWord string, paceFailOn string
 }
 
 func NewPaceBacTransceiverWithChannel(paceStatusWord, paceFailOn, paceChannel string, pass *password.Password) *PaceBacTransceiver {
-	// Only "general_authenticate" selects the alternate injection point. Every other value —
-	// including the empty string and the published blog profile's "first_pace_apdu" — maps to
-	// the original, pinned behavior (fail at MSE:Set AT). This preserves byte-for-byte
-	// reproduction of tag blog-b10-2026-07 while adding a genuinely distinct second point.
+	// Only "general_authenticate" selects the second injection point. Every other value,
+	// including the empty string and "first_pace_apdu", maps to the first point (fail at
+	// MSE:Set AT), so older profiles keep their behaviour.
 	if paceFailOn != "general_authenticate" {
 		paceFailOn = "mse_set_at"
 	}

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # passauf sources for the Rust driver, pinned by commit:
 #   v0.2.0 48b7cc7 -> ../_vendor/passauf          (drivers/rust, the scored release)
-#   v0.2.1 05098d8 -> ../_vendor/passauf-v0.2.1   (drivers/rust-v0.2.1, the release with the D8 and D9 fixes)
+#   v0.2.1 05098d8 -> ../_vendor/passauf-v0.2.1   (drivers/rust-v0.2.1, the release that fixes the panic and the 6C00 retry loop)
 # Requires network and git. The driver itself is built by classifier/run_suite.py with cargo (Rust 1.92.0 used).
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

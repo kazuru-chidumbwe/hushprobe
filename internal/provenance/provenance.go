@@ -12,7 +12,7 @@ import (
 	"time"
 )
 
-// Record is embedded in every run artifact for paper-grade reproducibility.
+// Record is embedded in every run artifact, so that each run can be reproduced.
 type Record struct {
 	HarnessCommit string `json:"harness_commit"`
 	HarnessDirty  bool   `json:"harness_dirty"`
