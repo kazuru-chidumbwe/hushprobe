@@ -58,7 +58,7 @@ The GPL text is in `LICENSES/GPL-3.0-or-later.txt`.
 | [vsmartcard](https://github.com/frankmorgner/vsmartcard) (virtualsmartcard) | 82bc5ad, plus `tools/vsmartcard/vsmartcard-python3.patch` | GPL-3.0-or-later | `scripts/bootstrap-vsmartcard.sh` |
 | [OpenPACE](https://github.com/frankmorgner/openpace) | 7bc871a | GPL-3.0 | `scripts/bootstrap-vsmartcard.sh` |
 | pycryptodomex | 3.23.0 | BSD and Public Domain (as listed on PyPI) | `scripts/bootstrap-vsmartcard.sh` |
-| Bouncy Castle (`bcprov-jdk18on`) | 1.86 | Bouncy Castle Licence (MIT-style) | Maven (`drivers/jmrtd/pom.xml`) |
+| Bouncy Castle (`bcprov-jdk18on`) | 1.86 | MIT (bc-java LICENSE.html) | Maven (`drivers/jmrtd/pom.xml`) |
 | [tripledes_nullsafety](https://pub.dev/packages/tripledes_nullsafety) | 1.0.3 | BSD-3-Clause | `scripts/bootstrap-dart.sh` |
 | Dart SDK | 3.13.5 | BSD-3-Clause | `scripts/bootstrap-dart.sh` |
 
