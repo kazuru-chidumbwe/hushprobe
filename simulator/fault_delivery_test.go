@@ -19,11 +19,11 @@ func testPassword(t *testing.T) *password.Password {
 }
 
 func mse(t *PaceBacTransceiver) []byte {
-	return t.Transceive(0x00, iso7816.INS_MANAGE_SE, 0xC1, 0xA4, nil, 0, nil)
+	return t.Transceive(0x00, int(iso7816.INS_MANAGE_SE), 0xC1, 0xA4, nil, 0, nil)
 }
 
 func ga(t *PaceBacTransceiver) []byte {
-	return t.Transceive(0x10, iso7816.INS_GENERAL_AUTHENTICATE, 0x00, 0x00, nil, 0, nil)
+	return t.Transceive(0x10, int(iso7816.INS_GENERAL_AUTHENTICATE), 0x00, 0x00, nil, 0, nil)
 }
 
 func TestPaceFailureAtMseSetAt(t *testing.T) {
@@ -77,7 +77,7 @@ func TestUnknownInjectionValuesFallBackToDefaults(t *testing.T) {
 func TestBacStillWorksAfterPaceFailure(t *testing.T) {
 	tr := NewPaceBacTransceiverWithChannel("6A80", "mse_set_at", "", testPassword(t))
 	mse(tr)
-	got := tr.Transceive(0x00, iso7816.INS_GET_CHALLENGE, 0, 0, nil, 8, nil)
+	got := tr.Transceive(0x00, int(iso7816.INS_GET_CHALLENGE), 0, 0, nil, 8, nil)
 	if len(got) != 10 || !bytes.Equal(got[8:], []byte{0x90, 0x00}) {
 		t.Fatalf("GET CHALLENGE after a PACE failure answered %X", got)
 	}
