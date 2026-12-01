@@ -4,18 +4,23 @@
 #   docker run --rm hushprobe                                   # hushprobe run smoke
 #   docker run --rm hushprobe hushprobe list suites
 #   docker run --rm -v "$PWD/out:/out" hushprobe hushprobe run pace --log-dir /out/pace --junit /out/pace.xml
+#   docker run --rm -v "$PWD/out:/out" hushprobe hushprobe run tls --log-dir /out/tls
 #
 # Requires network at build time: pinned library sources (gmrtd, emrtd-dotnet, dmrtd, passauf, OpenPACE,
-# vsmartcard) are fetched by the bootstrap scripts, JMRTD 0.8.9 comes from Maven Central and is checked by
-# SHA-256. The source trees stay in the image under /workspace/_vendor (THIRD-PARTY.md lists their licences;
-# vsmartcard and OpenPACE are GPL). Synthetic and emulated chips only.
+# vsmartcard, Mbed TLS) and SDKs (.NET, Dart, Node.js) are fetched by the bootstrap scripts and checked by
+# commit or SHA-256; JMRTD 0.8.9 comes from Maven Central and is checked by SHA-256. The source trees stay in
+# the image under /workspace/_vendor (THIRD-PARTY.md lists their licences; vsmartcard and OpenPACE are GPL).
+# OpenSSL, GnuTLS, Python and OpenJDK are the Debian 13 packages; `hushprobe doctor` and every run record
+# name the versions. Synthetic and emulated peers only.
 
-FROM eclipse-temurin:17-jdk-jammy
+FROM debian:trixie
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    ca-certificates curl git make maven unzip libicu70 \
+    ca-certificates curl git make unzip xz-utils bzip2 libicu76 \
+    openjdk-21-jdk-headless maven \
     python3 python3-venv python3-dev python3-setuptools python3-pip \
     autoconf automake libtool pkg-config libssl-dev swig gengetopt help2man build-essential \
+    cmake libgnutls28-dev \
     && rm -rf /var/lib/apt/lists/*
 
 ARG GO_VERSION=1.26.10
@@ -39,6 +44,7 @@ ENV GOPROXY=https://proxy.golang.org,direct
 WORKDIR /workspace/hushprobe
 COPY . .
 
+# eMRTD: pinned library sources, the independent chip, the SDKs, the CLI, and every Linux driver built once.
 RUN bash scripts/bootstrap-vendor.sh \
     && bash scripts/install-jmrtd-local.sh \
     && bash scripts/bootstrap-passauf.sh \
@@ -48,6 +54,10 @@ RUN bash scripts/bootstrap-vendor.sh \
     && make venv \
     && go test ./classifier/... \
     && .venv/bin/python3 -m hushprobe.runner
+
+# WebAuthn peer and relying-party drivers; TLS peer and client drivers (Mbed TLS built from release tarballs).
+RUN bash scripts/bootstrap-webauthn.sh \
+    && bash tls/build.sh
 
 ENV PATH="/workspace/hushprobe/.venv/bin:${PATH}"
 CMD ["hushprobe", "run", "smoke"]
