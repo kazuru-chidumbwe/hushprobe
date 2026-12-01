@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+# This file builds on vsmartcard (GPL-3.0-or-later); see LICENSES/ and THIRD-PARTY.md.
 """Independent chip for positive controls and cross-checks, built on vsmartcard.
 
 The card is vsmartcard's nPA emulation, whose PACE and secure messaging are implemented by

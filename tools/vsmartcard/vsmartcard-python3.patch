@@ -1,3 +1,6 @@
+SPDX-License-Identifier: GPL-3.0-or-later
+Patch to vsmartcard (GPL-3.0-or-later) applied by scripts/bootstrap-vsmartcard.sh; see THIRD-PARTY.md.
+
 diff --git a/virtualsmartcard/src/vpicc/virtualsmartcard/SEutils.py b/virtualsmartcard/src/vpicc/virtualsmartcard/SEutils.py
 index c20efe0..099fcc9 100644
 --- a/virtualsmartcard/src/vpicc/virtualsmartcard/SEutils.py
