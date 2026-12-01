@@ -103,17 +103,22 @@ def _stdout():
     return subprocess.DEVNULL if QUIET else None
 
 
+def _stderr(log_dir: Path):
+    """Library log output; kept in the log directory when QUIET, so a failing driver can be read later."""
+    return (Path(log_dir) / "hushprobe-drivers.log").open("a", encoding="utf-8") if QUIET else None
+
+
 def run_rust(exe: Path, chip: Path, log_dir: Path, flags: list[str]) -> None:
-    subprocess.check_call([str(exe), "-chip-serve", str(chip), "-log-dir", str(log_dir), *flags], cwd=ROOT, stdout=_stdout())
+    subprocess.check_call([str(exe), "-chip-serve", str(chip), "-log-dir", str(log_dir), *flags], cwd=ROOT, stdout=_stdout(), stderr=_stderr(log_dir))
 
 
 def run_dart(exe: Path, chip: Path, log_dir: Path, flags: list[str]) -> None:
-    subprocess.check_call([str(exe), "-chip-serve", str(chip), "-log-dir", str(log_dir), *flags], cwd=ROOT, stdout=_stdout())
+    subprocess.check_call([str(exe), "-chip-serve", str(chip), "-log-dir", str(log_dir), *flags], cwd=ROOT, stdout=_stdout(), stderr=_stderr(log_dir))
 
 
 def run_dotnet(dll: Path, chip: Path, log_dir: Path, flags: list[str]) -> None:
     dotnet = shutil.which("dotnet") or "dotnet"
-    subprocess.check_call([dotnet, str(dll), "-chip-serve", str(chip), "-log-dir", str(log_dir), *flags], cwd=ROOT, stdout=_stdout())
+    subprocess.check_call([dotnet, str(dll), "-chip-serve", str(chip), "-log-dir", str(log_dir), *flags], cwd=ROOT, stdout=_stdout(), stderr=_stderr(log_dir))
 
 
 def common_flags(entry: dict, manifest: dict, profile: Path, i: int, n: int) -> list[str]:
@@ -143,11 +148,11 @@ def go_flags(entry: dict) -> list[str]:
 
 
 def run_go(bin_path: Path, log_dir: Path, flags: list[str]) -> None:
-    subprocess.check_call([str(bin_path), "-log-dir", str(log_dir), *flags], cwd=ROOT, stdout=_stdout())
+    subprocess.check_call([str(bin_path), "-log-dir", str(log_dir), *flags], cwd=ROOT, stdout=_stdout(), stderr=_stderr(log_dir))
 
 
 def run_java(jar: Path, log_dir: Path, flags: list[str]) -> None:
-    subprocess.check_call(["java", "-jar", str(jar), "-log-dir", str(log_dir), *flags], cwd=ROOT, stdout=_stdout())
+    subprocess.check_call(["java", "-jar", str(jar), "-log-dir", str(log_dir), *flags], cwd=ROOT, stdout=_stdout(), stderr=_stderr(log_dir))
 
 
 def main() -> int:

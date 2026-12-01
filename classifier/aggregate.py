@@ -21,7 +21,7 @@ from provenance import tool_versions
 
 
 def load_runs(log_dir: Path) -> list[dict]:
-    skip_prefixes = ("summary", "environment")
+    skip_prefixes = ("summary", "environment", "hushprobe-")
     skip_names = {"artifact-manifest.json"}
     runs: list[dict] = []
     for path in sorted(log_dir.glob("*.json")):

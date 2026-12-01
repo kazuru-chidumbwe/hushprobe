@@ -21,7 +21,8 @@ from typing import Callable, Optional
 from hushprobe import records
 from hushprobe.paths import ROOT, VENDOR
 
-_SKIP_FILES = {"artifact-manifest.json", "environment.json", "suite.json"}
+# Files the hushprobe command writes into a log directory start with "hushprobe-"; readers skip them.
+_SKIP_FILES = {"artifact-manifest.json", "environment.json", "hushprobe-suite.json"}
 
 
 @dataclass
@@ -104,7 +105,7 @@ def run_emrtd(suite: dict, entries: list[dict], log_dir: Path, n: Optional[int] 
     log_dir.mkdir(parents=True, exist_ok=True)
     manifest = {k: v for k, v in suite.items() if not k.startswith("_")}
     manifest["entries"] = entries
-    manifest_path = log_dir / "suite.json"
+    manifest_path = log_dir / "hushprobe-suite.json"
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
     result = RunResult(manifest["suite_id"], log_dir)
 

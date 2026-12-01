@@ -1,7 +1,7 @@
 """``hushprobe replay``: rerun exactly one case from its saved record and compare.
 
 For an eMRTD record the suite entry is found by (test case, library, arm) in the suite the record
-names (the ``suite.json`` saved next to it, else ``suites/<suite_id>.json``). Before the rerun the
+names (the ``hushprobe-suite.json`` saved next to it, else ``suites/<suite_id>.json``). Before the rerun the
 profile's SHA-256 and the harness commit are compared with the recorded ones, so a replay on changed
 inputs is reported as such. WebAuthn and TLS rows are rerun through their runners for one library or
 arm and one case.
@@ -52,7 +52,7 @@ def find_entry(rec: CaseRecord, suite_hint: Optional[str] = None) -> tuple[dict,
     candidates = []
     if suite_hint:
         candidates.append(suite_hint)
-    saved = Path(rec.source).parent / "suite.json"
+    saved = Path(rec.source).parent / "hushprobe-suite.json"
     if saved.is_file():
         candidates.append(str(saved))
     if rec.provenance.get("suite_id"):

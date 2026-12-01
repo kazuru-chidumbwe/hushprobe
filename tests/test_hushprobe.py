@@ -120,7 +120,7 @@ class RecordTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             artifact(Path(t), "a")
             (Path(t) / "artifact-manifest.json").write_text("{}", encoding="utf-8")
-            (Path(t) / "suite.json").write_text("{}", encoding="utf-8")
+            (Path(t) / "hushprobe-suite.json").write_text("{}", encoding="utf-8")
             self.assertEqual(len(list(records.load(Path(t)))), 1)
 
 

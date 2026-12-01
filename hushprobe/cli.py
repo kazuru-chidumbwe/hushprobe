@@ -187,7 +187,7 @@ def cmd_crosscheck(a) -> int:
 
 def cmd_report(a) -> int:
     recs = list(records.load(Path(a.log_dir_in)))
-    saved = Path(a.log_dir_in) / "suite.json"
+    saved = Path(a.log_dir_in) / "hushprobe-suite.json"
     suite_id = "results"
     if saved.is_file():
         suite = json.loads(saved.read_text(encoding="utf-8"))

@@ -57,6 +57,15 @@ def _raw_fields(d: dict) -> dict:
     return out
 
 
+def _delivery(trace: list[dict]) -> list[dict]:
+    """The exchanges that failed (where the peer's injected failure shows), then the last exchange."""
+    failed = [t for t in trace if not t.get("success", True)]
+    out = failed[:4]
+    if trace and trace[-1] not in out:
+        out.append(trace[-1])
+    return out
+
+
 def from_emrtd_artifact(path: Path) -> CaseRecord:
     d = json.loads(path.read_text(encoding="utf-8"))
     trace = d.get("trace") or []
@@ -71,7 +80,7 @@ def from_emrtd_artifact(path: Path) -> CaseRecord:
         outcome=d.get("outcome", ""),
         source=str(path),
         raw=_raw_fields(d),
-        delivery=trace[-4:],
+        delivery=_delivery(trace),
         provenance=prov,
     )
 
@@ -108,7 +117,7 @@ def load(path: Path) -> Iterator[CaseRecord]:
             yield from load(path / "results.jsonl")
             return
         for p in sorted(path.glob("*.json")):
-            if p.name in {"artifact-manifest.json", "environment.json", "RUN.json", "SCORE.json", "suite.json"} \
+            if p.name in {"artifact-manifest.json", "environment.json", "RUN.json", "SCORE.json"} \
                     or p.name.startswith("summary") or p.name.startswith("hushprobe-"):
                 continue
             yield from_emrtd_artifact(p)

@@ -29,7 +29,7 @@ def run_files(log_dir: Path) -> set[str]:
     return {
         p.name
         for p in log_dir.glob("*.json")
-        if p.name not in RUN_SKIP_NAMES and not p.name.startswith("summary")
+        if p.name not in RUN_SKIP_NAMES and not p.name.startswith(("summary", "hushprobe-"))
     }
 
 
