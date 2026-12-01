@@ -145,7 +145,7 @@ func repoRelativePath(path string) string {
 }
 
 func resolveHarnessCommit() (string, bool) {
-	if env := strings.TrimSpace(os.Getenv("EMRTD_HARNESS_COMMIT")); env != "" {
+	if env := strings.TrimSpace(os.Getenv("HUSHPROBE_COMMIT")); env != "" {
 		return env, false
 	}
 	commit, dirty, err := gitHead()

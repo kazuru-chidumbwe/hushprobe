@@ -3,7 +3,7 @@
 version = 4
 
 [[package]]
-name = "cbo-rustls-driver"
+name = "hushprobe-rustls-driver"
 version = "1.0.0"
 dependencies = [
  "rustls",

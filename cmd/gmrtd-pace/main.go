@@ -19,12 +19,12 @@ import (
 	"github.com/gmrtd/gmrtd/iso7816"
 	"github.com/gmrtd/gmrtd/pace"
 	"github.com/gmrtd/gmrtd/password"
-	"github.com/kazuru-chidumbwe/caller-boundary-oracle/internal/gmrtdcompat"
-	"github.com/kazuru-chidumbwe/caller-boundary-oracle/internal/output"
-	"github.com/kazuru-chidumbwe/caller-boundary-oracle/internal/profile"
-	"github.com/kazuru-chidumbwe/caller-boundary-oracle/internal/provenance"
-	"github.com/kazuru-chidumbwe/caller-boundary-oracle/internal/runid"
-	"github.com/kazuru-chidumbwe/caller-boundary-oracle/simulator"
+	"github.com/kazuru-chidumbwe/hushprobe/internal/gmrtdcompat"
+	"github.com/kazuru-chidumbwe/hushprobe/internal/output"
+	"github.com/kazuru-chidumbwe/hushprobe/internal/profile"
+	"github.com/kazuru-chidumbwe/hushprobe/internal/provenance"
+	"github.com/kazuru-chidumbwe/hushprobe/internal/runid"
+	"github.com/kazuru-chidumbwe/hushprobe/simulator"
 )
 
 const (

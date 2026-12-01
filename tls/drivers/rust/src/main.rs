@@ -64,7 +64,7 @@ fn main() {
     }
     println!(
         "{{\"arm\":\"default\",\"lib_version\":{},\"returned_error\":{},\"error\":{},\"handshake_done\":{},\"status_signal\":false,\"status\":{{}},\"app_ok\":{},\"version\":{}}}",
-        q(env!("CBO_RUSTLS_VERSION")),
+        q(env!("HUSHPROBE_RUSTLS_VERSION")),
         !done,
         q(&err),
         done,

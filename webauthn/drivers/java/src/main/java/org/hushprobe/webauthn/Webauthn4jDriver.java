@@ -1,4 +1,4 @@
-package org.callerboundary.webauthn;
+package org.hushprobe.webauthn;
 
 import com.webauthn4j.WebAuthnManager;
 import com.webauthn4j.anchor.TrustAnchorRepository;
@@ -33,7 +33,7 @@ import java.util.Set;
  *              relying parties that do not verify attestation
  *   strict     a manager with the packed and none statement verifiers, self attestation allowed and
  *              an empty trust-anchor repository
- * Usage: java -cp ... org.callerboundary.webauthn.Webauthn4jDriver nonstrict|strict <case-dir>
+ * Usage: java -cp ... org.hushprobe.webauthn.Webauthn4jDriver nonstrict|strict <case-dir>
  */
 public final class Webauthn4jDriver {
     /** The algorithms the relying party listed in options.json (ES256 when absent). */

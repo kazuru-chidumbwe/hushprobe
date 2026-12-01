@@ -57,8 +57,8 @@ DOTNET_DLL = "drivers/dotnet/bin/out/EmrtdDotnetRead.dll"
 DART_EXE = "drivers/dart/build/dmrtd_read"
 
 
-# CBO_PASSAUF_DRIVER selects another passauf build of the same driver (U2: drivers/rust-v0.2.1).
-RUST_DIR = os.environ.get("CBO_PASSAUF_DRIVER", "drivers/rust")
+# HUSHPROBE_PASSAUF_DRIVER selects another passauf build of the same driver (U2: drivers/rust-v0.2.1).
+RUST_DIR = os.environ.get("HUSHPROBE_PASSAUF_DRIVER", "drivers/rust")
 RUST_EXE = f"{RUST_DIR}/target/release/passauf_read"
 
 

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/kazuru-chidumbwe/caller-boundary-oracle/schemas/provenance-v1.json",
+  "$id": "https://github.com/kazuru-chidumbwe/hushprobe/schemas/provenance-v1.json",
   "title": "Per-run provenance block (v1)",
   "type": "object",
   "additionalProperties": true,

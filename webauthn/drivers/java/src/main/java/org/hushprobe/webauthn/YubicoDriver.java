@@ -1,4 +1,4 @@
-package org.callerboundary.webauthn;
+package org.hushprobe.webauthn;
 
 import com.yubico.webauthn.AssertionRequest;
 import com.yubico.webauthn.AssertionResult;
@@ -27,7 +27,7 @@ import java.util.Set;
 /**
  * java-webauthn-server (com.yubico:webauthn-server-core) driver. The relying party is built with
  * the library's defaults; only the identity, origin and credential repository are set, as in the
- * library's README. Usage: java -cp ... org.callerboundary.webauthn.YubicoDriver <case-dir>
+ * library's README. Usage: java -cp ... org.hushprobe.webauthn.YubicoDriver <case-dir>
  */
 public final class YubicoDriver {
     /** The algorithms the relying party listed in options.json (ES256 when absent). */

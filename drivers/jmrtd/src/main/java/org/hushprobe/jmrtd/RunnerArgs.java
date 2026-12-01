@@ -1,4 +1,4 @@
-package org.callerboundary.jmrtd;
+package org.hushprobe.jmrtd;
 
 import java.nio.file.Path;
 import java.time.Instant;

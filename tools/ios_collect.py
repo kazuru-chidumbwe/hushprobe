@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Turn the NFCPassportReader test output into run artifacts.
 
-Reads the "CBO-RESULT <json>" lines printed by drivers/ios (library-side observations), the
+Reads the "HUSHPROBE-RESULT <json>" lines printed by drivers/ios (library-side observations), the
 plan, and the broker's <run_id>.chip.json reports (whether the chip delivered the fault), and
 writes one run artifact per run in the common schema, classified with the shared oracle.
 
@@ -81,9 +81,9 @@ def main() -> None:
 
     results = {}
     for line in args.test_log.read_text(encoding="utf-8", errors="replace").splitlines():
-        idx = line.find("CBO-RESULT ")
+        idx = line.find("HUSHPROBE-RESULT ")
         if idx >= 0:
-            r = json.loads(line[idx + len("CBO-RESULT "):])
+            r = json.loads(line[idx + len("HUSHPROBE-RESULT "):])
             results[r["run_id"]] = r
 
     plan = json.loads(args.plan.read_text(encoding="utf-8"))

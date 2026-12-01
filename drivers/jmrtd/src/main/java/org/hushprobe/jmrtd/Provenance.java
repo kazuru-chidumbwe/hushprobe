@@ -1,4 +1,4 @@
-package org.callerboundary.jmrtd;
+package org.hushprobe.jmrtd;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -87,7 +87,7 @@ public final class Provenance {
             // different roots
         }
         String s = absProfile.toString().replace('\\', '/');
-        String marker = "/caller-boundary-oracle/";
+        String marker = "/hushprobe/";
         int idx = s.indexOf(marker);
         if (idx >= 0) {
             return s.substring(idx + marker.length());
@@ -95,9 +95,9 @@ public final class Provenance {
         return s;
     }
 
-    /** Prefer EMRTD_HARNESS_COMMIT, then git rev-parse HEAD; never return empty. */
+    /** Prefer HUSHPROBE_COMMIT, then git rev-parse HEAD; never return empty. */
     static String resolveHarnessCommit(Path root) {
-        String env = System.getenv("EMRTD_HARNESS_COMMIT");
+        String env = System.getenv("HUSHPROBE_COMMIT");
         if (env != null) {
             String trimmed = env.trim();
             if (!trimmed.isEmpty()) {

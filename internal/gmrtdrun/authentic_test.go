@@ -6,9 +6,9 @@ import (
 	"testing"
 
 	"github.com/gmrtd/gmrtd/password"
-	"github.com/kazuru-chidumbwe/caller-boundary-oracle/guard"
-	"github.com/kazuru-chidumbwe/caller-boundary-oracle/internal/gmrtdrun"
-	"github.com/kazuru-chidumbwe/caller-boundary-oracle/simulator"
+	"github.com/kazuru-chidumbwe/hushprobe/guard"
+	"github.com/kazuru-chidumbwe/hushprobe/internal/gmrtdrun"
+	"github.com/kazuru-chidumbwe/hushprobe/simulator"
 )
 
 // TestTrustedChip checks the trusted-chain chip and the RequireAuthenticDocument arm (U1) before

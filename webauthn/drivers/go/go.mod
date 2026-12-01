@@ -1,4 +1,4 @@
-module github.com/kazuru-chidumbwe/caller-boundary-oracle/webauthn/drivers/go
+module github.com/kazuru-chidumbwe/hushprobe/webauthn/drivers/go
 
 go 1.26.0
 

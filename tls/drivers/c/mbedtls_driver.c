@@ -14,7 +14,7 @@
 
 int main(int argc, char **argv) {
     struct obs o;
-    CBO_ARGS(o);
+    HUSHPROBE_ARGS(o);
     static char ver[32];
     mbedtls_version_get_string_full(ver);
     o.lib_version = ver;
@@ -34,7 +34,7 @@ int main(int argc, char **argv) {
     mbedtls_x509_crt_init(&ca);
     mbedtls_entropy_init(&ent);
     mbedtls_ctr_drbg_init(&drbg);
-    if (mbedtls_ctr_drbg_seed(&drbg, mbedtls_entropy_func, &ent, (const unsigned char *)"cbo", 3) != 0) return 2;
+    if (mbedtls_ctr_drbg_seed(&drbg, mbedtls_entropy_func, &ent, (const unsigned char *)"hushprobe", 9) != 0) return 2;
     if (mbedtls_x509_crt_parse_file(&ca, cafile) != 0) { fprintf(stderr, "ca\n"); return 2; }
     mbedtls_ssl_config_defaults(&conf, MBEDTLS_SSL_IS_CLIENT, MBEDTLS_SSL_TRANSPORT_STREAM, MBEDTLS_SSL_PRESET_DEFAULT);
     mbedtls_ssl_conf_authmode(&conf, optional ? MBEDTLS_SSL_VERIFY_OPTIONAL : MBEDTLS_SSL_VERIFY_REQUIRED);

@@ -1,6 +1,6 @@
 /* Shared output for the C drivers: one JSON object on stdout (tls/DESIGN.md, Observations). */
-#ifndef CBO_TLS_COMMON_H
-#define CBO_TLS_COMMON_H
+#ifndef HUSHPROBE_TLS_COMMON_H
+#define HUSHPROBE_TLS_COMMON_H
 
 #include <arpa/inet.h>
 #include <netinet/in.h>
@@ -71,7 +71,7 @@ static int tcp_connect(int port) {
 }
 
 /* argv: ARM PORT NAME CAFILE */
-#define CBO_ARGS(o)                                                            \
+#define HUSHPROBE_ARGS(o)                                                            \
     if (argc != 5) { fprintf(stderr, "usage: %s ARM PORT NAME CAFILE\n", argv[0]); return 2; } \
     const char *arm = argv[1]; int port = atoi(argv[2]);                       \
     const char *name = argv[3]; const char *cafile = argv[4];                  \

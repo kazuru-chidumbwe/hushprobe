@@ -10,10 +10,10 @@ from typing import Any
 SCHEMA_DIR = Path(__file__).resolve().parent.parent / "schemas"
 
 MANIFEST_SCHEMA_ID = (
-    "https://github.com/kazuru-chidumbwe/caller-boundary-oracle/schemas/artifact-manifest-v1.json"
+    "https://github.com/kazuru-chidumbwe/hushprobe/schemas/artifact-manifest-v1.json"
 )
 RUN_SCHEMA_ID = (
-    "https://github.com/kazuru-chidumbwe/caller-boundary-oracle/schemas/run-artifact-v1.json"
+    "https://github.com/kazuru-chidumbwe/hushprobe/schemas/run-artifact-v1.json"
 )
 
 

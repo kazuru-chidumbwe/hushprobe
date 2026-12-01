@@ -30,11 +30,11 @@ ENV PATH="/usr/local/go/bin:/root/go/bin:/root/.cargo/bin:${PATH}"
 ENV GOTOOLCHAIN=local
 # The image has no .git; pass the commit so every run record names it: --build-arg HARNESS_COMMIT=$(git rev-parse HEAD)
 ARG HARNESS_COMMIT=unknown
-ENV EMRTD_HARNESS_COMMIT=${HARNESS_COMMIT}
+ENV HUSHPROBE_COMMIT=${HARNESS_COMMIT}
 ENV GOPROXY=https://proxy.golang.org,direct
 
 # The bootstrap scripts place pinned sources in ../_vendor, next to this tree.
-WORKDIR /workspace/caller-boundary-oracle
+WORKDIR /workspace/hushprobe
 COPY . .
 
 RUN bash scripts/bootstrap-vendor.sh \

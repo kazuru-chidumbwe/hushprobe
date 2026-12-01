@@ -6,7 +6,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/kazuru-chidumbwe/caller-boundary-oracle/internal/provenance"
+	"github.com/kazuru-chidumbwe/hushprobe/internal/provenance"
 )
 
 // Meta is common run metadata for all drivers.

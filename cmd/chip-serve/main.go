@@ -18,8 +18,8 @@ import (
 	"os"
 
 	"github.com/gmrtd/gmrtd/password"
-	"github.com/kazuru-chidumbwe/caller-boundary-oracle/internal/profile"
-	"github.com/kazuru-chidumbwe/caller-boundary-oracle/simulator"
+	"github.com/kazuru-chidumbwe/hushprobe/internal/profile"
+	"github.com/kazuru-chidumbwe/hushprobe/simulator"
 )
 
 const (

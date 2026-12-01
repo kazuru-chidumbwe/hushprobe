@@ -1,4 +1,4 @@
-package org.callerboundary.webauthn;
+package org.hushprobe.webauthn;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;

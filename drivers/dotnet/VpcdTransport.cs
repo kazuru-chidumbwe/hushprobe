@@ -4,7 +4,7 @@ using System.Net;
 using System.Net.Sockets;
 using Emrtd;
 
-namespace CallerBoundary.EmrtdDotnet;
+namespace HushProbe.EmrtdDotnet;
 
 /// <summary>
 /// Acts as the reader for a chip process speaking the vpcd socket protocol (cmd/chip-serve or

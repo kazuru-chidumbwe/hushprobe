@@ -1,4 +1,4 @@
-package org.callerboundary.jmrtd;
+package org.hushprobe.jmrtd;
 
 import com.google.gson.annotations.SerializedName;
 

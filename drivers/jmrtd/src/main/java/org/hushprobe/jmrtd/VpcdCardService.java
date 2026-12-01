@@ -1,4 +1,4 @@
-package org.callerboundary.jmrtd;
+package org.hushprobe.jmrtd;
 
 import net.sf.scuba.smartcards.CardService;
 import net.sf.scuba.smartcards.CardServiceException;

@@ -8,7 +8,7 @@
 
 int main(int argc, char **argv) {
     struct obs o;
-    CBO_ARGS(o);
+    HUSHPROBE_ARGS(o);
     o.lib_version = OpenSSL_version(OPENSSL_VERSION);
     int nohost = strcmp(arm, "nohost") == 0, none = strcmp(arm, "none") == 0;
     if (!nohost && !none && strcmp(arm, "strict") != 0) { fprintf(stderr, "bad arm\n"); return 2; }

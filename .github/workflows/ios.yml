@@ -36,7 +36,7 @@ jobs:
           - nfcpr: "3.0.1-optin"
             manifest: suites/ios-nfcpr-optin.json
             suite: ios-nfcpr-optin
-            swift_flags: "-DCBO_NFCPR_OPTIN"
+            swift_flags: "-DHUSHPROBE_NFCPR_OPTIN"
     env:
       NFCPR_VERSION: ${{ matrix.nfcpr }}
     steps:
@@ -84,7 +84,7 @@ jobs:
           cd drivers/ios
           xcodebuild -list
           set -o pipefail
-          TEST_RUNNER_CBO_PLAN="$RUNNER_TEMP/plan.json" TEST_RUNNER_CBO_BROKER_PORT=35963 \
+          TEST_RUNNER_HUSHPROBE_PLAN="$RUNNER_TEMP/plan.json" TEST_RUNNER_HUSHPROBE_BROKER_PORT=35963 \
             xcodebuild test -scheme NFCPassportReaderOracle-Package -destination "id=$UDID"               ${{ matrix.swift_flags && format('OTHER_SWIFT_FLAGS=''$(inherited) {0}''', matrix.swift_flags) || '' }} 2>&1 | tee "$RUNNER_TEMP/test.log"
 
       - name: Collect run artifacts

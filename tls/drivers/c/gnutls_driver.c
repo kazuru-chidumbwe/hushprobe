@@ -7,7 +7,7 @@
 
 int main(int argc, char **argv) {
     struct obs o;
-    CBO_ARGS(o);
+    HUSHPROBE_ARGS(o);
     o.lib_version = gnutls_check_version(NULL);
     int strict = strcmp(arm, "strict") == 0;
     if (!strict && strcmp(arm, "manual") != 0) { fprintf(stderr, "bad arm\n"); return 2; }

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/kazuru-chidumbwe/caller-boundary-oracle/schemas/run-artifact-v1.json",
+  "$id": "https://github.com/kazuru-chidumbwe/hushprobe/schemas/run-artifact-v1.json",
   "title": "Per-run artifact JSON (v1)",
   "type": "object",
   "additionalProperties": true,
@@ -63,7 +63,7 @@
       "type": "string"
     },
     "provenance": {
-      "$ref": "https://github.com/kazuru-chidumbwe/caller-boundary-oracle/schemas/provenance-v1.json"
+      "$ref": "https://github.com/kazuru-chidumbwe/hushprobe/schemas/provenance-v1.json"
     },
     "trace": {
       "type": "array",

@@ -85,7 +85,7 @@ Every suite entry states its expected outcome before it runs (`suites/generate_s
 Requirements: Go 1.26, Java 17 and Maven, Python 3.11 or later, Rust (1.92.0 used) with cargo, and the build tools for OpenPACE (Debian: `autoconf automake libtool pkg-config libssl-dev swig python3-dev gengetopt help2man`). The .NET SDK and the Dart SDK are installed into `../_vendor` by their bootstrap scripts.
 
 ```bash
-git clone https://github.com/kazuru-chidumbwe/caller-boundary-oracle.git
+git clone https://github.com/kazuru-chidumbwe/hushprobe.git
 cd caller-boundary-oracle
 bash scripts/bootstrap-vendor.sh   # gmrtd at the three pins
 bash scripts/install-jmrtd-local.sh # JMRTD 0.8.9 from Maven Central, SHA-256 checked

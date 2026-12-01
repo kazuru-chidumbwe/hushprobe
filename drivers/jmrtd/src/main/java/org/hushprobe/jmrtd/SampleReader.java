@@ -1,4 +1,4 @@
-package org.callerboundary.jmrtd;
+package org.hushprobe.jmrtd;
 
 import org.jmrtd.BACKey;
 import org.jmrtd.PassportService;
@@ -25,7 +25,7 @@ import java.util.Map;
  * <p>{@code -mode defensive} adds the one check the expectations fixes for the contrast run:
  * the returned response must be non-empty before the document is shown as authentic.
  *
- * <p>Usage: {@code java -cp jmrtd-driver.jar org.callerboundary.jmrtd.SampleReader
+ * <p>Usage: {@code java -cp jmrtd-driver.jar org.hushprobe.jmrtd.SampleReader
  * -profile P.json -chip-serve bin/chip-serve -mode pattern|defensive -out RESULT.json}
  */
 public final class SampleReader {

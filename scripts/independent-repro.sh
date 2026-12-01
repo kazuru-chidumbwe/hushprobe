@@ -3,7 +3,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-REPRO="${REPRO_ROOT:-/tmp/caller-boundary-oracle-repro}"
+REPRO="${REPRO_ROOT:-/tmp/hushprobe-repro}"
 
 rm -rf "$REPRO"
 mkdir -p "$REPRO"

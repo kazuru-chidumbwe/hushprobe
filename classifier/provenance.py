@@ -14,7 +14,7 @@ from typing import Any
 
 
 def _git_head(root: Path) -> tuple[str, bool]:
-    env = (os.environ.get("EMRTD_HARNESS_COMMIT") or "").strip()
+    env = (os.environ.get("HUSHPROBE_COMMIT") or "").strip()
     if env:
         return env, False
     try:
@@ -88,7 +88,7 @@ def collect(
         profile_stored = rel.as_posix()
     except ValueError:
         profile_stored = profile_path.as_posix()
-        marker = "/caller-boundary-oracle/"
+        marker = "/hushprobe/"
         if marker in profile_stored:
             profile_stored = profile_stored.split(marker, 1)[1]
     return {

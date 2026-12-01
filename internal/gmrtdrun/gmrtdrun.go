@@ -7,9 +7,9 @@ import (
 	"github.com/gmrtd/gmrtd/iso7816"
 	"github.com/gmrtd/gmrtd/password"
 	"github.com/gmrtd/gmrtd/utils"
-	"github.com/kazuru-chidumbwe/caller-boundary-oracle/classifier"
-	"github.com/kazuru-chidumbwe/caller-boundary-oracle/guard"
-	"github.com/kazuru-chidumbwe/caller-boundary-oracle/internal/gmrtdcompat"
+	"github.com/kazuru-chidumbwe/hushprobe/classifier"
+	"github.com/kazuru-chidumbwe/hushprobe/guard"
+	"github.com/kazuru-chidumbwe/hushprobe/internal/gmrtdcompat"
 )
 
 // Options are the two caller choices the oracle compares.

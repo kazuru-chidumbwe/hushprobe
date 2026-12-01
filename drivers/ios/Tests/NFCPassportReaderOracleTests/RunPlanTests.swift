@@ -5,7 +5,7 @@ import XCTest
 
 /// Runs every entry of the plan written by tools/ios_plan.py through NFCPassportReader's own read
 /// routine (PassportReader.startReading: PACE, fallback to BAC, data groups with CA, then AA) and
-/// prints one "CBO-RESULT <json>" line per run. tools/ios_collect.py turns those lines and the
+/// prints one "HUSHPROBE-RESULT <json>" line per run. tools/ios_collect.py turns those lines and the
 /// broker's chip reports into run artifacts.
 final class RunPlanTests: XCTestCase {
     struct Entry: Decodable {
@@ -18,8 +18,8 @@ final class RunPlanTests: XCTestCase {
 
     func testRunPlan() async throws {
         let env = ProcessInfo.processInfo.environment
-        guard let planPath = env["CBO_PLAN"] else { throw XCTSkip("CBO_PLAN not set") }
-        let port = UInt16(env["CBO_BROKER_PORT"] ?? "35963") ?? 35963
+        guard let planPath = env["HUSHPROBE_PLAN"] else { throw XCTSkip("HUSHPROBE_PLAN not set") }
+        let port = UInt16(env["HUSHPROBE_BROKER_PORT"] ?? "35963") ?? 35963
         let plan = try JSONDecoder().decode([Entry].self, from: Data(contentsOf: URL(fileURLWithPath: planPath)))
 
         for entry in plan {
@@ -36,7 +36,7 @@ final class RunPlanTests: XCTestCase {
                 reader.skipCA = false
                 reader.skipSecureElements = true
                 reader.aaChallenge = [1, 2, 3, 4, 5, 6, 7, 8]
-                #if CBO_NFCPR_OPTIN
+                #if HUSHPROBE_NFCPR_OPTIN
                 if entry.optin == true {
                     reader.allowChipAuthenticationFailure = false
                     reader.allowActiveAuthenticationFailure = false
@@ -61,7 +61,7 @@ final class RunPlanTests: XCTestCase {
                 result["harness_error"] = "\(error)"
             }
             let line = try JSONSerialization.data(withJSONObject: result, options: [.sortedKeys])
-            print("CBO-RESULT " + String(decoding: line, as: UTF8.self))
+            print("HUSHPROBE-RESULT " + String(decoding: line, as: UTF8.self))
         }
     }
 }

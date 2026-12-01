@@ -3,7 +3,7 @@ package simulator
 import (
 	"fmt"
 
-	"github.com/kazuru-chidumbwe/caller-boundary-oracle/internal/profile"
+	"github.com/kazuru-chidumbwe/hushprobe/internal/profile"
 )
 
 // ChipConfigFromProfile builds the harness chip described by a profile.

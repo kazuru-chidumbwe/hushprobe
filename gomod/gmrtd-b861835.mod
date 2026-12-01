@@ -1,4 +1,4 @@
-module github.com/kazuru-chidumbwe/caller-boundary-oracle
+module github.com/kazuru-chidumbwe/hushprobe
 
 go 1.26.0
 

@@ -1,4 +1,4 @@
-module callerboundary/tlspeer
+module hushprobe/tlspeer
 
 go 1.26
 

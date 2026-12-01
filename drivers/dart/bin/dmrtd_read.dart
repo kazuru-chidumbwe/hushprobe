@@ -284,12 +284,12 @@ Future<Map<String, Object?>> _provenance(String root, String profilePath, Map<St
   final epoch = int.tryParse(Platform.environment['SOURCE_DATE_EPOCH'] ?? '');
   final captured = epoch != null ? DateTime.fromMillisecondsSinceEpoch(epoch * 1000, isUtc: true) : DateTime.now().toUtc();
   return {
-    'harness_commit': (Platform.environment['EMRTD_HARNESS_COMMIT'] ?? '').trim().isNotEmpty
-        ? Platform.environment['EMRTD_HARNESS_COMMIT']!.trim()
+    'harness_commit': (Platform.environment['HUSHPROBE_COMMIT'] ?? '').trim().isNotEmpty
+        ? Platform.environment['HUSHPROBE_COMMIT']!.trim()
         : (await git(root, ['rev-parse', 'HEAD']) ?? 'unknown'),
     'harness_dirty': ((await git(root, ['status', '--porcelain', '--untracked-files=no'])) ?? '').isNotEmpty,
-    // CBO_DMRTD_DIR names the dmrtd checkout a second build of this driver was compiled against (T21 PR #53 arm).
-    'dmrtd_commit': await git(Platform.environment['CBO_DMRTD_DIR'] ?? '$root/../_vendor/dmrtd', ['rev-parse', 'HEAD']),
+    // HUSHPROBE_DMRTD_DIR names the dmrtd checkout a second build of this driver was compiled against (T21 PR #53 arm).
+    'dmrtd_commit': await git(Platform.environment['HUSHPROBE_DMRTD_DIR'] ?? '$root/../_vendor/dmrtd', ['rev-parse', 'HEAD']),
     'dart_version': Platform.version.split(' ').first,
     'profile_path': rel,
     'profile_sha256': await _sha256(full),

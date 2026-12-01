@@ -160,10 +160,10 @@ func genCerts(out string) error {
 	if out == "" {
 		return errors.New("--out required")
 	}
-	root := ca("CBO Test Root", nil, nil)
-	inter := ca("CBO Test Intermediate", root, nil)
-	other := ca("CBO Untrusted Root", nil, nil)
-	otherInter := ca("CBO Untrusted Intermediate", other, nil)
+	root := ca("HushProbe Test Root", nil, nil)
+	inter := ca("HushProbe Test Intermediate", root, nil)
+	other := ca("HushProbe Untrusted Root", nil, nil)
+	otherInter := ca("HushProbe Untrusted Intermediate", other, nil)
 
 	good := func() *node { return leaf(refName, []string{refName}, inter, nil) }
 	type caseSpec struct {
@@ -191,24 +191,24 @@ func genCerts(out string) error {
 	bad[len(bad)-1] ^= 0x01
 	cs["T-SIG"] = caseSpec{chain: []*node{{der: bad, key: sig.key}, inter}}
 
-	caFalse := ca("CBO Intermediate cA FALSE", root, func(t *x509.Certificate) { t.IsCA = false })
+	caFalse := ca("HushProbe Intermediate cA FALSE", root, func(t *x509.Certificate) { t.IsCA = false })
 	cs["T-CAFALSE"] = caseSpec{chain: []*node{leaf(refName, []string{refName}, caFalse, nil), caFalse}}
-	noBC := ca("CBO Intermediate no basicConstraints", root, func(t *x509.Certificate) {
+	noBC := ca("HushProbe Intermediate no basicConstraints", root, func(t *x509.Certificate) {
 		t.IsCA = false
 		t.BasicConstraintsValid = false
 	})
 	cs["T-NOBC"] = caseSpec{chain: []*node{leaf(refName, []string{refName}, noBC, nil), noBC}}
-	ku := ca("CBO Intermediate keyUsage digitalSignature", root, func(t *x509.Certificate) {
+	ku := ca("HushProbe Intermediate keyUsage digitalSignature", root, func(t *x509.Certificate) {
 		t.KeyUsage = x509.KeyUsageDigitalSignature
 	})
 	cs["T-KU"] = caseSpec{chain: []*node{leaf(refName, []string{refName}, ku, nil), ku}}
-	pl0 := ca("CBO Intermediate pathLen 0", root, func(t *x509.Certificate) {
+	pl0 := ca("HushProbe Intermediate pathLen 0", root, func(t *x509.Certificate) {
 		t.MaxPathLen = 0
 		t.MaxPathLenZero = true
 	})
-	below := ca("CBO Intermediate below pathLen 0", pl0, nil)
+	below := ca("HushProbe Intermediate below pathLen 0", pl0, nil)
 	cs["T-PATHLEN"] = caseSpec{chain: []*node{leaf(refName, []string{refName}, below, nil), below, pl0}}
-	nc := ca("CBO Intermediate name constraints", root, func(t *x509.Certificate) {
+	nc := ca("HushProbe Intermediate name constraints", root, func(t *x509.Certificate) {
 		t.PermittedDNSDomainsCritical = true
 		t.PermittedDNSDomains = []string{".other.test"}
 	})

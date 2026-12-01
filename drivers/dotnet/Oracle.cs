@@ -1,4 +1,4 @@
-namespace CallerBoundary.EmrtdDotnet;
+namespace HushProbe.EmrtdDotnet;
 
 /// <summary>What a driver records for one run. Fired comes from the chip; the rest from the library and caller code.</summary>
 public sealed record Observation(bool Fired, bool Failed, bool Succeeded, bool ReturnedError, bool StatusSignal);

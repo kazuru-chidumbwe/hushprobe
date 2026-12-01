@@ -30,13 +30,13 @@ import cbor2
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 
-RP_ID = "rp.cbo.test"
-ORIGIN = "https://rp.cbo.test"
-OTHER_RP_ID = "other.cbo.test"
-OTHER_ORIGIN = "https://other.cbo.test"
-USER_ID = b"cbo-user-0001"
-OTHER_USER_ID = b"cbo-user-0002"
-PORT_ORIGIN = "https://rp.cbo.test:8443"
+RP_ID = "rp.hushprobe.test"
+ORIGIN = "https://rp.hushprobe.test"
+OTHER_RP_ID = "other.hushprobe.test"
+OTHER_ORIGIN = "https://other.hushprobe.test"
+USER_ID = b"hushprobe-user-0001"
+OTHER_USER_ID = b"hushprobe-user-0002"
+PORT_ORIGIN = "https://rp.hushprobe.test:8443"
 ES256, RS256 = -7, -257
 STORED_COUNT = 10
 AAGUID = bytes(16)
@@ -85,7 +85,7 @@ def b64u(b: bytes) -> str:
 
 
 def seeded(label: str, n: int = 32) -> bytes:
-    return hashlib.sha256(b"cbo-webauthn/" + label.encode()).digest()[:n]
+    return hashlib.sha256(b"hushprobe-webauthn/" + label.encode()).digest()[:n]
 
 
 KEY = ec.derive_private_key(int.from_bytes(seeded("credential-key"), "big") % (2**255), ec.SECP256R1())
@@ -151,8 +151,8 @@ def build(case: str, ceremony: str, fault: str | None, fmt: str | None) -> tuple
     if fault in ("R-ASIG", "A-SIG"):
         # a well-formed signature by the right key over different bytes
         signed = signed[:-1] + bytes([signed[-1] ^ 0x01])
-    options = {"rpId": RP_ID, "rpName": "CBO test RP", "origin": ORIGIN, "challenge": b64u(challenge),
-               "userId": b64u(USER_ID), "userName": "cbo-user", "requireUserVerification": True,
+    options = {"rpId": RP_ID, "rpName": "HushProbe test RP", "origin": ORIGIN, "challenge": b64u(challenge),
+               "userId": b64u(USER_ID), "userName": "hushprobe-user", "requireUserVerification": True,
                "pubKeyCredParams": [RS256] if fault == "R-ALG" else [ES256]}
     if ceremony == "registration":
         stmt = {} if fmt == "none" else {"alg": -7, "sig": sign(signed)}

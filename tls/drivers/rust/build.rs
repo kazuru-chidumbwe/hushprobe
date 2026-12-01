@@ -10,6 +10,6 @@ fn main() {
             }
         }
     }
-    println!("cargo:rustc-env=CBO_RUSTLS_VERSION={}", v);
+    println!("cargo:rustc-env=HUSHPROBE_RUSTLS_VERSION={}", v);
     println!("cargo:rerun-if-changed=Cargo.lock");
 }

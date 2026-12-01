@@ -1,5 +1,5 @@
 {
-  "name": "cbo-webauthn-simplewebauthn-driver",
+  "name": "hushprobe-webauthn-simplewebauthn-driver",
   "private": true,
   "type": "commonjs",
   "dependencies": {

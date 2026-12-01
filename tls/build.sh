@@ -36,6 +36,6 @@ gcc -O2 -Wall -o "$OUT/gnutls_driver" "$ROOT/tls/drivers/c/gnutls_driver.c" -lgn
 mbedtls 3.6.2 "$MBEDTLS_362_SHA256"
 mbedtls 3.6.8 "$MBEDTLS_368_SHA256"
 cp "$ROOT/tls/drivers/java/TlsDriver.java" "$OUT/java/"
-( cd "$ROOT/tls/drivers/rust" && cargo build --release --locked -q && cp target/release/cbo-rustls-driver "$OUT/rustls_driver" )
+( cd "$ROOT/tls/drivers/rust" && cargo build --release --locked -q && cp target/release/hushprobe-rustls-driver "$OUT/rustls_driver" )
 ( . "$VENDOR/dotnet.env" && cd "$ROOT/tls/drivers/dotnet" && dotnet build -c Release -o "$OUT/dotnet" --nologo -v q >/dev/null )
 echo "built into $OUT"
