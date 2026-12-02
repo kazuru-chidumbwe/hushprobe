@@ -162,7 +162,9 @@ hushprobe validate RECORD|LOGDIR|results.jsonl [--manifest SUITE] [--release]
 
 Checks records that already exist, without running anything. For every record: it parses, it has an outcome and
 all five observations, the run completed, and the stored outcome is the one the oracle gives for the stored
-observations. eMRTD records must also pass `schemas/run-artifact-v1.json` and name a harness commit. For an eMRTD
+observations. eMRTD records must also pass `schemas/run-artifact-v1.json` and name a harness commit, and a record
+whose trace shows the targeted command answered with the injected status word must have `fired` true (a lost
+delivery report would otherwise read as not delivered). For an eMRTD
 log directory, `artifact-manifest.json` is checked as well: every run file is listed with its SHA-256, tables
 and findings match their hashes, and outcomes match the suite saved in the directory. WebAuthn and TLS rows have
 no JSON Schema; they get the record and oracle checks.

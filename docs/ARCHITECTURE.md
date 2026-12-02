@@ -29,7 +29,7 @@ the records, and the gates that check the tool itself.
 ## 1. Peers
 
 A peer stands below the library and fails exactly one configured step. Every peer also writes a delivery report,
-which decides `fired`: a failure that was not delivered gives `not_applicable` and is never counted as `surfaced`, `status_only` or `silent`.
+which decides `fired`: a failure that was not delivered gives `not_applicable` and is never counted as `surfaced`, `status_only` or `silent`. [DELIVERY-EVIDENCE.md](DELIVERY-EVIDENCE.md) gives the exact condition per peer.
 
 | Domain | Peer | Code | Delivery rule |
 | --- | --- | --- | --- |

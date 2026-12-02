@@ -404,6 +404,29 @@ class ValidateTests(unittest.TestCase):
         self.assertEqual(v.problems, [f"{f}: provenance names no harness commit"])
 
 
+class DeliveryCrossCheckTests(unittest.TestCase):
+    """A record whose trace shows the injected status word answering the targeted command must have fired true."""
+
+    def check(self, **kw):
+        from hushprobe import validate
+        with tempfile.TemporaryDirectory() as tmp:
+            f = artifact(Path(tmp), "a", **kw)
+            with mock.patch("classifier.schema_validate.validate_run_artifact", return_value=[]):
+                return validate.validate(f).problems
+
+    def test_lost_delivery_report_is_caught(self):
+        problems = self.check(observation=obs(fired=False))
+        self.assertEqual(len(problems), 1)
+        self.assertIn("answered with the injected 6A80, but fired is false", problems[0])
+
+    def test_delivered_and_fired_is_consistent(self):
+        self.assertEqual(self.check(), [])
+
+    def test_other_commands_do_not_count(self):
+        trace = [{"label": "SELECT", "capdu": "00A4020C02011E", "rapdu": "6A80", "success": False}]
+        self.assertEqual(self.check(observation=obs(fired=False), trace=trace), [])
+
+
 class SourceTests(unittest.TestCase):
     def test_source_entries_reuse_the_newest_pin(self):
         pace = catalogue.load_suite("pace")["entries"]

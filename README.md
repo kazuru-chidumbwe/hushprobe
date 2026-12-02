@@ -112,7 +112,8 @@ The [user guide](docs/USER-GUIDE.md) explains each command with examples, and th
 ## The oracle
 
 Each run records five observations. `fired` comes from the peer (the injected failure was actually delivered); the
-other four come from the library and the calling code.
+other four come from the library and the calling code. [docs/DELIVERY-EVIDENCE.md](docs/DELIVERY-EVIDENCE.md)
+states, for each peer, what `fired` proves and what it does not.
 
 | Observation | Meaning |
 | --- | --- |

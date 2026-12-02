@@ -3,7 +3,10 @@
 For every record (an eMRTD run artifact, or a row of a WebAuthn or TLS ``results.jsonl``):
   - it parses and has an outcome and the five observations;
   - the stored outcome is the one the oracle gives for the stored observations;
-  - eMRTD artifacts also pass the JSON Schema (``schemas/run-artifact-v1.json``) and name a harness commit.
+  - eMRTD artifacts also pass the JSON Schema (``schemas/run-artifact-v1.json``) and name a harness commit, and
+    a record whose trace shows the targeted command answered with the injected status word must have ``fired``
+    true: the drivers read ``fired`` from the chip's delivery report and treat a missing or unreadable report as
+    not delivered, so this catches a lost report from the record itself.
 For an eMRTD log directory, the artifact manifest is also checked with ``classifier/verify_manifest.py``: every
 run file is listed with its SHA-256, findings and tables match their hashes, and outcomes match the suite saved in
 the directory (``hushprobe-suite.json``) or the one given with ``--manifest``. ``--release`` adds the checks for
@@ -50,6 +53,33 @@ def _record_problems(r: records.CaseRecord) -> Iterator[str]:
         yield f"{where}: stored outcome {r.outcome!r}, but the oracle gives {want!r} for its observations"
 
 
+# Targeted commands per injected status word: instruction byte and, where it matters, P1P2 (hex, upper case).
+_TARGETS = {"pace_sw": (("22", "C1A4"), ("86", None)), "ca_sw": (("22", "41A4"), ("22", "41A6")), "aa_sw": (("88", None),)}
+
+
+def _delivery_contradiction(path: Path) -> Iterator[str]:
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    if (doc.get("observation") or {}).get("fired"):
+        return
+    prof = (doc.get("provenance") or {}).get("profile_path") or ""
+    pf = Path(prof) if Path(prof).is_absolute() else paths.ROOT / prof
+    if not prof or not pf.is_file():
+        return
+    profile = json.loads(pf.read_text(encoding="utf-8"))
+    inj = profile.get("injection") or profile.get("vsmartcard") or {}
+    for key, targets in _TARGETS.items():
+        sw = str(inj.get(key) or "").upper()
+        if not sw:
+            continue
+        for ex in doc.get("trace") or []:
+            c, r = str(ex.get("capdu") or "").upper(), str(ex.get("rapdu") or "").upper()
+            if len(c) >= 8 and r.endswith(sw) and any(c[2:4] == ins and (pp is None or c[4:8] == pp)
+                                                        for ins, pp in targets):
+                yield (f"{path}: the trace shows {c[:8]} answered with the injected {sw}, but fired is false "
+                       "(the chip's delivery report was missing or not read)")
+                return
+
+
 def _schema_problems(path: Path) -> Iterator[str]:
     from classifier.schema_validate import validate_run_artifact
     doc = json.loads(path.read_text(encoding="utf-8"))
@@ -93,6 +123,7 @@ def validate(path: Path, manifest: Optional[Path] = None, release: bool = False)
     try:
         for f in files:
             v.problems.extend(_schema_problems(f))
+            v.problems.extend(_delivery_contradiction(f))
         v.notes.append(f"{len(files)} run records checked against {RUN_SCHEMA.relative_to(paths.ROOT).as_posix()}")
     except SchemaUnavailableError as exc:
         v.problems.append(f"schema check unavailable: {exc}")
