@@ -117,7 +117,7 @@ jobs:
       - uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'  # as in the image (openjdk-21); the eMRTD Java driver builds for 17 with it
       - name: Build dependencies for the independent chip
         run: |
           sudo apt-get update -qq
