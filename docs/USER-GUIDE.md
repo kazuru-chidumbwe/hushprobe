@@ -218,7 +218,7 @@ same failure at the same step and fails if any arm gives a different outcome on 
 a defect in a peer or a driver, not a property of the library. CI runs it on every change. `--from LOGDIR`
 compares records that already exist instead of running.
 
-The oracle has five implementations (Python, Go, Java, C#, Dart). `make test` checks each against the shared vectors
+The oracle has six implementations (Python, Go, Java, C#, Dart, Rust). `make test` checks each against the shared vectors
 in `testdata/observability-vectors.json`, with the Go tests at all three gmrtd pins.
 
 ```bash

@@ -61,9 +61,9 @@ own language; WebAuthn and TLS drivers print what the library returned, and thei
 
 Five observations (`fired`, `failed`, `succeeded`, `returned_error`, `status_signal`) map to one outcome, checked in
 order: `invalid`, `not_applicable`, `surfaced`, `status_only`, `silent`. The rule is implemented in Python
-(`classifier/observability.py`, used by `hushprobe/oracle.py`), Go, Java, C# and Dart (in the drivers). All five
-are checked against the same vectors (`testdata/observability-vectors.json`): drivers take `-check-vectors`, and
-`make test` runs every check.
+(`classifier/observability.py`, used by `hushprobe/oracle.py`), Go, Java, C#, Dart and Rust (in the drivers). All six
+are checked against the same vectors (`testdata/observability-vectors.json`), which cover all 32 combinations of the
+five observations: drivers take `-check-vectors`, and `make test` runs every check.
 
 `status_signal` needs a declaration of which returned field reports which failure. For WebAuthn it is a table per
 library (`STATUS_FIELDS` in `webauthn/run.py`, explained in `webauthn/STATUS-SIGNALS.md`); TLS drivers report it
@@ -99,7 +99,7 @@ delivery evidence, provenance), which `explain`, `replay`, `report` and `crossch
 | --- | --- | --- |
 | Expected outcomes | `expect_outcome` in each suite entry (all three domains); `--expect FILE` for a baseline | An outcome differs from its expectation |
 | Manifest verification | `classifier/verify_manifest.py` after every eMRTD suite | An outcome or pinned observation differs from the manifest, or a record fails its schema |
-| Oracle vectors | `make test` | Any of the five oracle implementations disagrees with the shared vectors |
+| Oracle vectors | `make test` | Any of the six oracle implementations disagrees with the shared vectors |
 | Peer cross-check | `hushprobe crosscheck`, in CI | The two eMRTD peers give an arm different outcomes for the same failure at the same step |
 | Doctor | `hushprobe doctor`, before every eMRTD run | A toolchain or pinned library source is missing |
 

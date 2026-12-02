@@ -134,8 +134,8 @@ The outcome is decided in this order:
 | `silent` | the call succeeded and nothing the caller can see records the failure |
 
 A run whose failure was not delivered gets `not_applicable`, so it is never counted as `surfaced`, `status_only` or `silent`. The same rule is implemented in Python (`classifier/`), Go, Java,
-C# and Dart (`drivers/`), and every implementation is checked against the shared vectors in
-`testdata/observability-vectors.json`.
+C#, Dart and Rust (`drivers/`), and every implementation is checked against the shared vectors in
+`testdata/observability-vectors.json`, which cover all 32 combinations of the five observations.
 
 Run records also carry `observability_score`: 2 for `surfaced`, 1 for `status_only`, 0 for `silent`, and null
 otherwise. It is an ordinal key for sorting runs by the channel that reached the caller, not a security score:
