@@ -66,7 +66,7 @@ CASES = [
     ("A-SIG", "authentication", "A-SIG", None),
     ("A-CNT", "authentication", "A-CNT", None),
     # further cases: UV set with UP clear; origin with a port; cross-origin iframe; fmt none with a statement;
-    # RS256 where only ES256 was requested; another user's handle; a credential not allowed; counter not increased
+    # an ES256 key where only RS256 was requested; another user's handle; a credential not allowed; counter not increased
     ("R-UPUV", "registration", "R-UPUV", "none"),
     ("R-ORIGPORT", "registration", "R-ORIGPORT", "none"),
     ("R-XORIG", "registration", "R-XORIG", "none"),

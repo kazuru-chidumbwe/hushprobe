@@ -22,7 +22,7 @@ The observations are derived in `webauthn/run.py` (`observe`, `STATUS_FIELDS`); 
 
 - `verified` (simplewebauthn) covers every registration and authentication fault.
 - `isSuccess` (java-webauthn-server) covers every authentication fault.
-- `CloneWarning` (go-webauthn) and `isSignatureCounterValid` (java-webauthn-server) also cover A-CNTEQ. That fault violates the same counter check (7.2 steps 22 and 23) as A-CNT.
+- `CloneWarning` (go-webauthn) and `isSignatureCounterValid` (java-webauthn-server) also cover A-CNTEQ. That fault violates the same counter check (7.2 step 22) as A-CNT.
 - The UV fields stay limited to R-UV and A-UV. In R-UPUV and A-UPUV the UV flag is set, so a true `user_verified` says nothing about user presence.
 
 An arm `lib@release` (another release of the same library) uses the fields of `lib`.

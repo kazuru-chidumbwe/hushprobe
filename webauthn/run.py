@@ -44,7 +44,7 @@ ALL_R = {"R-TYPE", "R-CHAL", "R-ORIG", "R-RPID", "R-UP", "R-UV", "R-BS", "R-ASIG
          "R-UPUV", "R-ORIGPORT", "R-XORIG", "R-NONESTMT", "R-ALG"}  # second line: further faults
 ALL_A = {"A-TYPE", "A-CHAL", "A-ORIG", "A-RPID", "A-UP", "A-UV", "A-BS", "A-SIG", "A-CNT",
          "A-UPUV", "A-ORIGPORT", "A-XORIG", "A-UH", "A-CRED", "A-CNTEQ"}
-CNT = {"A-CNT", "A-CNTEQ"}  # 7.2 steps 22 and 23
+CNT = {"A-CNT", "A-CNTEQ"}  # 7.2 step 22
 UV = {"R-UV", "A-UV"}
 STATUS_FIELDS: dict[str, list[tuple[str, object, set[str]]]] = {
     "py_webauthn": [("user_verified", False, UV)],

@@ -245,7 +245,10 @@ def run_domain(domain: str, log_dir: Path, only: Optional[str] = None, cases: Op
     _source_env()
     log_dir.mkdir(parents=True, exist_ok=True)
     if domain == "webauthn":
-        cmd = [sys.executable, str(ROOT / "webauthn/run.py"), "--out", str(log_dir)]
+        # The WebAuthn peer needs its own pinned packages (cbor2, cryptography): the venv that
+        # scripts/bootstrap-webauthn.sh creates.
+        py = VENDOR / "webauthn-venv" / "bin" / "python"
+        cmd = [str(py) if py.is_file() else sys.executable, str(ROOT / "webauthn/run.py"), "--out", str(log_dir)]
         if only:
             cmd += ["--only", only]
         if cases:

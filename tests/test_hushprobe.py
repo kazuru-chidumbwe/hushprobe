@@ -194,6 +194,20 @@ class RunnerTests(unittest.TestCase):
             self.assertEqual([r.as_expected for r in recs], [True, False])
             self.assertFalse(res.ok)
 
+    def test_baseline_refused_for_an_incomplete_run(self):
+        import argparse
+        with tempfile.TemporaryDirectory() as t:
+            f = Path(t) / "base.json"
+            res = runner.RunResult("webauthn", Path(t), [])
+            res.errors.append("runner failed")
+            a = argparse.Namespace(expect=None, record_expectations=str(f), junit=None, sarif=None, quiet=True,
+                                   suite="webauthn")
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                code = cli._finish(res, a)
+            self.assertEqual(code, 1)
+            self.assertFalse(f.exists())
+
     def test_timing(self):
         res = runner.RunResult("s", Path("."), ReportTests().recs())
         self.assertEqual(runner.timing(res)["per_case_max"], 0.5)

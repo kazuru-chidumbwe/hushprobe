@@ -93,8 +93,14 @@ def _finish(res: runner.RunResult, a) -> int:
             for r in res.mismatches:
                 print(_line(r))
     if a.record_expectations:
-        runner.write_expectations(res, Path(a.record_expectations))
-        print(f"expectations written to {a.record_expectations}")
+        bad = [r for r in res.records if r.outcome in report.BAD_OUTCOMES]
+        if not res.records or res.errors or bad:
+            print(f"expectations NOT written: a baseline needs a complete run ({len(res.records)} runs, "
+                  f"{len(res.errors)} errors, {len(bad)} invalid or failed runs)", file=sys.stderr)
+            res.errors.append("--record-expectations refused: incomplete run")
+        else:
+            runner.write_expectations(res, Path(a.record_expectations))
+            print(f"expectations written to {a.record_expectations}")
     t = runner.timing(res)
     (res.log_dir / "hushprobe-timing.json").write_text(json.dumps(t, indent=2) + "\n", encoding="utf-8", newline="\n")
     if a.junit:
