@@ -19,8 +19,8 @@ comments there). `classifier/verify_manifest.py` fails a run if any outcome or p
 | `independent` | 325 | Independent chip: PACE positive controls, PACE failures at every step, Active Authentication under secure messaging |
 | `crosscheck` | 74 | The same failure at the same step from both chips, for every arm |
 | `ios` | 87 | NFCPassportReader, every profile (macOS) |
-| `webauthn` | 217 | Every WebAuthn case against every relying-party driver; expected outcomes from each library's source |
-| `tls` | 437 | Every TLS case against every client arm; expected outcomes from each library's source (`tls/expectations.py`) |
+| `webauthn` | 248 | Every WebAuthn case against every relying-party driver; expected outcomes from each library's source |
+| `tls` | 494 | Every TLS case against every client arm; expected outcomes from each library's source (`tls/expectations.py`) |
 
 ## 1. Profiles (`profiles/`)
 

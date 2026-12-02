@@ -20,8 +20,8 @@ abstract: >-
   reports whether the failure was delivered; a driver calls the library as an
   application would; an oracle classifies what reached the caller as surfaced,
   status-only, silent, not applicable or invalid. The hushprobe command runs
-  suites, explains and replays single cases, cross-checks two independent
-  passport chips, and writes JUnit XML and SARIF. Drivers cover six eMRTD reader
+  suites, explains and replays single cases, cross-checks two code-independent
+  fault peers in each domain, and writes JUnit XML and SARIF. Drivers cover six eMRTD reader
   libraries, six WebAuthn relying-party libraries and nine TLS client libraries.
 keywords:
   - test oracle

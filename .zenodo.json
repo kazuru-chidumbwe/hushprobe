@@ -9,7 +9,8 @@
       "affiliation": "Independent Researcher"
     }
   ],
-  "description": "HushProbe tests whether a security library tells the application that called it when an authentication step fails. A fault peer (an emulated passport chip, a software WebAuthn authenticator or a TLS server) fails exactly one step and reports whether the failure was delivered; a driver calls the library as an application would; an oracle classifies what reached the caller as surfaced, status-only, silent, not applicable or invalid. The hushprobe command runs suites, explains and replays single cases, cross-checks two independent passport chips, and writes JUnit XML and SARIF.",
+  "description": "HushProbe tests whether a security library tells the application that called it when an authentication step fails. A fault peer (an emulated passport chip, a software WebAuthn authenticator or a TLS server) fails exactly one step and reports whether the failure was delivered; a driver calls the library as an application would; an oracle classifies what reached the caller as surfaced, status-only, silent, not applicable or invalid. The hushprobe command runs suites, explains and replays single cases, cross-checks two code-independent fault peers in each domain, and writes JUnit XML and SARIF.",
+  "access_right": "open",
   "license": "MIT",
   "keywords": ["test oracle", "fault injection", "error reporting", "security libraries", "eMRTD", "WebAuthn", "TLS"],
   "related_identifiers": [
