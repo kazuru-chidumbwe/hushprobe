@@ -130,7 +130,9 @@ hushprobe crosscheck [emrtd|tls] [--all] [--from LOGDIR] [--write-suite] [--juni
 `emrtd` (the default) runs the same failure at the same step on both eMRTD chips and fails if any arm gets
 different outcomes. `tls` runs every TLS arm on the 17 cases that both TLS peers serve (all but `T-CV` and `T-REV`),
 once against the Go peer and once against the independent OpenSSL peer, into `<log-dir>/go` and
-`<log-dir>/independent`, and fails if any (arm, case) gets different outcomes; with `--from LOGDIR` it compares the
+`<log-dir>/independent`, and fails if any (arm, case) gets different outcomes or if any fault case (every case but
+`P-OK` and `P-WILD`) is `not_applicable` on either peer, because a TLS server always sends its Certificate before
+the client decides, so such a case was not delivered (`NOT DELIVERED` lines); with `--from LOGDIR` it compares the
 records in `LOGDIR/go` and `LOGDIR/independent`.
 
 | Option | Meaning |

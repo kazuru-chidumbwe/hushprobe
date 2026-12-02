@@ -26,14 +26,18 @@ with the OpenSSL command line (`openssl genpkey`, `req` and `ca`, OpenSSL 3.0 or
 signatures, the same names, validity and extensions, and the same one fault per case. `serve.py` serves one
 connection through Python's `ssl` module, that is, through OpenSSL, and answers `ping` with `pong` as the Go peer
 does. Its delivery evidence comes from the handshake: OpenSSL's message callback hands over the Certificate message
-the server wrote, and `fired` is true only when the certificates in it are, byte for byte, the case's chain. It
+the server wrote, and `fired` is true only when the certificates in it are, byte for byte, the case's chain. The
+callback is reached through `SSLContext._msg_callback`, a private attribute of CPython's `ssl` module; if a Python
+release drops it, no case fires, `test_independent.py` fails, and the two-peer check reports every fault case as
+not delivered. It
 serves every case except `T-CV` (OpenSSL will not serve a leaf with a key that does not match it) and `T-REV`
 (Python's `ssl` module cannot staple an OCSP response). `tls/independent/test_independent.py` checks that each case
 differs from `P-OK` in exactly its fault and that delivery is read from the message the client received.
 
 `tls/run.py --peer independent` runs the arms against it. `hushprobe crosscheck tls` runs every arm on the 17 cases
-both peers serve, once against each, and fails if any arm gets a different outcome from the two; CI runs it in the
-image on every push.
+both peers serve, once against each, and fails if any arm gets a different outcome from the two. Because a TLS
+server sends its Certificate before the client can decide, a fault case that did not fire on either peer is a
+delivery failure and also fails the check, even when both peers agree. CI runs it in the image on every push.
 
 ## Faults (one per run)
 

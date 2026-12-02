@@ -247,7 +247,7 @@ def _crosscheck_tls(a) -> int:
             report.junit(sides["go"] + sides["independent"], "crosscheck-tls", Path(a.junit), errors)
     for e in errors:
         print("error: " + e, file=sys.stderr)
-    c = crosscheck.compare_sides(sides)
+    c = crosscheck.compare_sides(sides, controls=crosscheck.TLS_CONTROLS)
     for line in crosscheck.lines(c):
         print(line)
     return 0 if c.ok and not errors else 1

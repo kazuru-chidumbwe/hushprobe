@@ -91,6 +91,8 @@ count.
 
 **Cross-check:** `hushprobe crosscheck tls` runs every arm on the 17 cases both TLS peers serve and fails on any
 difference, so a defect in either peer's certificates or delivery shows as a disagreement, not as a library outcome.
+A fault case that did not fire on a peer also fails it, even when both peers agree, so a peer whose delivery
+evidence stops working cannot pass the check.
 
 ## Limits shared by every peer
 

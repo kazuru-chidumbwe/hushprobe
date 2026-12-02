@@ -75,6 +75,9 @@ def write_gate(all_pairs: bool = False) -> Path:
     return path
 
 
+TLS_CONTROLS = frozenset({"P-OK", "P-WILD"})
+
+
 def tls_shared_cases() -> list[str]:
     """The cases both TLS peers serve: ``CASES`` of tls/independent/gencerts.py (a literal list)."""
     tree = ast.parse((ROOT / "tls/independent/gencerts.py").read_text(encoding="utf-8"))
@@ -88,17 +91,20 @@ class Comparison:
     same: list[tuple] = field(default_factory=list)
     different: list[tuple] = field(default_factory=list)
     one_sided_na: list[tuple] = field(default_factory=list)     # not applicable on one peer only
+    undelivered: list[tuple] = field(default_factory=list)      # TLS: a fault case not delivered on a peer
     unpaired: list[str] = field(default_factory=list)
     unavailable: list[str] = field(default_factory=list)       # a peer with no record at all
 
     @property
     def pairs(self) -> int:
-        return len(self.same) + len(self.different) + len(self.one_sided_na)
+        return len(self.same) + len(self.different) + len(self.one_sided_na) + len(self.undelivered)
 
     @property
     def ok(self) -> bool:
-        """Passes only when at least one pair was compared, both peers answered, and no pair differs."""
-        return self.pairs > 0 and not self.unavailable and not self.different and not self.unpaired
+        """Passes only when at least one pair was compared, both peers answered, no pair differs, and (TLS) every
+        fault case was delivered on both peers."""
+        return (self.pairs > 0 and not self.unavailable and not self.different and not self.unpaired
+                and not self.undelivered)
 
 
 def compare(records: list[CaseRecord]) -> Comparison:
@@ -128,8 +134,13 @@ def compare(records: list[CaseRecord]) -> Comparison:
     return c
 
 
-def compare_sides(sides_in: dict[str, list[CaseRecord]]) -> Comparison:
-    """WebAuthn or TLS: records of the same (arm, case) from two peers, keyed by peer name."""
+def compare_sides(sides_in: dict[str, list[CaseRecord]], controls: frozenset[str] = frozenset()) -> Comparison:
+    """WebAuthn or TLS: records of the same (arm, case) from two peers, keyed by peer name.
+
+    ``controls`` are the cases that inject nothing. Every other case must reach the library on both peers: a TLS
+    server sends its Certificate before the client can decide, so a fault case that is ``not_applicable`` (not
+    fired) on either peer is a delivery failure of that peer, and fails the check even when both sides agree.
+    """
     a, b = list(sides_in)
     c = Comparison(peers=(a, b))
     sides: dict[tuple, dict[str, CaseRecord]] = defaultdict(dict)
@@ -143,7 +154,9 @@ def compare_sides(sides_in: dict[str, list[CaseRecord]]) -> Comparison:
             continue
         x, y = v[a].outcome, v[b].outcome
         row = (*key, x, y)
-        if x == y:
+        if controls and key[2] not in controls and "not_applicable" in (x, y):
+            c.undelivered.append(row)
+        elif x == y:
             c.same.append(row)
         elif "not_applicable" in (x, y):
             c.one_sided_na.append(row)
@@ -158,9 +171,12 @@ def lines(c: Comparison):
     for p in c.unavailable:
         yield f"unavailable {p} peer: no run record from it"
     yield f"pairs {n}: same {len(c.same)}, different {len(c.different)}, " \
-          f"not applicable on one peer {len(c.one_sided_na)}, unpaired {len(c.unpaired)}"
+          f"not applicable on one peer {len(c.one_sided_na)}, unpaired {len(c.unpaired)}" + \
+          (f", not delivered {len(c.undelivered)}" if c.undelivered else "")
     for row in c.different:
         yield "DIFFERENT  " + " ".join(row[:-2]) + f"  {a} {row[-2]}  {b} {row[-1]}"
+    for row in c.undelivered:
+        yield "NOT DELIVERED  " + " ".join(row[:-2]) + f"  {a} {row[-2]}  {b} {row[-1]}"
     for row in c.one_sided_na:
         yield "one-sided  " + " ".join(row[:-2]) + f"  {a} {row[-2]}  {b} {row[-1]}"
     for u in c.unpaired:

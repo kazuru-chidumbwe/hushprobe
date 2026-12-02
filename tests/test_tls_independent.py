@@ -102,11 +102,31 @@ class CompareSidesTests(unittest.TestCase):
         self.assertEqual(c.unavailable, ["independent"])
         self.assertFalse(c.ok)
 
-    def test_one_sided_not_applicable_does_not_fail(self):
-        c = crosscheck.compare_sides({"go": [rec("a-x", "T-EXP", "surfaced")],
-                                      "independent": [rec("a-x", "T-EXP", "not_applicable")]})
-        self.assertEqual(len(c.one_sided_na), 1)
-        self.assertTrue(c.ok)
+    def test_a_fault_case_not_delivered_on_one_peer_fails(self):
+        c = crosscheck.compare_sides({"go": [rec("a-x", "T-EXP", "surfaced"), rec("a-x", "P-OK", "not_applicable")],
+                                      "independent": [rec("a-x", "T-EXP", "not_applicable"),
+                                                      rec("a-x", "P-OK", "not_applicable")]},
+                                     controls=crosscheck.TLS_CONTROLS)
+        self.assertEqual([r[2] for r in c.undelivered], ["T-EXP"])
+        self.assertEqual(len(c.same), 1)                     # the control
+        self.assertFalse(c.ok)
+        out = list(crosscheck.lines(c))
+        self.assertIn("NOT DELIVERED  tls a-x T-EXP  go surfaced  independent not_applicable", out)
+        self.assertEqual(out[-1], "crosscheck FAILED")
+
+    def test_a_fault_case_not_delivered_on_both_peers_fails(self):
+        c = crosscheck.compare_sides({"go": [rec("a-x", "T-EXP", "not_applicable")],
+                                      "independent": [rec("a-x", "T-EXP", "not_applicable")]},
+                                     controls=crosscheck.TLS_CONTROLS)
+        self.assertEqual(len(c.undelivered), 1)
+        self.assertEqual(c.same, [])
+        self.assertFalse(c.ok)
+
+    def test_controls_are_the_cases_that_inject_nothing(self):
+        run = module("tls/run.py")
+        self.assertEqual(crosscheck.TLS_CONTROLS, serve.CONTROLS)
+        self.assertEqual(crosscheck.TLS_CONTROLS, {c for c in run.CASES if c.startswith("P-")})
+        self.assertLessEqual(crosscheck.TLS_CONTROLS, set(crosscheck.tls_shared_cases()))
 
 
 class CrosscheckCliTests(unittest.TestCase):
@@ -126,6 +146,15 @@ class CrosscheckCliTests(unittest.TestCase):
                 code = cli.main(["crosscheck", "tls", "--from", t])
         self.assertEqual(code, 0, buf.getvalue())
         self.assertIn("pairs 2: same 2, different 0", buf.getvalue())
+
+    def test_from_with_a_peer_that_never_fired_fails(self):
+        with tempfile.TemporaryDirectory() as t:
+            self.write(Path(t) / "go", [("a-x", "T-EXP", "surfaced"), ("a-x", "P-OK", "not_applicable")])
+            self.write(Path(t) / "independent", [("a-x", "T-EXP", "not_applicable"), ("a-x", "P-OK", "not_applicable")])
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                self.assertEqual(cli.main(["crosscheck", "tls", "--from", t]), 1)
+        self.assertIn("NOT DELIVERED  tls a-x T-EXP", buf.getvalue())
 
     def test_from_with_one_peer_missing_fails(self):
         with tempfile.TemporaryDirectory() as t:
