@@ -14,8 +14,20 @@ EMRTD_DOTNET_COMMIT=0433b3a7608d55d806d992397451e6962d17f3c7
 
 if [[ "$("$VENDOR_DIR/dotnet/dotnet" --version 2>/dev/null)" != "$DOTNET_SDK" ]]; then
   echo "==> install .NET SDK $DOTNET_SDK"
-  curl -sSL -o "$VENDOR_DIR/dotnet-install.sh" https://dot.net/v1/dotnet-install.sh
-  bash "$VENDOR_DIR/dotnet-install.sh" --version "$DOTNET_SDK" --install-dir "$VENDOR_DIR/dotnet" --no-path > /dev/null
+  curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors --connect-timeout 30 -o "$VENDOR_DIR/dotnet-install.sh" https://dot.net/v1/dotnet-install.sh
+  # A stalled download is retried, as for every other fetch.
+  for attempt in 1 2 3; do
+    if timeout 900 bash "$VENDOR_DIR/dotnet-install.sh" --version "$DOTNET_SDK" --install-dir "$VENDOR_DIR/dotnet" \
+        --no-path > /dev/null; then
+      break
+    fi
+    if [[ $attempt -eq 3 ]]; then
+      echo "error: .NET SDK $DOTNET_SDK did not install after 3 attempts" >&2
+      exit 4
+    fi
+    echo "attempt $attempt failed; retrying in $((attempt * 20)) s" >&2
+    sleep $((attempt * 20))
+  done
 fi
 
 if [[ ! -d "$VENDOR_DIR/emrtd-dotnet/.git" ]]; then

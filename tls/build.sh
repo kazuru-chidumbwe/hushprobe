@@ -14,7 +14,7 @@ mbedtls() { # version sha256
   if [ ! -f "$d/prefix/lib/libmbedtls.a" ]; then
     mkdir -p "$d"
     local t=$d/mbedtls-$v.tar.bz2
-    [ -f "$t" ] || curl -fsSL -o "$t" "https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-$v/mbedtls-$v.tar.bz2"
+    [ -f "$t" ] || curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors --connect-timeout 30 -o "$t" "https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-$v/mbedtls-$v.tar.bz2"
     echo "$sum  $t" | sha256sum -c -
     tar -C "$d" -xjf "$t"
     cmake -S "$d/mbedtls-$v" -B "$d/build" -DENABLE_TESTING=OFF -DENABLE_PROGRAMS=OFF \

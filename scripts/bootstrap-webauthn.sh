@@ -23,7 +23,7 @@ fi
 if [[ "$("$VENDOR_DIR/node/bin/node" --version 2>/dev/null)" != "v$NODE_VERSION" ]]; then
   echo "==> install Node.js $NODE_VERSION"
   tarball="$VENDOR_DIR/node.tar.xz"
-  curl -sSL -o "$tarball" "https://nodejs.org/dist/v$NODE_VERSION/node-v$NODE_VERSION-linux-x64.tar.xz"
+  curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors --connect-timeout 30 -o "$tarball" "https://nodejs.org/dist/v$NODE_VERSION/node-v$NODE_VERSION-linux-x64.tar.xz"
   echo "$NODE_SHA256  $tarball" | sha256sum -c - > /dev/null
   rm -rf "$VENDOR_DIR/node" "$VENDOR_DIR/node-v$NODE_VERSION-linux-x64"
   tar -xJf "$tarball" -C "$VENDOR_DIR"

@@ -25,12 +25,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 ARG GO_VERSION=1.26.11
 ARG GO_SHA256=9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
-RUN curl -fsSL -o /tmp/go.tgz "https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz" \
+RUN curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors --connect-timeout 30 -o /tmp/go.tgz "https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz" \
     && echo "${GO_SHA256}  /tmp/go.tgz" | sha256sum -c - \
     && tar -C /usr/local -xzf /tmp/go.tgz && rm /tmp/go.tgz
 
 ARG RUST_VERSION=1.92.0
-RUN curl -fsSL https://sh.rustup.rs -o /tmp/rustup.sh \
+RUN curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors --connect-timeout 30 https://sh.rustup.rs -o /tmp/rustup.sh \
     && sh /tmp/rustup.sh -y --profile minimal --default-toolchain "${RUST_VERSION}" && rm /tmp/rustup.sh
 
 ENV PATH="/usr/local/go/bin:/root/go/bin:/root/.cargo/bin:${PATH}"

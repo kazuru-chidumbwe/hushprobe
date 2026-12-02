@@ -20,7 +20,7 @@ TRIPLEDES_SHA256=39589b5271e96f2abc592f046e14c3dbcd87bd140c1e6f10f4005e6fb0c28b6
 if [[ "$("$VENDOR_DIR/dart-sdk/bin/dart" --version 2>&1 | awk '{print $4}')" != "$DART_VERSION" ]]; then
   echo "==> install Dart SDK $DART_VERSION"
   zip="$VENDOR_DIR/dartsdk.zip"
-  curl -sSL -o "$zip" "https://storage.googleapis.com/dart-archive/channels/stable/release/$DART_VERSION/sdk/dartsdk-linux-x64-release.zip"
+  curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors --connect-timeout 30 -o "$zip" "https://storage.googleapis.com/dart-archive/channels/stable/release/$DART_VERSION/sdk/dartsdk-linux-x64-release.zip"
   echo "$DART_SHA256  $zip" | sha256sum -c - > /dev/null
   rm -rf "$VENDOR_DIR/dart-sdk"
   unzip -q "$zip" -d "$VENDOR_DIR"
@@ -36,7 +36,7 @@ git -C "$VENDOR_DIR/dmrtd" checkout -q --detach "$DMRTD_COMMIT"
 if [[ ! -f "$VENDOR_DIR/tripledes_nullsafety/pubspec.yaml" ]]; then
   echo "==> tripledes_nullsafety 1.0.3"
   tgz="$VENDOR_DIR/tripledes_nullsafety.tar.gz"
-  curl -sSL -o "$tgz" https://pub.dev/api/archives/tripledes_nullsafety-1.0.3.tar.gz
+  curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors --connect-timeout 30 -o "$tgz" https://pub.dev/api/archives/tripledes_nullsafety-1.0.3.tar.gz
   echo "$TRIPLEDES_SHA256  $tgz" | sha256sum -c - > /dev/null
   rm -rf "$VENDOR_DIR/tripledes_nullsafety"
   mkdir -p "$VENDOR_DIR/tripledes_nullsafety"

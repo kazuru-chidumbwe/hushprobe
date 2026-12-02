@@ -15,6 +15,14 @@ against those copies. Licences were read from each project's repository or packa
 
 The GPL text is in `LICENSES/GPL-3.0-or-later.txt`.
 
+## The container image
+
+The image `ghcr.io/kazuru-chidumbwe/hushprobe` is an aggregate of separately licensed programs: HushProbe under the
+licences above, and the components listed below, each under its own licence. vsmartcard and OpenPACE are under
+the GPL. The image is built from their source trees, fetched at the pinned commits, and keeps them under
+`/workspace/_vendor`, so these components come with their complete source. OpenSSL, GnuTLS, Python and OpenJDK
+are the Debian 13 packages, whose sources Debian publishes.
+
 ## Libraries under test (eMRTD readers)
 
 | Component | Version or commit | Licence | Fetched by |
