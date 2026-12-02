@@ -67,3 +67,8 @@ tls/drivers/dotnet/obj/
 
 # make reproduce output
 reproduce/out/
+
+# Coverage data (CI unit and go jobs)
+.coverage
+.coverage.*
+cover-*.out

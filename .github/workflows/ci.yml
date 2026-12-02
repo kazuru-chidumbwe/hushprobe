@@ -22,16 +22,21 @@ jobs:
         run: python3 -m pip install --user -q coverage==7.18.0 -r classifier/requirements-verify.txt
       - name: Tests with coverage
         run: |
-          python3 -m coverage run --branch --source=hushprobe,classifier -m unittest discover -s tests -v
+          python3 -m coverage run --branch --data-file=.coverage.unit --source=hushprobe,classifier \
+             -m unittest discover -s tests -v
           (cd classifier && python3 -m coverage run --branch --data-file=../.coverage.classifier \
              --source=. -m unittest test_schemas test_observability_vectors -v)
-          python3 -m coverage combine --keep .coverage .coverage.classifier 2>/dev/null || true
+          python3 -m coverage combine --data-file=.coverage .coverage.unit .coverage.classifier
       - name: Coverage summary
         run: |
           echo '### Python coverage' >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
-          python3 -m coverage report | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 -m coverage report --omit='*/test_*.py' | tee -a "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
+      # Floor: the line and branch coverage measured at 1.0.0 (53.6%, test files left out). A change may raise
+      # it; lowering it needs a reason in the commit.
+      - name: Coverage floor
+        run: python3 -m coverage report --omit='*/test_*.py' --fail-under=53 > /dev/null
 
   go:
     runs-on: ubuntu-24.04
@@ -60,6 +65,22 @@ jobs:
           for f in cover-*.out; do echo "$f: $(go tool cover -func="$f" | tail -1)"; done | tee -a "$GITHUB_STEP_SUMMARY"
           go tool cover -func=cover-default.out | grep -E "simulator/|guard/|classifier/" | tee -a "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
+      # Floor: the statement coverage measured at 1.0.0 (15.2% of ./... at each gmrtd pin). A change may raise it;
+      # lowering it needs a reason in the commit.
+      - name: Coverage floor at each gmrtd pin
+        working-directory: harness
+        env:
+          GOTOOLCHAIN: local
+        run: |
+          for f in cover-*.out; do
+            total=$(go tool cover -func="$f" | awk '/^total:/ { sub("%", "", $NF); print $NF }')
+            if awk -v t="$total" 'BEGIN { exit !(t >= 15) }'; then
+              echo "$f: $total% (floor 15%)"
+            else
+              echo "::error::$f: Go coverage $total% is below the floor of 15%"
+              exit 1
+            fi
+          done
 
   emrtd:
     runs-on: ubuntu-24.04
