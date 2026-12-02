@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "Caller-boundary oracle"
+title: "HushProbe"
 message: >-
   If you use this software, please cite it using the metadata below.
 type: software
@@ -10,20 +10,24 @@ authors:
     email: kazuruuni@gmail.com
     affiliation: Independent Researcher
 repository-code: "https://github.com/kazuru-chidumbwe/hushprobe"
+doi: "10.5281/zenodo.24725975"
+version: "1.0.0"
+license: MIT
 abstract: >-
-  A test harness and oracle that decides whether a failed negotiation or
-  authentication step inside a library reaches the application that called it.
-  Faults are injected by emulated chips into PACE, Chip Authentication and Active
-  Authentication; each run is classified as surfaced, status-only, silent, not
-  applicable or invalid. The case study covers six eMRTD reader libraries in six
-  languages (gmrtd, JMRTD, emrtd-dotnet, dmrtd, NFCPassportReader, passauf) and
-  six WebAuthn relying-party libraries.
+  HushProbe tests whether a security library tells the application that called it
+  when an authentication step fails. A fault peer (an emulated passport chip, a
+  software WebAuthn authenticator or a TLS server) fails exactly one step and
+  reports whether the failure was delivered; a driver calls the library as an
+  application would; an oracle classifies what reached the caller as surfaced,
+  status-only, silent, not applicable or invalid. The hushprobe command runs
+  suites, explains and replays single cases, cross-checks two independent
+  passport chips, and writes JUnit XML and SARIF. Drivers cover six eMRTD reader
+  libraries, six WebAuthn relying-party libraries and nine TLS client libraries.
 keywords:
   - test oracle
   - fault injection
-  - error handling
+  - error reporting
+  - security libraries
   - eMRTD
-  - ICAO Doc 9303
-  - PACE
-license: MIT
-version: "1.0.0"
+  - WebAuthn
+  - TLS
