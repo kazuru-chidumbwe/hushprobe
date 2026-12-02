@@ -64,7 +64,7 @@ class Status:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--phone-host", default="0.0.0.0", help="address the phone connects to (e.g. the Tailscale IP)")
+    ap.add_argument("--phone-host", default="0.0.0.0", help="address the phone connects to (e.g. an address on the same network as the phone)")
     ap.add_argument("--phone-port", type=int, default=35963)
     ap.add_argument("--relay-port", type=int, default=35964)
     ap.add_argument("--reply-timeout", type=float, default=60.0, help="seconds to wait for the phone's answer")
