@@ -53,7 +53,9 @@ def table4() -> str:
         version = d["version"]
         if version == "system":
             version = sh(d["probe"]) or "not found"
-        rows.append(f"| {d['domain']} | {d['library']} | {d['language']} | {version} | `{d['interface']}` |")
+        calls = ", ".join(f"`{c.strip()}`" for c in d["interface"].split(","))
+        note = f" ({d['note']})" if d.get("note") else ""
+        rows.append(f"| {d['domain']} | {d['library']} | {d['language']} | {version} | {calls}{note} |")
     return "\n".join(rows) + "\n"
 
 
