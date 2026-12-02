@@ -538,5 +538,54 @@ class CliTests(unittest.TestCase):
         self.assertEqual(cli.main(["list", "coverage", "no-such-suite"]), 2)
 
 
+class IcaoCoverageTests(unittest.TestCase):
+    """docs/ICAO-COVERAGE.md agrees with the profiles and suites that carry icao_p4."""
+
+    HARNESS_STEP = {"mse_set_at": "PACE, MSE:Set AT", "general_authenticate": "PACE, General Authenticate step 1"}
+    INDEPENDENT_STEP = {"mse": "PACE, MSE:Set AT", **{f"ga{n}": f"PACE, General Authenticate step {n}" for n in range(1, 5)}}
+
+    @classmethod
+    def setUpClass(cls):
+        cls.rows = {}
+        for line in (ROOT / "docs/ICAO-COVERAGE.md").read_text(encoding="utf-8").splitlines():
+            if line.startswith("| ISO7816_"):
+                case, step, sw, harness, independent, suites = [c.strip() for c in line.strip("|").split("|")]
+                assert case not in cls.rows, f"{case} listed twice"
+                cls.rows[case] = {"step": step, "sw": sw, "profiles": {harness, independent} - {"none"},
+                                  "suites": {s.strip() for s in suites.split(",")}}
+        cls.profiles = {}
+        for path in sorted((ROOT / "profiles").glob("*/*.json")):
+            p = json.loads(path.read_text(encoding="utf-8"))
+            if p.get("icao_p4"):
+                cls.profiles[p["id"]] = p
+        cls.suites = {}
+        for path in sorted((ROOT / "suites").glob("*.json")):
+            for e in json.loads(path.read_text(encoding="utf-8"))["entries"]:
+                if e.get("icao_p4"):
+                    cls.suites.setdefault(e["icao_p4"], set()).add(path.stem)
+
+    def step_and_sw(self, p: dict) -> tuple[str, str]:
+        if "ca_injection" in p:
+            return "Chip Authentication", p["ca_injection"]["ca_sw"]
+        if p.get("peer") == "vsmartcard":
+            return self.INDEPENDENT_STEP[p["vsmartcard"]["pace_step"]], p["vsmartcard"]["pace_sw"]
+        return self.HARNESS_STEP[p["injection"]["pace_fail_on"]], p["injection"]["pace_sw"]
+
+    def test_every_tagged_case_is_on_the_page(self):
+        self.assertEqual(len(self.rows), 21)
+        self.assertEqual(set(self.rows), {p["icao_p4"] for p in self.profiles.values()})
+
+    def test_profiles_match_step_and_status_word(self):
+        for case, row in self.rows.items():
+            tagged = {pid for pid, p in self.profiles.items() if p["icao_p4"] == case}
+            self.assertEqual(tagged, row["profiles"], case)
+            for pid in tagged:
+                self.assertEqual(self.step_and_sw(self.profiles[pid]), (row["step"], row["sw"]), pid)
+
+    def test_suites_match(self):
+        for case, row in self.rows.items():
+            self.assertEqual(self.suites.get(case, set()), row["suites"], case)
+
+
 if __name__ == "__main__":
     unittest.main()

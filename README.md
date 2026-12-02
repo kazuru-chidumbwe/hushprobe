@@ -146,7 +146,7 @@ says how the failure reached the caller, not that a library is safer.
 
 - **eMRTD readers:** gmrtd (three pins), JMRTD, emrtd-dotnet, dmrtd, passauf (Linux) and NFCPassportReader (iOS
   Simulator), against two independent emulated chips with failures at PACE, Chip Authentication and Active
-  Authentication ([peers and fault space](docs/EMRTD.md)).
+  Authentication ([peers and fault space](docs/EMRTD.md), [ICAO conformity cases](docs/ICAO-COVERAGE.md)).
 - **WebAuthn relying parties:** six libraries in five languages, against a software authenticator that violates one
   verification step per case.
 - **TLS clients:** nine libraries in 23 caller configurations, against a server with 17 certificate and handshake

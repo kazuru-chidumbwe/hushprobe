@@ -12,10 +12,11 @@ The MRZ is fixed (ICAO Doc 9303 Part 11 worked example), since it only changes k
   independent/  vsmartcard chip: PACE positive controls, PACE failed at MSE:Set AT and at each
                 General Authenticate step (the ICAO status-word cases), AA rejected under SM
 
-The status words are the union of the words the ICAO inspection-system conformity tests inject
-(ICAO TR RF and Protocol Testing Part 4 V2.11: ISO7816_C_08, C_10, C_12, C_18, C_24, G_15) and
-words outside them that exercise error-mapping code (6982, 6A88, 6FFF). Profiles that reproduce
+The status words are the eleven words the ICAO inspection-system conformity tests inject
+(ICAO TR RF and Protocol Testing Part 4 V3.0: ISO7816_C_08, C_10, C_12, C_18, C_24, G_15) and
+two words outside them that exercise error-mapping code (6982, 6FFF). Profiles that reproduce
 an ICAO case carry its ID in "icao_p4"; ICAO has no status-word case for Active Authentication.
+docs/ICAO-COVERAGE.md lists the cases, and tests/test_hushprobe.py checks it against the profiles.
 """
 
 from __future__ import annotations
@@ -34,7 +35,7 @@ STATUS_WORDS = ["6300", "6700", "6800", "6900", "6982", "6A00", "6A80", "6A88", 
 CHANNEL_FAULTS = ["no_response", "timeout", "transport_abort"]
 PACE_POINTS = ["mse_set_at", "general_authenticate"]
 
-# ICAO TR RF and Protocol Testing Part 4 V2.11 status-word cases, by PACE step and status word.
+# ICAO TR RF and Protocol Testing Part 4 V3.0 status-word cases, by PACE step and status word.
 ICAO_PACE = {
     "mse": {"6A80": "ISO7816_C_08a", "6A88": "ISO7816_C_08b", "6F00": "ISO7816_C_08c"},
     "ga1": {"6A80": "ISO7816_C_10a", "6F00": "ISO7816_C_10b"},

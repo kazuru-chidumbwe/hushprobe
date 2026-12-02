@@ -25,10 +25,11 @@ Both chips write the same delivered-fault report, so every driver decides `fired
 - **Chip Authentication:** rejected at MSE:Set AT. **Active Authentication:** rejected at INTERNAL AUTHENTICATE.
 - **Status words:** 6300, 6700, 6800, 6900, 6982, 6A00, 6A80, 6A88, 6B00, 6C00, 6E00, 6F00, 6FFF. **Channel
   faults:** no response, timeout, transport abort.
-- The status-word sets include every PACE and Chip Authentication status-word case of the ICAO inspection-system
-  conformity tests (ICAO TR RF and Protocol Testing Part 4, cases C_08, C_10, C_12, C_18, C_24 and G_15). Profiles
-  that reproduce one carry its case ID in `icao_p4`. Those tests have no status-word case for Active
-  Authentication; the Active Authentication cells here do.
+- The status-word sets include every PACE and Chip Authentication case of the ICAO inspection-system conformity
+  tests (ICAO TR RF and Protocol Testing Part 4, Version 3.0) whose one fault is an error status word: C_08, C_10,
+  C_12, C_18, C_24 and G_15. Profiles that reproduce one carry its case ID in `icao_p4`. Those tests have no
+  status-word case for Active Authentication; the Active Authentication cells here do.
+  [ICAO-COVERAGE.md](ICAO-COVERAGE.md) maps each case to its profiles and suites and lists the cases left out.
 - **Controls:** a chip without PACE (BAC only), PACE with proprietary domain parameters, and PACE positive controls
   on the independent chip.
 
