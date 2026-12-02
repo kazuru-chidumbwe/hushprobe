@@ -1,0 +1,55 @@
+# Dependency updates for the harness's own code and tools. The libraries under test are ignored: a newer release
+# of one is added next to its pin, never in place of it (docs/MAINTENANCE.md). Manifests that point at sibling
+# checkouts in ../_vendor (the root go.mod, the passauf, emrtd-dotnet and dmrtd drivers) are pinned by the
+# bootstrap scripts instead. Security updates are separate and stay on for every manifest GitHub can read.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    groups: { actions: { patterns: ["*"] } }
+
+  - package-ecosystem: docker
+    directory: /
+    schedule: { interval: monthly }
+
+  - package-ecosystem: gomod
+    directories: [/tls/peer, /tls/drivers/go, /webauthn/drivers/go]
+    schedule: { interval: monthly }
+    ignore:
+      - dependency-name: github.com/go-webauthn/webauthn
+    groups: { go: { patterns: ["*"] } }
+
+  - package-ecosystem: pip
+    directories: [/, /classifier, /webauthn]
+    schedule: { interval: monthly }
+    ignore:
+      - dependency-name: webauthn
+    groups: { python: { patterns: ["*"] } }
+
+  - package-ecosystem: maven
+    directories: [/drivers/jmrtd, /webauthn/drivers/java]
+    schedule: { interval: monthly }
+    ignore:
+      - dependency-name: org.jmrtd:jmrtd
+      - dependency-name: com.yubico:*
+      - dependency-name: com.webauthn4j:*
+    groups: { maven: { patterns: ["*"] } }
+
+  - package-ecosystem: nuget
+    directory: /webauthn/drivers/dotnet
+    schedule: { interval: monthly }
+    ignore:
+      - dependency-name: Fido2*
+
+  - package-ecosystem: npm
+    directory: /webauthn/drivers/node
+    schedule: { interval: monthly }
+    ignore:
+      - dependency-name: "@simplewebauthn/server"
+
+  - package-ecosystem: cargo
+    directory: /tls/drivers/rust
+    schedule: { interval: monthly }
+    ignore:
+      - dependency-name: rustls

@@ -1,10 +1,13 @@
 name: ci
 
-# unit:      the hushprobe command and the oracle in Python, with line coverage
-# go:        Go packages (oracle, harness chip, guard, drivers) at the three gmrtd pins, with coverage
-# emrtd:     every Linux eMRTD driver; oracle vectors in five languages; smoke suite and the two-peer
-#            crosscheck gate through the hushprobe command, with JUnit and SARIF artifacts
-# container: on a version tag, build the image and publish it to ghcr.io
+# unit:            the hushprobe command and the oracle in Python, with line coverage and its floor
+# go:              Go packages (oracle, harness chip, guard, drivers) at the three gmrtd pins, coverage and floor
+# emrtd:           every Linux eMRTD driver; oracle vectors in five languages; smoke suite and the two-peer
+#                  crosscheck gate through the hushprobe command, with JUnit and SARIF artifacts
+# lint:            ruff (rules in pyproject.toml) and gofmt
+# vulnerabilities: govulncheck on every Go module (gmrtd at each pin) and pip-audit on the Python requirements
+# container:       on a version tag or manual dispatch, build the image, check the WebAuthn and TLS baselines,
+#                  write its SBOM; on a version tag, publish it to ghcr.io with provenance and SBOM attestations
 on:
   push:
   pull_request:
@@ -46,7 +49,7 @@ jobs:
           path: harness
       - uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5 # v5.5.0
         with:
-          go-version: '1.26.10'
+          go-version: '1.26.11'
           cache: false
       - name: Pinned gmrtd sources
         working-directory: harness
@@ -90,7 +93,7 @@ jobs:
           path: harness
       - uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5 # v5.5.0
         with:
-          go-version: '1.26.10'
+          go-version: '1.26.11'
           cache: false
       - uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
         with:
@@ -139,15 +142,73 @@ jobs:
           path: harness/out/
           retention-days: 30
 
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5 # v5.5.0
+        with:
+          go-version: '1.26.11'
+          cache: false
+      - name: Ruff
+        run: |
+          python3 -m pip install --user -q ruff==0.17.6
+          python3 -m ruff check .
+      - name: gofmt
+        run: |
+          unformatted="$(gofmt -l $(git ls-files '*.go'))"
+          if [ -n "$unformatted" ]; then echo "::error::gofmt would change:"; echo "$unformatted"; exit 1; fi
+
+  vulnerabilities:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          path: harness
+      - uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5 # v5.5.0
+        with:
+          go-version: '1.26.11'
+          cache: false
+      - name: Pinned gmrtd sources
+        working-directory: harness
+        run: bash scripts/bootstrap-vendor.sh
+      # govulncheck fails only on a vulnerability the code calls. It does not accept -modfile, so the two older
+      # gmrtd pins are checked in a copy whose go.mod and go.sum are that pin's files.
+      - name: govulncheck
+        working-directory: harness
+        env:
+          GOTOOLCHAIN: local
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@v1.1.4
+          GV="$(go env GOPATH)/bin/govulncheck"
+          "$GV" ./...
+          for pin in 8fea245 b861835; do
+            d="../harness-$pin"
+            cp -r . "$d"
+            cp "gomod/gmrtd-$pin.mod" "$d/go.mod"
+            cp "gomod/gmrtd-$pin.sum" "$d/go.sum"
+            (cd "$d" && "$GV" -tags "gmrtd_$pin" ./...)
+          done
+          for m in tls/peer tls/drivers/go webauthn/drivers/go; do (cd "$m" && "$GV" ./...); done
+      - name: pip-audit
+        working-directory: harness
+        run: |
+          python3 -m pip install --user -q pip-audit==2.10.1
+          python3 -m pip_audit --disable-pip --require-hashes -r webauthn/requirements.txt
+          python3 -m pip_audit -r classifier/requirements-verify.txt
+          python3 -m pip_audit .
+
   # The image holds the WebAuthn and TLS toolchains, so those domains are checked here against their baselines
   # (suites/expectations/). Runs on a version tag (then publishes) and on manual dispatch (no publishing).
   container:
     if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
-    needs: [unit, go, emrtd]
+    needs: [unit, go, emrtd, lint, vulnerabilities]
     runs-on: ubuntu-24.04
     permissions:
       contents: read
       packages: write
+      id-token: write
+      attestations: write
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - name: Build the image
@@ -173,7 +234,20 @@ jobs:
           name: hushprobe-container-results
           path: out/
           retention-days: 30
+      - name: SBOM of the image
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          image: hushprobe:ci
+          format: spdx-json
+          output-file: hushprobe-sbom.spdx.json
+          artifact-name: hushprobe-sbom.spdx.json
+          upload-release-assets: false
+      - name: Provenance of the SBOM
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: hushprobe-sbom.spdx.json
       - name: Publish the image
+        id: publish
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -183,3 +257,24 @@ jobs:
           docker tag hushprobe:ci "$IMAGE:$VERSION"
           echo "$TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
           docker push "$IMAGE:$VERSION"
+          digest="$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$IMAGE:$VERSION" \
+            | grep "^$IMAGE@sha256:" | head -1 | cut -d@ -f2)"
+          test -n "$digest"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+      - name: Provenance attestation of the image
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: ghcr.io/kazuru-chidumbwe/hushprobe
+          subject-digest: ${{ steps.publish.outputs.digest }}
+          push-to-registry: true
+          create-storage-record: false
+      - name: SBOM attestation of the image
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: ghcr.io/kazuru-chidumbwe/hushprobe
+          subject-digest: ${{ steps.publish.outputs.digest }}
+          sbom-path: hushprobe-sbom.spdx.json
+          push-to-registry: true
+          create-storage-record: false

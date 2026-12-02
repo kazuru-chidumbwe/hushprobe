@@ -50,6 +50,21 @@ both domains against their baselines on every version tag and on manual dispatch
 - A change of the oracle itself (`hushprobe/oracle.py`, the shared vectors in `testdata/`) is a release of its own
   and is named in the CHANGELOG.
 
+## Dependencies and supply chain
+
+- **Vulnerability checks.** The `vulnerabilities` job in `.github/workflows/ci.yml` runs govulncheck on every Go
+  module, with gmrtd at each of its three pins, and pip-audit on `webauthn/requirements.txt`,
+  `classifier/requirements-verify.txt` and the package itself. govulncheck fails a run only for a vulnerability the
+  code calls; a finding is fixed by updating the dependency or the toolchain pin, never by an exception list.
+- **Dependabot** (`.github/dependabot.yml`) proposes monthly updates of the harness's own dependencies: GitHub
+  Actions, the base image, the fault peers and the drivers' supporting packages. It ignores the libraries under
+  test, which change only as described in [Adding a newer release](#adding-a-newer-release-of-a-library). An update
+  that touches a fault peer or a driver is merged only after the image job's WebAuthn and TLS baselines pass.
+- **Image.** The base image is pinned by digest in the `Dockerfile`, and the Go toolchain by version and SHA-256.
+  The image job writes an SPDX SBOM of the image, and on a version tag publishes provenance and SBOM attestations
+  with the image (`gh attestation verify oci://ghcr.io/kazuru-chidumbwe/hushprobe:VERSION --repo kazuru-chidumbwe/hushprobe`).
+- **Lint.** The `lint` job runs ruff with the rules set in `pyproject.toml` and gofmt.
+
 ## Supported environments
 
 What CI runs is what is supported: the `unit`, `go` and `emrtd` jobs on Linux for every push and pull request, the
