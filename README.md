@@ -52,7 +52,7 @@ is missing and the command that installs it. The iOS driver needs macOS with Xco
 | `hushprobe list suites\|drivers\|faults` | What can be run |
 | `hushprobe list coverage SUITE` | How much of the fault catalogue a suite covers |
 | `hushprobe generate --cells PATTERN [--arms PATTERN] --suite-id ID --out FILE` | Builds an eMRTD suite from the fault catalogue: every matching cell and arm, with the expected outcome taken from the built-in suites; pairs no suite covers are listed, never given an expectation |
-| `hushprobe run SUITE` | Runs an eMRTD suite (by name or manifest path), or `webauthn`, or `tls`; options `--library`, `--arm`, `--case`, `--junit`, `--sarif`, `--expect`, `--record-expectations` |
+| `hushprobe run SUITE` | Runs an eMRTD suite (by name or manifest path), or `webauthn`, or `tls`; options `--library`, `--arm`, `--case`, `--junit`, `--sarif`, `--expect`, `--record-expectations`, and `--source gmrtd=PATH` to run against your own gmrtd checkout |
 | `hushprobe explain RECORD\|LOGDIR` | Shows which observation decided each outcome and what the library returned |
 | `hushprobe replay RECORD` | Reruns one case from its record and compares the outcome |
 | `hushprobe crosscheck [--all]` | Runs the same faults on both eMRTD peers; fails on any difference (a self-check of the harness) |

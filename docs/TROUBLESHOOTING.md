@@ -1,0 +1,61 @@
+# Troubleshooting
+
+Start with `hushprobe doctor`. It checks every component the suites need and prints, for each gap, the command
+that fixes it; `hushprobe doctor --fix` runs those commands. The messages below are the ones HushProbe prints, with
+what they mean and what to do.
+
+## Setup
+
+| Message | Meaning | What to do |
+| --- | --- | --- |
+| `not ready: <components> (run: hushprobe doctor --fix)` (exit 3) | A toolchain or pinned library source that the selected entries need is missing | `hushprobe doctor --suite <suite>` shows which, `--fix` installs them; `--skip-doctor` runs anyway |
+| `go ... install Go 1.26.0 or newer ... and put it first on PATH` | Go is missing or too old; HushProbe sets `GOTOOLCHAIN=local`, so Go does not download a newer toolchain itself | Install Go 1.26 or newer first on `PATH` |
+| `gmrtd <pin> ... run: bash scripts/bootstrap-vendor.sh` | A pinned gmrtd source is missing from `../_vendor` | Run the script (it needs network access) |
+| `jmrtd 0.8.9 ... run: bash scripts/install-jmrtd-local.sh` | JMRTD is not in the local Maven repository | Run the script; it checks the SHA-256 of the download |
+| `.NET SDK (pinned)`, `emrtd-dotnet`: `run: bash scripts/bootstrap-dotnet.sh` | The pinned .NET SDK or emrtd-dotnet is missing | Run the script; the SDK goes into `../_vendor`, not the system |
+| `Dart SDK (pinned)`, `dmrtd`: `run: bash scripts/bootstrap-dart.sh` | The pinned Dart SDK or dmrtd is missing | Run the script |
+| `cargo ... install Rust with rustup` or `passauf ... run: bash scripts/bootstrap-passauf.sh` | Rust or the pinned passauf source is missing | Install Rust with rustup, then run the script |
+| `vsmartcard and OpenPACE ... install autoconf automake libtool ...` | The independent chip is not built | Install the listed packages, then `make vsmartcard` |
+| `java 21 (WebAuthn Java drivers)` | The WebAuthn Java drivers build for Java 21 (the eMRTD Java driver needs 17) | Install a JDK 21 or newer first on `PATH` |
+| `WebAuthn peer venv` or `Node.js (pinned)` | The WebAuthn peer or the pinned Node.js is missing | `bash scripts/bootstrap-webauthn.sh`, after `bootstrap-dotnet.sh` |
+| `TLS peer and drivers` | The TLS peer and client drivers are not built | Install cmake, gcc, libssl-dev and libgnutls28-dev, then `bash tls/build.sh` |
+| `jsonschema ... not importable by this Python` | HushProbe runs outside its virtual environment | `make venv`, then use `.venv/bin/hushprobe` |
+
+Inside the container all of these are already in place. If a record shows `unknown` as the harness commit, the
+image was built without `--build-arg HARNESS_COMMIT=$(git rev-parse HEAD)`.
+
+## Running
+
+| Message | Meaning | What to do |
+| --- | --- | --- |
+| `no suite entries match the filters` (exit 2) | `--library`, `--arm` or `--case` selected nothing | Check the names with `hushprobe list drivers` and `hushprobe list suites` |
+| `<scenario> run <i>: driver failed (...)` | The driver exited with an error | Read `hushprobe-drivers.log` in the log directory: it holds the drivers' error and library log output |
+| `driver build failed (...); last lines of .../hushprobe-build.log` | Building a driver failed before any run | The message shows the last 20 lines; the whole build output is in `hushprobe-build.log` in the log directory |
+| `<scenario> run <i>: expected one run record, found <n>` | The driver wrote no record, or more than one | Usually a driver crash before it wrote its record; see `hushprobe-drivers.log` |
+| `aggregate failed: ...` or `verification failed: ...` | After the suite, aggregation or the manifest check found a difference: an outcome or pinned observation differs from the manifest, or a record fails its schema | `hushprobe explain <logdir>` on the cases marked `DIFFERS` |
+| `<domain> runner failed (exit <n>)` | The WebAuthn or TLS runner stopped | The message ends with the runner's last output; `hushprobe doctor --component webauthn` or `--component tls` |
+| A line ends in `DIFFERS` | The outcome differs from the entry's expectation | `hushprobe explain` shows the deciding rule, what the library returned and the delivery evidence; `hushprobe replay` reruns the one case |
+| An outcome is `not_applicable` where a fault was meant | The peer did not deliver the failure, so the case is not scored | `hushprobe explain` shows the delivery evidence; check the profile and the driver's connection to the chip. On a fault case this points to a peer or driver defect, not to the library |
+| `expectations NOT written: a baseline needs a complete run (...)` (exit 1) | `--record-expectations` refuses to record a baseline from a run with no records, an error, or an invalid or failed run | Fix the cause (see the errors above it) and record again |
+| `--source takes LIBRARY=PATH` (exit 2) | The option was not written as `LIBRARY=PATH` | For example `--source gmrtd=../gmrtd` |
+| `--source supports gmrtd for now, not ...` (exit 2) | Only gmrtd can be run from a checkout | Use a pinned release for other libraries |
+| `... is not a Go module (no go.mod); pass the root of a gmrtd checkout` | `--source` points at a subdirectory or a non-Go folder | Pass the directory that holds gmrtd's `go.mod` |
+
+## Rerunning and explaining
+
+| Message | Meaning | What to do |
+| --- | --- | --- |
+| `replay needs exactly one record (<n> found); use --case to pick one` (exit 2) | The record path is a log directory or `results.jsonl` with several cases | Add `--case <case>` |
+| `note profile <path> changed since the record (SHA-256 differs)` | The profile is not the one the record was made with | The replay is valid for the current profile only; compare with care |
+| `note harness commit differs: recorded <a>, now <b>` | The tool changed since the record | As above; check out the recorded commit for an exact rerun |
+| `result DIFFERENT` | The rerun gave another outcome or other observations | Compare the two records with `hushprobe explain`; a nondeterministic case (for example PACE on the independent chip, which uses random ephemeral keys, so gmrtd and dmrtd occasionally fail PACE there) needs repeated runs |
+| `WARNING the record says ..., but the oracle gives ...` | A record's stored outcome does not follow from its observations | The record was written by a driver whose oracle disagrees with the shared rule; run `make test` |
+| `no records found` (exit 2, from `explain`) | The path holds no run records, or `--case` matched none | Point `explain` at a log directory, a `results.jsonl` or a record file |
+
+## Self-checks
+
+| Symptom | Meaning | What to do |
+| --- | --- | --- |
+| `hushprobe crosscheck` fails | An arm gives different outcomes for the same failure on the two eMRTD chips | A defect in one of the chips or in a driver; compare the two records with `hushprobe explain` |
+| `make test` fails on the vectors | One of the five oracle implementations disagrees with `testdata/observability-vectors.json` | Fix that implementation; every record it writes is suspect until it passes |
+| iOS suite does not run | The NFCPassportReader driver needs macOS with Xcode and the iOS Simulator | Run it on macOS, or through `.github/workflows/ios.yml` |

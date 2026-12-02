@@ -8,6 +8,7 @@ through their own runners (``webauthn/run.py``, ``tls/run.py``), and their rows 
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import subprocess
@@ -160,6 +161,26 @@ def build(entries: list[dict]):
     return go_bins, jar, chip, dll, dart, rust
 
 
+@contextlib.contextmanager
+def _output_to(path: Path):
+    """Send this process's and its children's stdout and stderr to path (the build tools write to both)."""
+    sys.stdout.flush()
+    sys.stderr.flush()
+    saved = os.dup(1), os.dup(2)
+    with path.open("a", encoding="utf-8") as f:
+        os.dup2(f.fileno(), 1)
+        os.dup2(f.fileno(), 2)
+        try:
+            yield
+        finally:
+            sys.stdout.flush()
+            sys.stderr.flush()
+            os.dup2(saved[0], 1)
+            os.dup2(saved[1], 2)
+            os.close(saved[0])
+            os.close(saved[1])
+
+
 def build_all() -> None:
     """Build every Linux eMRTD driver once (the container image does this at build time)."""
     from hushprobe import catalogue
@@ -181,7 +202,14 @@ def run_emrtd(suite: dict, entries: list[dict], log_dir: Path, n: Optional[int] 
     result = RunResult(manifest["suite_id"], log_dir)
 
     t_build = time.monotonic()
-    go_bins, jar, chip, dll, dart, rust = build(entries)
+    build_log = log_dir / "hushprobe-build.log"
+    try:
+        with _output_to(build_log):    # driver builds are quiet; their output is kept in the log directory
+            go_bins, jar, chip, dll, dart, rust = build(entries)
+    except (subprocess.CalledProcessError, RuntimeError, OSError) as exc:
+        tail = build_log.read_text(encoding="utf-8", errors="replace").splitlines()[-20:]
+        result.errors.append(f"driver build failed ({exc}); last lines of {build_log}:\n" + "\n".join(tail))
+        return result
     result.build_seconds = time.monotonic() - t_build
     (log_dir / "environment.json").write_text(json.dumps(rs.tool_versions(ROOT), indent=2) + "\n", encoding="utf-8", newline="\n")
 

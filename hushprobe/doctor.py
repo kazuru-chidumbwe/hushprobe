@@ -149,7 +149,12 @@ def check_verify() -> list[Check]:
 
 
 def check_webauthn() -> list[Check]:
-    return [Check("WebAuthn peer venv", (VENDOR / "webauthn-venv" / "bin" / "python").is_file(),
+    out = _run(["java", "-version"])
+    v = _version(out, r'version "(\d+)') if out else None
+    java = Check("java 21 (WebAuthn Java drivers)", v is not None and v[0] >= 21,
+                 out.splitlines()[0][:80] if out else "not found on PATH",
+                 "webauthn/drivers/java builds for Java 21: install a JDK 21 or newer")
+    return [java, Check("WebAuthn peer venv", (VENDOR / "webauthn-venv" / "bin" / "python").is_file(),
                   str(VENDOR / "webauthn-venv"), "run: bash scripts/bootstrap-webauthn.sh (after bootstrap-dotnet.sh)"),
             Check("Node.js (pinned)", (VENDOR / "node" / "bin" / "node").is_file(), str(VENDOR / "node"),
                   "run: bash scripts/bootstrap-webauthn.sh")]
