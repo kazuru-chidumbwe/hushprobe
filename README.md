@@ -22,12 +22,27 @@ docker run --rm hushprobe            # runs: hushprobe run smoke
 Expected output (one line per case, then a summary):
 
 ```
-[TBD: paste the output of `docker run --rm hushprobe` from the v1.0.0 image]
+ok      gmrtd         8fea245-default          PACE-mse-set-at-6fff               status_only       0.02s (expected status_only)
+ok      gmrtd         64bd6ab-default          PACE-mse-set-at-6fff               surfaced          0.01s (expected surfaced)
+ok      gmrtd         64bd6ab-allow-fallback   PACE-mse-set-at-6fff               status_only       0.02s (expected status_only)
+ok      gmrtd         8fea245-guard            PACE-mse-set-at-6fff               surfaced          0.01s (expected surfaced)
+ok      gmrtd         64bd6ab-guard            PACE-mse-set-at-6fff               surfaced          0.01s (expected surfaced)
+ok      gmrtd         b861835-default          PACE-mse-set-at-6fff               surfaced          0.01s (expected surfaced)
+ok      gmrtd         b861835-allow-fallback   PACE-mse-set-at-6fff               status_only       0.01s (expected status_only)
+ok      gmrtd         b861835-guard            PACE-mse-set-at-6fff               surfaced          0.01s (expected surfaced)
+ok      jmrtd         propagate                PACE-mse-set-at-6fff               surfaced          0.70s (expected surfaced)
+ok      jmrtd         catch-continue           PACE-mse-set-at-6fff               silent            0.98s (expected silent)
+ok      emrtd-dotnet  default                  PACE-mse-set-at-6fff               status_only       1.39s (expected status_only)
+ok      dmrtd         default                  PACE-mse-set-at-6fff               surfaced          0.21s (expected surfaced)
+ok      passauf       default                  PACE-mse-set-at-6fff               status_only       1.24s (expected status_only)
+smoke: 13 runs (silent 1, status_only 5, surfaced 7); 0 differ from expectation; 0 errors; 4.6 s (build 14.3 s, median 0.016 s per case)
+records in /workspace/hushprobe/logs/suite-smoke-20261202T010544Z
+RESULT PASS
 ```
 
 Each line shows whether the outcome matches the entry's expectation (`ok` or `DIFFERS`), the library, the arm,
 the case, the outcome, the run time and the expected outcome. The last line is `RESULT PASS` when every outcome
-matches.
+matches. Run times and the records directory differ from run to run.
 
 From a clone, without Docker:
 
