@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from classifier.observability import Observation, classify  # noqa: E402
 
-ORACLE_SHA256 = "e29e03eca5bfd6b935453a5bac7af68a6449564ede074e284c6156e4014a1bb9"
+ORACLE_SHA256 = "d8124ef84d5a70f88e37a123679a9da51e9c9f2eb789d27e1d64f1a23b8a181c"
 CASES = ["P-OK", "P-WILD", "T-EXP", "T-NYV", "T-ROOT", "T-SELF", "T-SIG", "T-CAFALSE", "T-NOBC", "T-KU",
          "T-PATHLEN", "T-NC", "T-CRIT", "T-EKU", "T-HOST", "T-WILD", "T-CN", "T-CV", "T-REV"]
 REF = {"T-WILD": "a.service.example.test", "P-WILD": "wild.example.test"}

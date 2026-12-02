@@ -4,6 +4,7 @@ expected outcome and the reason for it found in the library's source, as every e
 from __future__ import annotations
 
 import ast
+import hashlib
 import json
 import subprocess
 import sys
@@ -24,6 +25,15 @@ def literal(path: Path, name: str):
     tree = ast.parse(path.read_text(encoding="utf-8"))
     node = next(n for n in tree.body if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == name)
     return ast.literal_eval(node.value)
+
+
+class OraclePinTests(unittest.TestCase):
+    def test_tls_runner_pins_the_current_oracle(self) -> None:
+        # tls/run.py refuses to run when the oracle file differs from its pin, so any edit of the file,
+        # comments included, must update the pin in the same commit.
+        pinned = literal(ROOT / "tls/run.py", "ORACLE_SHA256")
+        actual = hashlib.sha256((ROOT / "classifier/observability.py").read_bytes()).hexdigest()
+        self.assertEqual(pinned, actual, "update ORACLE_SHA256 in tls/run.py")
 
 
 class DomainSuiteTests(unittest.TestCase):
