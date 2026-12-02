@@ -40,7 +40,7 @@
    "profile": "tls:T-EXP",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 693-716 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
+   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 676-699 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
   },
   {
    "scenario_id": "tls-openssl-strict-T-NYV",
@@ -53,7 +53,7 @@
    "profile": "tls:T-NYV",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 693-716 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
+   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 676-699 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
   },
   {
    "scenario_id": "tls-openssl-strict-T-ROOT",
@@ -66,7 +66,7 @@
    "profile": "tls:T-ROOT",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 693-716 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
+   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 676-699 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
   },
   {
    "scenario_id": "tls-openssl-strict-T-SELF",
@@ -79,7 +79,7 @@
    "profile": "tls:T-SELF",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 693-716 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
+   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 676-699 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
   },
   {
    "scenario_id": "tls-openssl-strict-T-SIG",
@@ -92,7 +92,7 @@
    "profile": "tls:T-SIG",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 693-716 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
+   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 676-699 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
   },
   {
    "scenario_id": "tls-openssl-strict-T-CAFALSE",
@@ -105,7 +105,7 @@
    "profile": "tls:T-CAFALSE",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 693-716 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
+   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 676-699 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
   },
   {
    "scenario_id": "tls-openssl-strict-T-NOBC",
@@ -118,7 +118,7 @@
    "profile": "tls:T-NOBC",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 693-716 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
+   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 676-699 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
   },
   {
    "scenario_id": "tls-openssl-strict-T-KU",
@@ -131,7 +131,7 @@
    "profile": "tls:T-KU",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 693-716 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
+   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 676-699 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
   },
   {
    "scenario_id": "tls-openssl-strict-T-PATHLEN",
@@ -144,7 +144,7 @@
    "profile": "tls:T-PATHLEN",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 693-716 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
+   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 676-699 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
   },
   {
    "scenario_id": "tls-openssl-strict-T-NC",
@@ -157,7 +157,7 @@
    "profile": "tls:T-NC",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 693-716 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
+   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 676-699 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
   },
   {
    "scenario_id": "tls-openssl-strict-T-CRIT",
@@ -170,7 +170,7 @@
    "profile": "tls:T-CRIT",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 693-716 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
+   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 676-699 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
   },
   {
    "scenario_id": "tls-openssl-strict-T-EKU",
@@ -183,7 +183,7 @@
    "profile": "tls:T-EKU",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 693-716 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
+   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 676-699 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
   },
   {
    "scenario_id": "tls-openssl-strict-T-HOST",
@@ -287,7 +287,7 @@
    "profile": "tls:T-EXP",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 693-716 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
+   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 676-699 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
   },
   {
    "scenario_id": "tls-openssl-nohost-T-NYV",
@@ -300,7 +300,7 @@
    "profile": "tls:T-NYV",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 693-716 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
+   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 676-699 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
   },
   {
    "scenario_id": "tls-openssl-nohost-T-ROOT",
@@ -313,7 +313,7 @@
    "profile": "tls:T-ROOT",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 693-716 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
+   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 676-699 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
   },
   {
    "scenario_id": "tls-openssl-nohost-T-SELF",
@@ -326,7 +326,7 @@
    "profile": "tls:T-SELF",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 693-716 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
+   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 676-699 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
   },
   {
    "scenario_id": "tls-openssl-nohost-T-SIG",
@@ -339,7 +339,7 @@
    "profile": "tls:T-SIG",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 693-716 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
+   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 676-699 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
   },
   {
    "scenario_id": "tls-openssl-nohost-T-CAFALSE",
@@ -352,7 +352,7 @@
    "profile": "tls:T-CAFALSE",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 693-716 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
+   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 676-699 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
   },
   {
    "scenario_id": "tls-openssl-nohost-T-NOBC",
@@ -365,7 +365,7 @@
    "profile": "tls:T-NOBC",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 693-716 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
+   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 676-699 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
   },
   {
    "scenario_id": "tls-openssl-nohost-T-KU",
@@ -378,7 +378,7 @@
    "profile": "tls:T-KU",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 693-716 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
+   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 676-699 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
   },
   {
    "scenario_id": "tls-openssl-nohost-T-PATHLEN",
@@ -391,7 +391,7 @@
    "profile": "tls:T-PATHLEN",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 693-716 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
+   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 676-699 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
   },
   {
    "scenario_id": "tls-openssl-nohost-T-NC",
@@ -404,7 +404,7 @@
    "profile": "tls:T-NC",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 693-716 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
+   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 676-699 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
   },
   {
    "scenario_id": "tls-openssl-nohost-T-CRIT",
@@ -417,7 +417,7 @@
    "profile": "tls:T-CRIT",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 693-716 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
+   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 676-699 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
   },
   {
    "scenario_id": "tls-openssl-nohost-T-EKU",
@@ -430,7 +430,7 @@
    "profile": "tls:T-EKU",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 693-716 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
+   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 676-699 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
   },
   {
    "scenario_id": "tls-openssl-nohost-T-HOST",
@@ -534,7 +534,7 @@
    "profile": "tls:T-EXP",
    "expect_outcome": "status_only",
    "accepted": true,
-   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 693-716 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
+   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 676-699 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
   },
   {
    "scenario_id": "tls-openssl-none-T-NYV",
@@ -547,7 +547,7 @@
    "profile": "tls:T-NYV",
    "expect_outcome": "status_only",
    "accepted": true,
-   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 693-716 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
+   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 676-699 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
   },
   {
    "scenario_id": "tls-openssl-none-T-ROOT",
@@ -560,7 +560,7 @@
    "profile": "tls:T-ROOT",
    "expect_outcome": "status_only",
    "accepted": true,
-   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 693-716 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
+   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 676-699 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
   },
   {
    "scenario_id": "tls-openssl-none-T-SELF",
@@ -573,7 +573,7 @@
    "profile": "tls:T-SELF",
    "expect_outcome": "status_only",
    "accepted": true,
-   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 693-716 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
+   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 676-699 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
   },
   {
    "scenario_id": "tls-openssl-none-T-SIG",
@@ -586,7 +586,7 @@
    "profile": "tls:T-SIG",
    "expect_outcome": "status_only",
    "accepted": true,
-   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 693-716 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
+   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 676-699 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
   },
   {
    "scenario_id": "tls-openssl-none-T-CAFALSE",
@@ -599,7 +599,7 @@
    "profile": "tls:T-CAFALSE",
    "expect_outcome": "status_only",
    "accepted": true,
-   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 693-716 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
+   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 676-699 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
   },
   {
    "scenario_id": "tls-openssl-none-T-NOBC",
@@ -612,7 +612,7 @@
    "profile": "tls:T-NOBC",
    "expect_outcome": "status_only",
    "accepted": true,
-   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 693-716 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
+   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 676-699 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
   },
   {
    "scenario_id": "tls-openssl-none-T-KU",
@@ -625,7 +625,7 @@
    "profile": "tls:T-KU",
    "expect_outcome": "status_only",
    "accepted": true,
-   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 693-716 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
+   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 676-699 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
   },
   {
    "scenario_id": "tls-openssl-none-T-PATHLEN",
@@ -638,7 +638,7 @@
    "profile": "tls:T-PATHLEN",
    "expect_outcome": "status_only",
    "accepted": true,
-   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 693-716 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
+   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 676-699 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
   },
   {
    "scenario_id": "tls-openssl-none-T-NC",
@@ -651,7 +651,7 @@
    "profile": "tls:T-NC",
    "expect_outcome": "status_only",
    "accepted": true,
-   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 693-716 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
+   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 676-699 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
   },
   {
    "scenario_id": "tls-openssl-none-T-CRIT",
@@ -664,7 +664,7 @@
    "profile": "tls:T-CRIT",
    "expect_outcome": "status_only",
    "accepted": true,
-   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 693-716 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
+   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 676-699 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
   },
   {
    "scenario_id": "tls-openssl-none-T-EKU",
@@ -677,7 +677,7 @@
    "profile": "tls:T-EKU",
    "expect_outcome": "status_only",
    "accepted": true,
-   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 693-716 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
+   "reason": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c 676-699 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)"
   },
   {
    "scenario_id": "tls-openssl-none-T-HOST",
@@ -781,7 +781,7 @@
    "profile": "tls:T-EXP",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.7 only in error codes and comments"
+   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.9 only in error codes and comments"
   },
   {
    "scenario_id": "tls-openssl30-strict-T-NYV",
@@ -794,7 +794,7 @@
    "profile": "tls:T-NYV",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.7 only in error codes and comments"
+   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.9 only in error codes and comments"
   },
   {
    "scenario_id": "tls-openssl30-strict-T-ROOT",
@@ -807,7 +807,7 @@
    "profile": "tls:T-ROOT",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.7 only in error codes and comments"
+   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.9 only in error codes and comments"
   },
   {
    "scenario_id": "tls-openssl30-strict-T-SELF",
@@ -820,7 +820,7 @@
    "profile": "tls:T-SELF",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.7 only in error codes and comments"
+   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.9 only in error codes and comments"
   },
   {
    "scenario_id": "tls-openssl30-strict-T-SIG",
@@ -833,7 +833,7 @@
    "profile": "tls:T-SIG",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.7 only in error codes and comments"
+   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.9 only in error codes and comments"
   },
   {
    "scenario_id": "tls-openssl30-strict-T-CAFALSE",
@@ -846,7 +846,7 @@
    "profile": "tls:T-CAFALSE",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.7 only in error codes and comments"
+   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.9 only in error codes and comments"
   },
   {
    "scenario_id": "tls-openssl30-strict-T-NOBC",
@@ -859,7 +859,7 @@
    "profile": "tls:T-NOBC",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.7 only in error codes and comments"
+   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.9 only in error codes and comments"
   },
   {
    "scenario_id": "tls-openssl30-strict-T-KU",
@@ -872,7 +872,7 @@
    "profile": "tls:T-KU",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.7 only in error codes and comments"
+   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.9 only in error codes and comments"
   },
   {
    "scenario_id": "tls-openssl30-strict-T-PATHLEN",
@@ -885,7 +885,7 @@
    "profile": "tls:T-PATHLEN",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.7 only in error codes and comments"
+   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.9 only in error codes and comments"
   },
   {
    "scenario_id": "tls-openssl30-strict-T-NC",
@@ -898,7 +898,7 @@
    "profile": "tls:T-NC",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.7 only in error codes and comments"
+   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.9 only in error codes and comments"
   },
   {
    "scenario_id": "tls-openssl30-strict-T-CRIT",
@@ -911,7 +911,7 @@
    "profile": "tls:T-CRIT",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.7 only in error codes and comments"
+   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.9 only in error codes and comments"
   },
   {
    "scenario_id": "tls-openssl30-strict-T-EKU",
@@ -924,7 +924,7 @@
    "profile": "tls:T-EKU",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.7 only in error codes and comments"
+   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.9 only in error codes and comments"
   },
   {
    "scenario_id": "tls-openssl30-strict-T-HOST",
@@ -1028,7 +1028,7 @@
    "profile": "tls:T-EXP",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.7 only in error codes and comments"
+   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.9 only in error codes and comments"
   },
   {
    "scenario_id": "tls-openssl30-nohost-T-NYV",
@@ -1041,7 +1041,7 @@
    "profile": "tls:T-NYV",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.7 only in error codes and comments"
+   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.9 only in error codes and comments"
   },
   {
    "scenario_id": "tls-openssl30-nohost-T-ROOT",
@@ -1054,7 +1054,7 @@
    "profile": "tls:T-ROOT",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.7 only in error codes and comments"
+   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.9 only in error codes and comments"
   },
   {
    "scenario_id": "tls-openssl30-nohost-T-SELF",
@@ -1067,7 +1067,7 @@
    "profile": "tls:T-SELF",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.7 only in error codes and comments"
+   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.9 only in error codes and comments"
   },
   {
    "scenario_id": "tls-openssl30-nohost-T-SIG",
@@ -1080,7 +1080,7 @@
    "profile": "tls:T-SIG",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.7 only in error codes and comments"
+   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.9 only in error codes and comments"
   },
   {
    "scenario_id": "tls-openssl30-nohost-T-CAFALSE",
@@ -1093,7 +1093,7 @@
    "profile": "tls:T-CAFALSE",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.7 only in error codes and comments"
+   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.9 only in error codes and comments"
   },
   {
    "scenario_id": "tls-openssl30-nohost-T-NOBC",
@@ -1106,7 +1106,7 @@
    "profile": "tls:T-NOBC",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.7 only in error codes and comments"
+   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.9 only in error codes and comments"
   },
   {
    "scenario_id": "tls-openssl30-nohost-T-KU",
@@ -1119,7 +1119,7 @@
    "profile": "tls:T-KU",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.7 only in error codes and comments"
+   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.9 only in error codes and comments"
   },
   {
    "scenario_id": "tls-openssl30-nohost-T-PATHLEN",
@@ -1132,7 +1132,7 @@
    "profile": "tls:T-PATHLEN",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.7 only in error codes and comments"
+   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.9 only in error codes and comments"
   },
   {
    "scenario_id": "tls-openssl30-nohost-T-NC",
@@ -1145,7 +1145,7 @@
    "profile": "tls:T-NC",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.7 only in error codes and comments"
+   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.9 only in error codes and comments"
   },
   {
    "scenario_id": "tls-openssl30-nohost-T-CRIT",
@@ -1158,7 +1158,7 @@
    "profile": "tls:T-CRIT",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.7 only in error codes and comments"
+   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.9 only in error codes and comments"
   },
   {
    "scenario_id": "tls-openssl30-nohost-T-EKU",
@@ -1171,7 +1171,7 @@
    "profile": "tls:T-EKU",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.7 only in error codes and comments"
+   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.9 only in error codes and comments"
   },
   {
    "scenario_id": "tls-openssl30-nohost-T-HOST",
@@ -1275,7 +1275,7 @@
    "profile": "tls:T-EXP",
    "expect_outcome": "status_only",
    "accepted": true,
-   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.7 only in error codes and comments"
+   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.9 only in error codes and comments"
   },
   {
    "scenario_id": "tls-openssl30-none-T-NYV",
@@ -1288,7 +1288,7 @@
    "profile": "tls:T-NYV",
    "expect_outcome": "status_only",
    "accepted": true,
-   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.7 only in error codes and comments"
+   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.9 only in error codes and comments"
   },
   {
    "scenario_id": "tls-openssl30-none-T-ROOT",
@@ -1301,7 +1301,7 @@
    "profile": "tls:T-ROOT",
    "expect_outcome": "status_only",
    "accepted": true,
-   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.7 only in error codes and comments"
+   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.9 only in error codes and comments"
   },
   {
    "scenario_id": "tls-openssl30-none-T-SELF",
@@ -1314,7 +1314,7 @@
    "profile": "tls:T-SELF",
    "expect_outcome": "status_only",
    "accepted": true,
-   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.7 only in error codes and comments"
+   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.9 only in error codes and comments"
   },
   {
    "scenario_id": "tls-openssl30-none-T-SIG",
@@ -1327,7 +1327,7 @@
    "profile": "tls:T-SIG",
    "expect_outcome": "status_only",
    "accepted": true,
-   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.7 only in error codes and comments"
+   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.9 only in error codes and comments"
   },
   {
    "scenario_id": "tls-openssl30-none-T-CAFALSE",
@@ -1340,7 +1340,7 @@
    "profile": "tls:T-CAFALSE",
    "expect_outcome": "status_only",
    "accepted": true,
-   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.7 only in error codes and comments"
+   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.9 only in error codes and comments"
   },
   {
    "scenario_id": "tls-openssl30-none-T-NOBC",
@@ -1353,7 +1353,7 @@
    "profile": "tls:T-NOBC",
    "expect_outcome": "status_only",
    "accepted": true,
-   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.7 only in error codes and comments"
+   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.9 only in error codes and comments"
   },
   {
    "scenario_id": "tls-openssl30-none-T-KU",
@@ -1366,7 +1366,7 @@
    "profile": "tls:T-KU",
    "expect_outcome": "status_only",
    "accepted": true,
-   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.7 only in error codes and comments"
+   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.9 only in error codes and comments"
   },
   {
    "scenario_id": "tls-openssl30-none-T-PATHLEN",
@@ -1379,7 +1379,7 @@
    "profile": "tls:T-PATHLEN",
    "expect_outcome": "status_only",
    "accepted": true,
-   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.7 only in error codes and comments"
+   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.9 only in error codes and comments"
   },
   {
    "scenario_id": "tls-openssl30-none-T-NC",
@@ -1392,7 +1392,7 @@
    "profile": "tls:T-NC",
    "expect_outcome": "status_only",
    "accepted": true,
-   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.7 only in error codes and comments"
+   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.9 only in error codes and comments"
   },
   {
    "scenario_id": "tls-openssl30-none-T-CRIT",
@@ -1405,7 +1405,7 @@
    "profile": "tls:T-CRIT",
    "expect_outcome": "status_only",
    "accepted": true,
-   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.7 only in error codes and comments"
+   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.9 only in error codes and comments"
   },
   {
    "scenario_id": "tls-openssl30-none-T-EKU",
@@ -1418,7 +1418,7 @@
    "profile": "tls:T-EKU",
    "expect_outcome": "status_only",
    "accepted": true,
-   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.7 only in error codes and comments"
+   "reason": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 399-443); these functions differ from 3.5.9 only in error codes and comments"
   },
   {
    "scenario_id": "tls-openssl30-none-T-HOST",
@@ -3498,7 +3498,7 @@
    "profile": "tls:T-EXP",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "crypto/x509/verify.go: isValid ignores KeyUsage (comment at 479), but buildChains checks each issuer with CheckSignatureFrom (750), which refuses a parent whose keyUsage is set without keyCertSign (x509.go 939, go1.26.10); basicConstraints, path length, name constraints, unhandled critical extensions, EKU serverAuth by default (615-630) are enforced"
+   "reason": "crypto/x509/verify.go (go1.26.11): isValid ignores KeyUsage (comment at 481), but buildChains checks each issuer with CheckSignatureFrom (750), which refuses a parent whose keyUsage is set without keyCertSign (x509.go 939); basicConstraints, path length, name constraints, unhandled critical extensions, EKU serverAuth by default (617-632) are enforced"
   },
   {
    "scenario_id": "tls-go-default-T-NYV",
@@ -3511,7 +3511,7 @@
    "profile": "tls:T-NYV",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "crypto/x509/verify.go: isValid ignores KeyUsage (comment at 479), but buildChains checks each issuer with CheckSignatureFrom (750), which refuses a parent whose keyUsage is set without keyCertSign (x509.go 939, go1.26.10); basicConstraints, path length, name constraints, unhandled critical extensions, EKU serverAuth by default (615-630) are enforced"
+   "reason": "crypto/x509/verify.go (go1.26.11): isValid ignores KeyUsage (comment at 481), but buildChains checks each issuer with CheckSignatureFrom (750), which refuses a parent whose keyUsage is set without keyCertSign (x509.go 939); basicConstraints, path length, name constraints, unhandled critical extensions, EKU serverAuth by default (617-632) are enforced"
   },
   {
    "scenario_id": "tls-go-default-T-ROOT",
@@ -3524,7 +3524,7 @@
    "profile": "tls:T-ROOT",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "crypto/x509/verify.go: isValid ignores KeyUsage (comment at 479), but buildChains checks each issuer with CheckSignatureFrom (750), which refuses a parent whose keyUsage is set without keyCertSign (x509.go 939, go1.26.10); basicConstraints, path length, name constraints, unhandled critical extensions, EKU serverAuth by default (615-630) are enforced"
+   "reason": "crypto/x509/verify.go (go1.26.11): isValid ignores KeyUsage (comment at 481), but buildChains checks each issuer with CheckSignatureFrom (750), which refuses a parent whose keyUsage is set without keyCertSign (x509.go 939); basicConstraints, path length, name constraints, unhandled critical extensions, EKU serverAuth by default (617-632) are enforced"
   },
   {
    "scenario_id": "tls-go-default-T-SELF",
@@ -3537,7 +3537,7 @@
    "profile": "tls:T-SELF",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "crypto/x509/verify.go: isValid ignores KeyUsage (comment at 479), but buildChains checks each issuer with CheckSignatureFrom (750), which refuses a parent whose keyUsage is set without keyCertSign (x509.go 939, go1.26.10); basicConstraints, path length, name constraints, unhandled critical extensions, EKU serverAuth by default (615-630) are enforced"
+   "reason": "crypto/x509/verify.go (go1.26.11): isValid ignores KeyUsage (comment at 481), but buildChains checks each issuer with CheckSignatureFrom (750), which refuses a parent whose keyUsage is set without keyCertSign (x509.go 939); basicConstraints, path length, name constraints, unhandled critical extensions, EKU serverAuth by default (617-632) are enforced"
   },
   {
    "scenario_id": "tls-go-default-T-SIG",
@@ -3550,7 +3550,7 @@
    "profile": "tls:T-SIG",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "crypto/x509/verify.go: isValid ignores KeyUsage (comment at 479), but buildChains checks each issuer with CheckSignatureFrom (750), which refuses a parent whose keyUsage is set without keyCertSign (x509.go 939, go1.26.10); basicConstraints, path length, name constraints, unhandled critical extensions, EKU serverAuth by default (615-630) are enforced"
+   "reason": "crypto/x509/verify.go (go1.26.11): isValid ignores KeyUsage (comment at 481), but buildChains checks each issuer with CheckSignatureFrom (750), which refuses a parent whose keyUsage is set without keyCertSign (x509.go 939); basicConstraints, path length, name constraints, unhandled critical extensions, EKU serverAuth by default (617-632) are enforced"
   },
   {
    "scenario_id": "tls-go-default-T-CAFALSE",
@@ -3563,7 +3563,7 @@
    "profile": "tls:T-CAFALSE",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "crypto/x509/verify.go: isValid ignores KeyUsage (comment at 479), but buildChains checks each issuer with CheckSignatureFrom (750), which refuses a parent whose keyUsage is set without keyCertSign (x509.go 939, go1.26.10); basicConstraints, path length, name constraints, unhandled critical extensions, EKU serverAuth by default (615-630) are enforced"
+   "reason": "crypto/x509/verify.go (go1.26.11): isValid ignores KeyUsage (comment at 481), but buildChains checks each issuer with CheckSignatureFrom (750), which refuses a parent whose keyUsage is set without keyCertSign (x509.go 939); basicConstraints, path length, name constraints, unhandled critical extensions, EKU serverAuth by default (617-632) are enforced"
   },
   {
    "scenario_id": "tls-go-default-T-NOBC",
@@ -3576,7 +3576,7 @@
    "profile": "tls:T-NOBC",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "crypto/x509/verify.go: isValid ignores KeyUsage (comment at 479), but buildChains checks each issuer with CheckSignatureFrom (750), which refuses a parent whose keyUsage is set without keyCertSign (x509.go 939, go1.26.10); basicConstraints, path length, name constraints, unhandled critical extensions, EKU serverAuth by default (615-630) are enforced"
+   "reason": "crypto/x509/verify.go (go1.26.11): isValid ignores KeyUsage (comment at 481), but buildChains checks each issuer with CheckSignatureFrom (750), which refuses a parent whose keyUsage is set without keyCertSign (x509.go 939); basicConstraints, path length, name constraints, unhandled critical extensions, EKU serverAuth by default (617-632) are enforced"
   },
   {
    "scenario_id": "tls-go-default-T-KU",
@@ -3589,7 +3589,7 @@
    "profile": "tls:T-KU",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "crypto/x509/verify.go: isValid ignores KeyUsage (comment at 479), but buildChains checks each issuer with CheckSignatureFrom (750), which refuses a parent whose keyUsage is set without keyCertSign (x509.go 939, go1.26.10); basicConstraints, path length, name constraints, unhandled critical extensions, EKU serverAuth by default (615-630) are enforced"
+   "reason": "crypto/x509/verify.go (go1.26.11): isValid ignores KeyUsage (comment at 481), but buildChains checks each issuer with CheckSignatureFrom (750), which refuses a parent whose keyUsage is set without keyCertSign (x509.go 939); basicConstraints, path length, name constraints, unhandled critical extensions, EKU serverAuth by default (617-632) are enforced"
   },
   {
    "scenario_id": "tls-go-default-T-PATHLEN",
@@ -3602,7 +3602,7 @@
    "profile": "tls:T-PATHLEN",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "crypto/x509/verify.go: isValid ignores KeyUsage (comment at 479), but buildChains checks each issuer with CheckSignatureFrom (750), which refuses a parent whose keyUsage is set without keyCertSign (x509.go 939, go1.26.10); basicConstraints, path length, name constraints, unhandled critical extensions, EKU serverAuth by default (615-630) are enforced"
+   "reason": "crypto/x509/verify.go (go1.26.11): isValid ignores KeyUsage (comment at 481), but buildChains checks each issuer with CheckSignatureFrom (750), which refuses a parent whose keyUsage is set without keyCertSign (x509.go 939); basicConstraints, path length, name constraints, unhandled critical extensions, EKU serverAuth by default (617-632) are enforced"
   },
   {
    "scenario_id": "tls-go-default-T-NC",
@@ -3615,7 +3615,7 @@
    "profile": "tls:T-NC",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "crypto/x509/verify.go: isValid ignores KeyUsage (comment at 479), but buildChains checks each issuer with CheckSignatureFrom (750), which refuses a parent whose keyUsage is set without keyCertSign (x509.go 939, go1.26.10); basicConstraints, path length, name constraints, unhandled critical extensions, EKU serverAuth by default (615-630) are enforced"
+   "reason": "crypto/x509/verify.go (go1.26.11): isValid ignores KeyUsage (comment at 481), but buildChains checks each issuer with CheckSignatureFrom (750), which refuses a parent whose keyUsage is set without keyCertSign (x509.go 939); basicConstraints, path length, name constraints, unhandled critical extensions, EKU serverAuth by default (617-632) are enforced"
   },
   {
    "scenario_id": "tls-go-default-T-CRIT",
@@ -3628,7 +3628,7 @@
    "profile": "tls:T-CRIT",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "crypto/x509/verify.go: isValid ignores KeyUsage (comment at 479), but buildChains checks each issuer with CheckSignatureFrom (750), which refuses a parent whose keyUsage is set without keyCertSign (x509.go 939, go1.26.10); basicConstraints, path length, name constraints, unhandled critical extensions, EKU serverAuth by default (615-630) are enforced"
+   "reason": "crypto/x509/verify.go (go1.26.11): isValid ignores KeyUsage (comment at 481), but buildChains checks each issuer with CheckSignatureFrom (750), which refuses a parent whose keyUsage is set without keyCertSign (x509.go 939); basicConstraints, path length, name constraints, unhandled critical extensions, EKU serverAuth by default (617-632) are enforced"
   },
   {
    "scenario_id": "tls-go-default-T-EKU",
@@ -3641,7 +3641,7 @@
    "profile": "tls:T-EKU",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "crypto/x509/verify.go: isValid ignores KeyUsage (comment at 479), but buildChains checks each issuer with CheckSignatureFrom (750), which refuses a parent whose keyUsage is set without keyCertSign (x509.go 939, go1.26.10); basicConstraints, path length, name constraints, unhandled critical extensions, EKU serverAuth by default (615-630) are enforced"
+   "reason": "crypto/x509/verify.go (go1.26.11): isValid ignores KeyUsage (comment at 481), but buildChains checks each issuer with CheckSignatureFrom (750), which refuses a parent whose keyUsage is set without keyCertSign (x509.go 939); basicConstraints, path length, name constraints, unhandled critical extensions, EKU serverAuth by default (617-632) are enforced"
   },
   {
    "scenario_id": "tls-go-default-T-HOST",
@@ -4148,7 +4148,7 @@
    "profile": "tls:T-HOST",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "sun/security/util/HostnameChecker.java: CN used when no DNS SAN (192-221); leftmost wildcard matches one label (376-398); applied only when an endpoint identification algorithm is set"
+   "reason": "sun/security/util/HostnameChecker.java (21.0.13.1): CN used when no DNS SAN (196-225); leftmost wildcard matches one label (380-402); applied only when an endpoint identification algorithm is set"
   },
   {
    "scenario_id": "tls-jsse-https-T-WILD",
@@ -4161,7 +4161,7 @@
    "profile": "tls:T-WILD",
    "expect_outcome": "surfaced",
    "accepted": false,
-   "reason": "sun/security/util/HostnameChecker.java: CN used when no DNS SAN (192-221); leftmost wildcard matches one label (376-398); applied only when an endpoint identification algorithm is set"
+   "reason": "sun/security/util/HostnameChecker.java (21.0.13.1): CN used when no DNS SAN (196-225); leftmost wildcard matches one label (380-402); applied only when an endpoint identification algorithm is set"
   },
   {
    "scenario_id": "tls-jsse-https-T-CN",
@@ -4174,7 +4174,7 @@
    "profile": "tls:T-CN",
    "expect_outcome": "silent",
    "accepted": true,
-   "reason": "sun/security/util/HostnameChecker.java: CN used when no DNS SAN (192-221); leftmost wildcard matches one label (376-398); applied only when an endpoint identification algorithm is set"
+   "reason": "sun/security/util/HostnameChecker.java (21.0.13.1): CN used when no DNS SAN (196-225); leftmost wildcard matches one label (380-402); applied only when an endpoint identification algorithm is set"
   },
   {
    "scenario_id": "tls-jsse-https-T-CV",

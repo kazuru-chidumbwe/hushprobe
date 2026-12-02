@@ -2,11 +2,14 @@
 found in the library's source.
 
 Every expectation was derived from the pinned sources before the pair was first run, and every run since has
-been compared with it. Line numbers are those of the sources as read: on 21 November 2026 OpenSSL 3.5.7, GnuTLS
-3.8.9, Mbed TLS 3.6.2 and 3.6.8, Go 1.26.5, OpenJDK 21.0.12.1, rustls 0.23.46 with rustls-webpki 0.103.17,
-Node.js v24.21.0, CPython 3.13.5 and the .NET runtime v10.0.12; on 2 December 2026 Go 1.26.10 for T-KU, the one
-pair whose first derivation was wrong (Go's path building refuses an issuer without keyCertSign, see SRC["go"]),
-and OpenSSL 3.0.22 for the openssl30 arms.
+been compared with it. The sources were first read on 21 November 2026 (OpenSSL 3.5.7, GnuTLS 3.8.9, Mbed TLS
+3.6.2 and 3.6.8, Go 1.26.5, OpenJDK 21.0.12.1, rustls 0.23.46 with rustls-webpki 0.103.17, Node.js v24.21.0,
+CPython 3.13.5 and the .NET runtime v10.0.12). On 2 December 2026 Go 1.26.10 was read for T-KU, the one pair whose
+first derivation was wrong (Go's path building refuses an issuer without keyCertSign, see SRC["go"]), OpenSSL
+3.0.22 for the openssl30 arms, and the cited files again at the versions the image then ran: OpenSSL 3.5.9, Go
+1.26.11 and OpenJDK 21.0.13.1. Their changes since the first reading do not touch the cited checks, and the line
+numbers below are those of these versions. OpenSSL, GnuTLS, Python and OpenJDK are Debian 13 packages and follow
+its updates when the image is built; each run records the versions it used (`scripts/reproduce.py`, Table 4).
 Versions now pinned are in tls/DESIGN.md; the image job checks every pair against this file on each push.
 
 Whether a client sends status_request (which decides whether T-REV can fire) was read from the peer reports of
@@ -32,7 +35,7 @@ SRC = {
     "openssl": {
         "chain": "crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 606-608; INVALID_CA for a "
                  "non-CA or v3-without-basicConstraints intermediate below the top, 620-627, check_ca in v3_purp.c "
-                 "693-716 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; "
+                 "676-699 incl. keyUsage without keyCertSign); validity, signature, path length, name constraints; "
                  "libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)",
         "host": "crypto/x509/v3_utl.c: wildcard matches one label unless X509_CHECK_FLAG_MULTI_LABEL_WILDCARDS "
                 "(709, 724); subject CN is checked when no DNS SAN is present unless NEVER_CHECK_SUBJECT (983)",
@@ -43,7 +46,7 @@ SRC = {
                  "INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca "
                  "in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name "
                  "constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE "
-                 "(check_purpose 399-443); these functions differ from 3.5.7 only in error codes and comments",
+                 "(check_purpose 399-443); these functions differ from 3.5.9 only in error codes and comments",
         "host": "OpenSSL 3.0.22 crypto/x509/v3_utl.c: wildcard matches one label unless "
                 "X509_CHECK_FLAG_MULTI_LABEL_WILDCARDS (709, 724); subject CN is checked when no DNS SAN is present "
                 "unless NEVER_CHECK_SUBJECT (983)",
@@ -78,10 +81,10 @@ SRC = {
         "status_request": False,
     },
     "go": {
-        "chain": "crypto/x509/verify.go: isValid ignores KeyUsage (comment at 479), but buildChains checks each "
-                 "issuer with CheckSignatureFrom (750), which refuses a parent whose keyUsage is set without "
-                 "keyCertSign (x509.go 939, go1.26.10); basicConstraints, path length, name constraints, unhandled "
-                 "critical extensions, EKU serverAuth by default (615-630) are enforced",
+        "chain": "crypto/x509/verify.go (go1.26.11): isValid ignores KeyUsage (comment at 481), but buildChains "
+                 "checks each issuer with CheckSignatureFrom (750), which refuses a parent whose keyUsage is set "
+                 "without keyCertSign (x509.go 939); basicConstraints, path length, name constraints, unhandled "
+                 "critical extensions, EKU serverAuth by default (617-632) are enforced",
         "host": "crypto/x509/verify.go VerifyHostname: CN is never used; wildcard is one left-most label",
         "rev": "crypto/tls stores a staple in ConnectionState.OCSPResponse and never evaluates it",
         "status_request": True,
@@ -90,8 +93,8 @@ SRC = {
         "chain": "sun/security/provider/certpath: ConstraintsChecker (not a CA, 254-260), KeyChecker keyCertSign "
                  "(121-137), path length, name constraints, unrecognised critical extensions; validator/"
                  "EndEntityChecker.checkTLSServer EKU (269-296) for every TLS server check",
-        "host": "sun/security/util/HostnameChecker.java: CN used when no DNS SAN (192-221); leftmost wildcard "
-                "matches one label (376-398); applied only when an endpoint identification algorithm is set",
+        "host": "sun/security/util/HostnameChecker.java (21.0.13.1): CN used when no DNS SAN (196-225); leftmost "
+                "wildcard matches one label (380-402); applied only when an endpoint identification algorithm is set",
         "rev": "sun/security/validator/PKIXValidator.java 59-60, 178: revocation off unless "
                "com.sun.net.ssl.checkRevocation, so a stapled response is not evaluated",
         "status_request": True,

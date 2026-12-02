@@ -73,7 +73,7 @@ Each driver connects to `127.0.0.1:<port>` with the reference name as SNI and ve
 
 | Library | Version | Arm | Caller choice |
 | --- | --- | --- | --- |
-| OpenSSL (C) | 3.5.7 (Debian 13) | `openssl-strict` | `SSL_VERIFY_PEER`, `SSL_set1_host` |
+| OpenSSL (C) | 3.5 (Debian 13; 3.5.9 at release) | `openssl-strict` | `SSL_VERIFY_PEER`, `SSL_set1_host` |
 | | | `openssl-nohost` | `SSL_VERIFY_PEER`, no `SSL_set1_host` |
 | | | `openssl-none` | `SSL_VERIFY_NONE`, `SSL_set1_host`, caller reads `SSL_get_verify_result` |
 | | 3.0.22 (built from the release tarball) | `openssl30-strict`, `openssl30-nohost`, `openssl30-none` | as the three arms above, the same driver linked statically against 3.0.22 |
@@ -84,7 +84,7 @@ Each driver connects to `127.0.0.1:<port>` with the reference name as SNI and ve
 | | | `mbedtls-optional` | `MBEDTLS_SSL_VERIFY_OPTIONAL`, `mbedtls_ssl_set_hostname`, caller reads `mbedtls_ssl_get_verify_result` |
 | Go crypto/tls | Go 1.26.11 | `go-default` | `tls.Config{ServerName, RootCAs}` |
 | | | `go-skipverify` | `InsecureSkipVerify: true` |
-| JSSE (Java) | OpenJDK 21.0.12 | `jsse-https` | `SSLSocket`, `SSLParameters.setEndpointIdentificationAlgorithm("HTTPS")` |
+| JSSE (Java) | OpenJDK 21 (Debian 13; 21.0.13.1 at release) | `jsse-https` | `SSLSocket`, `SSLParameters.setEndpointIdentificationAlgorithm("HTTPS")` |
 | | | `jsse-socket` | `SSLSocket` with the factory defaults (no endpoint identification) |
 | rustls (Rust) | 0.23.46, ring provider | `rustls-default` | `ClientConfig::builder().with_root_certificates(..)` |
 | Node.js tls | 24.21.0 | `node-default` | `tls.connect({servername, ca})` |
@@ -95,7 +95,7 @@ Each driver connects to `127.0.0.1:<port>` with the reference name as SNI and ve
 | .NET SslStream (C#) | .NET 10 (SDK 10.0.401) | `dotnet-default` | `AuthenticateAsClientAsync` with a custom trust store (`X509ChainTrustMode.CustomRootTrust`), revocation off |
 | | | `dotnet-callback` | `RemoteCertificateValidationCallback` that returns true; caller reads `sslPolicyErrors` |
 
-Mbed TLS arms are run at both releases (`mbedtls362-*`, `mbedtls368-*`); 3.6.3 changed how `MBEDTLS_SSL_VERIFY_REQUIRED` treats a missing host name. OpenSSL is run at 3.5.7 and at 3.0.22, the long-term-support line that older distributions still ship (`openssl30-*`). That gives 26 arms.
+Mbed TLS arms are run at both releases (`mbedtls362-*`, `mbedtls368-*`); 3.6.3 changed how `MBEDTLS_SSL_VERIFY_REQUIRED` treats a missing host name. OpenSSL is run at the Debian 13 release (3.5) and at 3.0.22, the long-term-support line that older distributions still ship (`openssl30-*`). That gives 26 arms.
 
 ## Observations and the status-field rule
 
