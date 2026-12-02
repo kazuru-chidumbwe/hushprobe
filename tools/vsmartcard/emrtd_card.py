@@ -305,7 +305,7 @@ def emrtd_application(mf, with_dg15: bool, with_dg14: bool = False) -> DF:
     sod = "vsc-sod-dg1-dg15.hex" if with_dg15 else "vsc-sod-dg1-dg14.hex" if with_dg14 else "vsc-sod-dg1.hex"
     df.append(ef(0x011D, 0x1D, hexfile(sod)))
     if with_dg14:
-        # A5-9: the Chip Authentication info and key the harness chip serves (testdata/dg14/ca-v2-sample.hex)
+        # The Chip Authentication info and key the harness chip serves (testdata/dg14/ca-v2-sample.hex)
         dg14 = bytes.fromhex((FIXTURES.parents[1] / "testdata" / "dg14" / "ca-v2-sample.hex").read_text().strip())
         df.append(ef(0x010E, 0x0E, dg14))
     if with_dg15:
@@ -373,7 +373,7 @@ def main() -> None:
         os_.ins2handler[0x88] = failing_internal_authenticate
 
     if vs.get("ca_sw"):
-        # A5-9: Chip Authentication rejected at its first command, as the harness chip's CA profiles do
+        # Chip Authentication rejected at its first command, as the harness chip's CA profiles do
         # (ca_fail_on mse_set_at): MSE:Set AT for CA (P1P2 41A4, AES) or MSE:Set KAT (41A6, 3DES) answers with
         # the status word, framed by vsmartcard's secure messaging (the PACE channel). Other MSE commands
         # (PACE C1A4, TA 81A4) pass to the card unchanged.
@@ -391,7 +391,7 @@ def main() -> None:
         os_.ins2handler[0x22] = failing_ca_mse
 
     if pace_channel:
-        # A5-9b: the channel faults of the harness chip (simulator/pace_bac_transceiver.go deliverPaceFailure), at
+        # The channel faults of the harness chip (simulator/pace_bac_transceiver.go deliverPaceFailure), at
         # the same PACE step pace_sw would fail: the card answers that command with an empty frame, after 50 ms
         # for "timeout". The card's own PACE code never sees the command.
         target_ins = 0x22 if pace_step == "mse" else 0x86

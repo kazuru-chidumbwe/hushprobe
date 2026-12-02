@@ -73,7 +73,18 @@ is missing and the command that installs it. The iOS driver needs macOS with Xco
 | `hushprobe crosscheck [--all]` | Runs the same faults on both eMRTD peers; fails on any difference (a self-check of the harness) |
 | `hushprobe report LOGDIR --junit F --sarif F` | JUnit XML or SARIF 2.1.0 from an existing log directory |
 
-The [user guide](docs/USER-GUIDE.md) explains each command with examples.
+The [user guide](docs/USER-GUIDE.md) explains each command with examples, and the
+[command reference](docs/CLI-REFERENCE.md) lists every option.
+
+## Use in continuous integration
+
+- **GitHub Action.** `action.yml` runs a suite from the published image and writes JUnit XML and SARIF;
+  [examples/github-workflow.yml](examples/github-workflow.yml) is a workflow to copy into a library's repository.
+- **Regression baselines.** `hushprobe run SUITE --record-expectations FILE` records today's outcomes, and
+  `--expect FILE` fails a later run on any difference. WebAuthn and TLS carry baselines recorded in the container
+  (`suites/expectations/`).
+- **A library's own checkout.** `hushprobe run pace --source gmrtd=PATH` runs the passport suites against a local
+  gmrtd checkout instead of the pinned release, so a change can be tested before it is merged.
 
 ## The oracle
 
@@ -112,7 +123,7 @@ C# and Dart (`drivers/`), and every implementation is checked against the shared
 | [JMRTD](https://jmrtd.org) | Java | 0.8.9 | `PassportService`, with two caller patterns: propagate, and catch-and-continue |
 | [emrtd-dotnet](https://github.com/chamnan/emrtd-dotnet) | C# | 0433b3a | `DocumentReader.Read` |
 | [dmrtd](https://github.com/ZeroPass/dmrtd) | Dart | 3b6c091 | `Passport.startSessionPACE` / `startSession`, `activeAuthenticate` |
-| [NFCPassportReader](https://github.com/AndyQ/NFCPassportReader) | Swift (iOS) | 6e37f1a | `PassportReader.startReading`, in the iOS Simulator |
+| [NFCPassportReader](https://github.com/AndyQ/NFCPassportReader) | Swift (iOS) | 2.3.3 (6e37f1a) | `PassportReader.startReading`, in the iOS Simulator |
 | [passauf](https://github.com/aveao/passauf) | Rust | v0.2.0 (48b7cc7); v0.2.1 as a second build (`HUSHPROBE_PASSAUF_DRIVER=drivers/rust-v0.2.1`) | `read_document` through `CallbackSmartcard` |
 
 All three gmrtd versions build from one source tree (`internal/gmrtdcompat`, build tags and `gomod/`).
@@ -171,8 +182,8 @@ comments there). `classifier/verify_manifest.py` fails a run if any outcome or p
 | `independent` | 325 | Independent chip: PACE positive controls, PACE failures at every step, Active Authentication under secure messaging |
 | `crosscheck` | 74 | The same failure at the same step from both chips, for every arm |
 | `ios` | 87 | NFCPassportReader, every profile (macOS) |
-| `webauthn` | | Every WebAuthn case against every relying-party driver |
-| `tls` | | Every TLS case against every client arm |
+| `webauthn` | 217 | Every WebAuthn case against every relying-party driver; baseline `suites/expectations/webauthn.json` |
+| `tls` | 437 | Every TLS case against every client arm; baseline `suites/expectations/tls.json` |
 
 ## Extending HushProbe
 
@@ -208,6 +219,13 @@ toolchain versions, the profile path and its SHA-256, the suite and the run inde
 `schemas/provenance-v1.json`). Aggregation writes `artifact-manifest.json` per suite with per-run hashes;
 `make verify-manifest LOG_DIR=... MANIFEST=...` re-checks a log directory against its manifest.
 
+## Reproducing the published tables and figure
+
+`make reproduce` (or, with Docker, `docker run --rm -v "$PWD/out:/out" hushprobe python3 scripts/reproduce.py --out /out`)
+regenerates the architecture figure, the table of driven libraries, the run-time table and the examples of the
+paper describing HushProbe, through the `hushprobe` command, in about 10 minutes. Output goes to `reproduce/out/`
+with a summary of every step and its exit code.
+
 ## Layout
 
 ```
@@ -227,6 +245,9 @@ tls/          TLS fault peer, client drivers and runner
 tools/        independent chip card script, iOS broker
 scripts/      bootstrap and run scripts
 tests/        tests of the hushprobe command
+docs/         user guide, architecture, suite format, drivers, extension guides, troubleshooting, command reference
+examples/     GitHub workflow that uses the HushProbe Action (action.yml)
+gomod/        go.mod and go.sum for the older gmrtd pins
 ```
 
 ## Defects reported upstream
@@ -243,13 +264,15 @@ Every defect found with HushProbe was reported to the library's maintainers firs
 | vsmartcard | Secure messaging send sequence counter MACed at variable length ([#341](https://github.com/frankmorgner/vsmartcard/issues/341)) | [#344](https://github.com/frankmorgner/vsmartcard/pull/344), merged |
 | vsmartcard | Responses omit the protected status word DO'99' ([#342](https://github.com/frankmorgner/vsmartcard/issues/342)) | [#343](https://github.com/frankmorgner/vsmartcard/pull/343), merged |
 | passauf | 6CXX status word retried without a limit ([#16](https://github.com/aveao/passauf/issues/16)); short response panics ([#17](https://github.com/aveao/passauf/issues/17)) | Fixed in v0.2.1 |
-| fido2-net-lib | WebAuthn Level 3 cross-origin and backup-state checks ([#689](https://github.com/passwordless-lib/fido2-net-lib/issues/689)) | [#690](https://github.com/passwordless-lib/fido2-net-lib/pull/690), merged |
+| NFCPassportReader | `TagReader.send()` checks success and error the wrong way round (third-party [#272](https://github.com/AndyQ/NFCPassportReader/pull/272), confirmed with HushProbe) | Applied by the maintainer, 3.0.0 |
+| fido2-net-lib | WebAuthn Level 3 cross-origin and backup-state checks ([#689](https://github.com/passwordless-lib/fido2-net-lib/issues/689)) | [#690](https://github.com/passwordless-lib/fido2-net-lib/pull/690), merged, 4.3.1 |
 
 Open: dmrtd [#51](https://github.com/ZeroPass/dmrtd/issues/51) and [#52](https://github.com/ZeroPass/dmrtd/issues/52)
-(fix proposed in [#54](https://github.com/ZeroPass/dmrtd/pull/54)), passauf [#18](https://github.com/aveao/passauf/pull/18)
+(fix proposed in [#54](https://github.com/ZeroPass/dmrtd/pull/54)), emrtd-dotnet
+[#3](https://github.com/chamnan/emrtd-dotnet/issues/3) (fix proposed in [#4](https://github.com/chamnan/emrtd-dotnet/pull/4)), passauf [#18](https://github.com/aveao/passauf/pull/18)
 and [#19](https://github.com/aveao/passauf/pull/19), NFCPassportReader [#285](https://github.com/AndyQ/NFCPassportReader/pull/285)
 (opt-ins to fail a read on Chip or Active Authentication failure; `NFCPR_VERSION=3.0.1-optin` builds it),
-py_webauthn [#289](https://github.com/duo-labs/py_webauthn/issues/289) and java-webauthn-server
+py_webauthn [#289](https://github.com/duo-labs/py_webauthn/issues/289) and [#294](https://github.com/duo-labs/py_webauthn/issues/294), and java-webauthn-server
 [#526](https://github.com/Yubico/java-webauthn-server/issues/526).
 
 ## Security
