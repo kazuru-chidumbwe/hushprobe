@@ -8,7 +8,8 @@ name: ci
 # lint:            ruff (rules in pyproject.toml) and gofmt
 # vulnerabilities: govulncheck on every Go module (gmrtd at each pin) and pip-audit on the Python requirements
 # container:       on every push and pull request, build the image, run make test in it (fault peer tests
-#                  included), and run the WebAuthn and TLS suites against their expectations; on a version tag or
+#                  included), run the WebAuthn and TLS suites against their expectations, and run the repository's
+#                  own action (action.yml) on the image; on a version tag or
 #                  manual dispatch also write its SBOM; on a version tag, publish it to ghcr.io with provenance and
 #                  SBOM attestations
 on:
@@ -248,6 +249,15 @@ jobs:
             --log-dir /out/tls --junit /out/tls.xml
           docker run --rm -v "$PWD/out:/out" hushprobe:ci hushprobe validate /out/webauthn
           docker run --rm -v "$PWD/out:/out" hushprobe:ci hushprobe validate /out/tls
+      - name: The repository's own action, on the image just built
+        uses: ./
+        with:
+          suite: tls
+          case: T-EXP
+          image: hushprobe:ci
+          output-dir: out/action
+      - name: The action wrote JUnit XML and SARIF
+        run: test -s out/action/hushprobe.xml && test -s out/action/hushprobe.sarif
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
