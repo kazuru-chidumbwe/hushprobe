@@ -76,6 +76,7 @@ Each driver connects to `127.0.0.1:<port>` with the reference name as SNI and ve
 | OpenSSL (C) | 3.5.7 (Debian 13) | `openssl-strict` | `SSL_VERIFY_PEER`, `SSL_set1_host` |
 | | | `openssl-nohost` | `SSL_VERIFY_PEER`, no `SSL_set1_host` |
 | | | `openssl-none` | `SSL_VERIFY_NONE`, `SSL_set1_host`, caller reads `SSL_get_verify_result` |
+| | 3.0.22 (built from the release tarball) | `openssl30-strict`, `openssl30-nohost`, `openssl30-none` | as the three arms above, the same driver linked statically against 3.0.22 |
 | GnuTLS (C) | 3.8.9 (Debian 13) | `gnutls-strict` | `gnutls_session_set_verify_cert(session, name, 0)` |
 | | | `gnutls-manual` | no automatic verification; caller calls `gnutls_certificate_verify_peers3(session, name, &status)` after the handshake |
 | Mbed TLS (C) | 3.6.2, 3.6.8 | `mbedtls-required` | `MBEDTLS_SSL_VERIFY_REQUIRED`, `mbedtls_ssl_set_hostname` |
@@ -94,7 +95,7 @@ Each driver connects to `127.0.0.1:<port>` with the reference name as SNI and ve
 | .NET SslStream (C#) | .NET 10 (SDK 10.0.401) | `dotnet-default` | `AuthenticateAsClientAsync` with a custom trust store (`X509ChainTrustMode.CustomRootTrust`), revocation off |
 | | | `dotnet-callback` | `RemoteCertificateValidationCallback` that returns true; caller reads `sslPolicyErrors` |
 
-Mbed TLS arms are run at both releases (`mbedtls362-*`, `mbedtls368-*`); 3.6.3 changed how `MBEDTLS_SSL_VERIFY_REQUIRED` treats a missing host name. That gives 23 arms.
+Mbed TLS arms are run at both releases (`mbedtls362-*`, `mbedtls368-*`); 3.6.3 changed how `MBEDTLS_SSL_VERIFY_REQUIRED` treats a missing host name. OpenSSL is run at 3.5.7 and at 3.0.22, the long-term-support line that older distributions still ship (`openssl30-*`). That gives 26 arms.
 
 ## Observations and the status-field rule
 

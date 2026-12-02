@@ -5,7 +5,8 @@ Every expectation was derived from the pinned sources before the pair was first 
 been compared with it. Line numbers are those of the sources as read: on 21 November 2026 OpenSSL 3.5.7, GnuTLS
 3.8.9, Mbed TLS 3.6.2 and 3.6.8, Go 1.26.5, OpenJDK 21.0.12.1, rustls 0.23.46 with rustls-webpki 0.103.17,
 Node.js v24.21.0, CPython 3.13.5 and the .NET runtime v10.0.12; on 2 December 2026 Go 1.26.10 for T-KU, the one
-pair whose first derivation was wrong (Go's path building refuses an issuer without keyCertSign, see SRC["go"]).
+pair whose first derivation was wrong (Go's path building refuses an issuer without keyCertSign, see SRC["go"]),
+and OpenSSL 3.0.22 for the openssl30 arms.
 Versions now pinned are in tls/DESIGN.md; the image job checks every pair against this file on each push.
 
 Whether a client sends status_request (which decides whether T-REV can fire) was read from the peer reports of
@@ -35,6 +36,17 @@ SRC = {
                  "libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE (check_purpose 526-570)",
         "host": "crypto/x509/v3_utl.c: wildcard matches one label unless X509_CHECK_FLAG_MULTI_LABEL_WILDCARDS "
                 "(709, 724); subject CN is checked when no DNS SAN is present unless NEVER_CHECK_SUBJECT (983)",
+        "status_request": False,
+    },
+    "openssl30": {
+        "chain": "OpenSSL 3.0.22 crypto/x509/x509_vfy.c: check_extensions (unhandled critical extension 479-481; "
+                 "INVALID_CA for a non-CA or v3-without-basicConstraints intermediate below the top, 494-500, check_ca "
+                 "in v3_purp.c 657-680 incl. keyUsage without keyCertSign); validity, signature, path length, name "
+                 "constraints; libssl sets the ssl_server purpose, so EKU clientAuth only is INVALID_PURPOSE "
+                 "(check_purpose 399-443); these functions differ from 3.5.7 only in error codes and comments",
+        "host": "OpenSSL 3.0.22 crypto/x509/v3_utl.c: wildcard matches one label unless "
+                "X509_CHECK_FLAG_MULTI_LABEL_WILDCARDS (709, 724); subject CN is checked when no DNS SAN is present "
+                "unless NEVER_CHECK_SUBJECT (983)",
         "status_request": False,
     },
     "gnutls": {
@@ -117,7 +129,7 @@ SRC = {
 
 # Faults each verifier does not record.
 MISSES = {
-    "openssl": {"T-CN"}, "gnutls": {"T-EKU", "T-CN"}, "mbedtls": {"T-CN"}, "go": set(),
+    "openssl": {"T-CN"}, "openssl30": {"T-CN"}, "gnutls": {"T-EKU", "T-CN"}, "mbedtls": {"T-CN"}, "go": set(),
     "jsse": {"T-CN"}, "rustls": {"T-KU"}, "node": {"T-CN"}, "python": {"T-CN"}, "dotnet": {"T-CN"},
 }
 
@@ -126,6 +138,9 @@ ARMS = {
     "openssl-strict": ("openssl", "error", True),
     "openssl-nohost": ("openssl", "error", False),
     "openssl-none": ("openssl", "status", True),
+    "openssl30-strict": ("openssl30", "error", True),
+    "openssl30-nohost": ("openssl30", "error", False),
+    "openssl30-none": ("openssl30", "status", True),
     "gnutls-strict": ("gnutls", "error", True),
     "gnutls-manual": ("gnutls", "status", True),
     "mbedtls362-required": ("mbedtls", "error", True),
@@ -180,7 +195,8 @@ def expect(arm: str, case: str) -> dict:
         return {"outcome": "silent", "accepted": True, "reason": why}
     kind = "chain" if case in CHAIN else "host"
     if kind == "host" and not name_on:
-        why = {"openssl": "no SSL_set1_host: no name check", "mbedtls": s.get("nohost362", ""),
+        why = {"openssl": "no SSL_set1_host: no name check", "openssl30": "no SSL_set1_host: no name check",
+               "mbedtls": s.get("nohost362", ""),
                "python": "check_hostname False: no name check",
                "jsse": "no endpoint identification algorithm: no name check"}[lib]
         return {"outcome": "silent", "accepted": True, "reason": why}

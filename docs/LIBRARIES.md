@@ -25,7 +25,7 @@ fido2-net-lib 4.2.0 and 4.3.3 (arm `fido2-net-lib@4.3.3`, the same driver built 
 fault peer is a software authenticator (`webauthn/authenticator.py`) that violates one
 verification step per case ([fault list](../webauthn/FAULTS.md)).
 
-**TLS clients** (`tls/drivers/`): nine client libraries in 23 caller configurations (`tls/arms.json`), in C, C#,
+**TLS clients** (`tls/drivers/`): nine client libraries in 26 caller configurations (`tls/arms.json`), in C, C#,
 Go, Java, Node.js, Python and Rust. The fault peer is a Go server (`tls/`) with 17 certificate and handshake faults
 and two positive controls ([design](../tls/DESIGN.md)).
 

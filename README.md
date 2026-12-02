@@ -149,7 +149,7 @@ says how the failure reached the caller, not that a library is safer.
   Authentication ([peers and fault space](docs/EMRTD.md), [ICAO conformity cases](docs/ICAO-COVERAGE.md)).
 - **WebAuthn relying parties:** six libraries in five languages, against a software authenticator that violates one
   verification step per case, and a second authenticator built on python-fido2 that must give the same outcomes.
-- **TLS clients:** nine libraries in 23 caller configurations, against a server with 17 certificate and handshake
+- **TLS clients:** nine libraries in 26 caller configurations, against a server with 17 certificate and handshake
   faults and two positive controls.
 
 [docs/LIBRARIES.md](docs/LIBRARIES.md) lists every library with its pin and the interface its driver calls, and

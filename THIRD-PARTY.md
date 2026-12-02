@@ -50,6 +50,7 @@ are the Debian 13 packages, whose sources Debian publishes.
 | Component | Version | Licence | Source |
 | --- | --- | --- | --- |
 | OpenSSL | 3.5 (Debian 13 package) | Apache-2.0 | system package |
+| OpenSSL | 3.0.22 | Apache-2.0 | release tarball, checksum in `tls/VERSIONS.lock` (`tls/build.sh`) |
 | GnuTLS | 3.8.9 (Debian 13 package) | LGPL-2.1-or-later | system package |
 | [Mbed TLS](https://github.com/Mbed-TLS/mbedtls) | 3.6.2, 3.6.8 (release archives, SHA-256 in `tls/VERSIONS.lock`) | Apache-2.0 OR GPL-2.0-or-later | `tls/build.sh` |
 | Go `crypto/tls` | Go toolchain | BSD-3-Clause | toolchain |
