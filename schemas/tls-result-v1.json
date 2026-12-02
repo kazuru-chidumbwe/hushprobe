@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/kazuru-chidumbwe/hushprobe/schemas/tls-result-v1.json",
+  "title": "One row of a TLS results.jsonl (v1), written by tls/run.py",
+  "type": "object",
+  "if": {
+    "required": [
+      "run_error"
+    ]
+  },
+  "then": {
+    "$ref": "#/$defs/incomplete"
+  },
+  "else": {
+    "$ref": "#/$defs/completed"
+  },
+  "$defs": {
+    "completed": {
+      "description": "A completed run",
+      "required": [
+        "arm",
+        "case",
+        "ref_name",
+        "driver_rc",
+        "driver_timeout",
+        "elapsed_s",
+        "driver",
+        "peer",
+        "observation",
+        "outcome",
+        "accepted",
+        "pass"
+      ],
+      "properties": {
+        "arm": {
+          "type": "string",
+          "minLength": 1
+        },
+        "case": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ref_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "driver_rc": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "driver_timeout": {
+          "type": "boolean"
+        },
+        "elapsed_s": {
+          "type": "number",
+          "minimum": 0
+        },
+        "driver_stderr": {
+          "type": "string"
+        },
+        "driver": {
+          "description": "The driver's raw record of the connection",
+          "type": "object",
+          "required": [
+            "returned_error",
+            "handshake_done",
+            "status_signal",
+            "lib_version"
+          ],
+          "properties": {
+            "returned_error": {
+              "type": "boolean"
+            },
+            "handshake_done": {
+              "type": "boolean"
+            },
+            "status_signal": {
+              "type": "boolean"
+            },
+            "lib_version": {
+              "type": "string",
+              "minLength": 1
+            },
+            "error": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "type": "object"
+            },
+            "app_ok": {
+              "type": "boolean"
+            }
+          }
+        },
+        "peer": {
+          "description": "The peer's delivery report",
+          "type": "object",
+          "required": [
+            "fault",
+            "fired",
+            "chain_sha256",
+            "app_ok",
+            "started_utc",
+            "finished_utc"
+          ],
+          "properties": {
+            "fault": {
+              "type": "string",
+              "minLength": 1
+            },
+            "fired": {
+              "type": "boolean"
+            },
+            "chain_sha256": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "app_ok": {
+              "type": "boolean"
+            },
+            "started_utc": {
+              "type": "string"
+            },
+            "finished_utc": {
+              "type": "string"
+            }
+          }
+        },
+        "observation": {
+          "type": "object",
+          "required": [
+            "fired",
+            "failed",
+            "succeeded",
+            "returned_error",
+            "status_signal"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "fired": {
+              "type": "boolean"
+            },
+            "failed": {
+              "type": "boolean"
+            },
+            "succeeded": {
+              "type": "boolean"
+            },
+            "returned_error": {
+              "type": "boolean"
+            },
+            "status_signal": {
+              "type": "boolean"
+            }
+          }
+        },
+        "outcome": {
+          "enum": [
+            "surfaced",
+            "status_only",
+            "silent",
+            "not_applicable",
+            "invalid"
+          ]
+        },
+        "accepted": {
+          "type": "boolean"
+        },
+        "pass": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "incomplete": {
+      "description": "A run that did not complete (no peer report or no driver record)",
+      "required": [
+        "arm",
+        "case",
+        "run_error",
+        "pass"
+      ],
+      "not": {
+        "required": [
+          "outcome"
+        ]
+      },
+      "properties": {
+        "arm": {
+          "type": "string",
+          "minLength": 1
+        },
+        "case": {
+          "type": "string",
+          "minLength": 1
+        },
+        "run_error": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pass": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

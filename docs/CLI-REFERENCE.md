@@ -166,8 +166,11 @@ observations. eMRTD records must also pass `schemas/run-artifact-v1.json` and na
 whose trace shows the targeted command answered with the injected status word must have `fired` true (a lost
 delivery report would otherwise read as not delivered). For an eMRTD
 log directory, `artifact-manifest.json` is checked as well: every run file is listed with its SHA-256, tables
-and findings match their hashes, and outcomes match the suite saved in the directory. WebAuthn and TLS rows have
-no JSON Schema; they get the record and oracle checks.
+and findings match their hashes, and outcomes match the suite saved in the directory. WebAuthn and TLS rows must
+pass `schemas/webauthn-result-v1.json` or `schemas/tls-result-v1.json`, the run directory's `RUN.json` must pass
+its schema and name a harness commit, and the five observations are derived again from each row's driver record
+and the peer's delivery report. For WebAuthn this repeats the delivery rule: `fired` holds only when a fault was
+injected and the library was passed exactly the bytes the peer reported.
 
 | Option | Meaning |
 | --- | --- |

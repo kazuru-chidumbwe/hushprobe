@@ -15,6 +15,10 @@ MANIFEST_SCHEMA_ID = (
 RUN_SCHEMA_ID = (
     "https://github.com/kazuru-chidumbwe/hushprobe/schemas/run-artifact-v1.json"
 )
+_BASE = "https://github.com/kazuru-chidumbwe/hushprobe/schemas/"
+# WebAuthn and TLS: one schema for a row of results.jsonl and one for the run directory's RUN.json.
+ROW_SCHEMA_IDS = {"webauthn": _BASE + "webauthn-result-v1.json", "tls": _BASE + "tls-result-v1.json"}
+RUNDIR_SCHEMA_IDS = {"webauthn": _BASE + "webauthn-run-v1.json", "tls": _BASE + "tls-run-v1.json"}
 
 
 class SchemaUnavailableError(RuntimeError):
@@ -36,6 +40,10 @@ def _registry():
         "provenance-v1.json",
         "run-artifact-v1.json",
         "artifact-manifest-v1.json",
+        "webauthn-result-v1.json",
+        "webauthn-run-v1.json",
+        "tls-result-v1.json",
+        "tls-run-v1.json",
     ):
         path = SCHEMA_DIR / name
         if not path.is_file():
@@ -68,4 +76,14 @@ def validate_artifact_manifest(document: Any) -> list[str]:
 
 def validate_run_artifact(document: Any) -> list[str]:
     return validate_document(RUN_SCHEMA_ID, document)
+
+
+def validate_result_row(domain: str, document: Any) -> list[str]:
+    """A row of a WebAuthn or TLS results.jsonl."""
+    return validate_document(ROW_SCHEMA_IDS[domain], document)
+
+
+def validate_run_meta(domain: str, document: Any) -> list[str]:
+    """The RUN.json of a WebAuthn or TLS run directory."""
+    return validate_document(RUNDIR_SCHEMA_IDS[domain], document)
 

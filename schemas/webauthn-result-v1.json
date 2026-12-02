@@ -1,0 +1,236 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/kazuru-chidumbwe/hushprobe/schemas/webauthn-result-v1.json",
+  "title": "One row of a WebAuthn results.jsonl (v1), written by webauthn/run.py",
+  "type": "object",
+  "if": {
+    "required": [
+      "outcome"
+    ],
+    "properties": {
+      "outcome": {
+        "const": "driver_failed"
+      }
+    }
+  },
+  "then": {
+    "$ref": "#/$defs/incomplete"
+  },
+  "else": {
+    "$ref": "#/$defs/completed"
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "observations": {
+      "type": "object",
+      "required": [
+        "fired",
+        "failed",
+        "succeeded",
+        "returned_error",
+        "status_signal"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "fired": {
+          "type": "boolean"
+        },
+        "failed": {
+          "type": "boolean"
+        },
+        "succeeded": {
+          "type": "boolean"
+        },
+        "returned_error": {
+          "type": "boolean"
+        },
+        "status_signal": {
+          "type": "boolean"
+        }
+      }
+    },
+    "completed": {
+      "description": "A completed run",
+      "required": [
+        "library",
+        "version",
+        "case",
+        "fault",
+        "ceremony",
+        "observations",
+        "outcome",
+        "ceremony_accepted",
+        "record",
+        "delivery",
+        "peer_sha256",
+        "oracle_sha256",
+        "seconds"
+      ],
+      "properties": {
+        "library": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "case": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fault": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ceremony": {
+          "enum": [
+            "registration",
+            "authentication"
+          ]
+        },
+        "observations": {
+          "$ref": "#/$defs/observations"
+        },
+        "outcome": {
+          "enum": [
+            "surfaced",
+            "status_only",
+            "silent",
+            "not_applicable",
+            "invalid"
+          ]
+        },
+        "ceremony_accepted": {
+          "type": "boolean"
+        },
+        "record": {
+          "description": "The driver's raw record of the verification call",
+          "type": "object",
+          "required": [
+            "passed_sha256",
+            "returned_error",
+            "fields"
+          ],
+          "properties": {
+            "passed_sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "returned_error": {
+              "type": "boolean"
+            },
+            "error_type": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "error": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "fields": {
+              "type": "object"
+            }
+          }
+        },
+        "delivery": {
+          "description": "The peer's delivery report (report.json of the case)",
+          "type": "object",
+          "required": [
+            "case",
+            "ceremony",
+            "fault",
+            "injected",
+            "response_sha256",
+            "peer_sha256"
+          ],
+          "properties": {
+            "case": {
+              "type": "string",
+              "minLength": 1
+            },
+            "ceremony": {
+              "enum": [
+                "registration",
+                "authentication"
+              ]
+            },
+            "fault": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "injected": {
+              "type": "boolean"
+            },
+            "response_sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "peer_sha256": {
+              "$ref": "#/$defs/sha256"
+            }
+          }
+        },
+        "peer_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "oracle_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "seconds": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "incomplete": {
+      "description": "A driver that did not produce a record",
+      "required": [
+        "library",
+        "case",
+        "outcome",
+        "record",
+        "seconds"
+      ],
+      "properties": {
+        "library": {
+          "type": "string",
+          "minLength": 1
+        },
+        "case": {
+          "type": "string",
+          "minLength": 1
+        },
+        "outcome": {
+          "const": "driver_failed"
+        },
+        "record": {
+          "type": "object",
+          "required": [
+            "driver_failed"
+          ],
+          "properties": {
+            "driver_failed": {
+              "const": true
+            }
+          }
+        },
+        "seconds": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

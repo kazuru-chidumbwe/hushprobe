@@ -105,8 +105,8 @@ file is its output. `hushprobe run tls` compares every run with its entry, and t
 on every push.
 
 `tls/build.sh` builds the peer and the drivers into `bin/tls`. `tls/run.py` writes one JSON line per run to
-`results.jsonl` (driver record, peer report, observations, outcome) and `RUN.json` (commit, oracle hash, binaries,
-PKI manifest). With `--passes 2` every (arm, case) pair runs twice, which checks that the outcome is deterministic.
+`results.jsonl` (driver record, peer report, observations, outcome; `schemas/tls-result-v1.json`) and `RUN.json`
+(commit, oracle hash, binaries, PKI manifest; `schemas/tls-run-v1.json`). With `--passes 2` every (arm, case) pair runs twice, which checks that the outcome is deterministic.
 
 ## Limits
 

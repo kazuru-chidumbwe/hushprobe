@@ -78,6 +78,11 @@ and `tls/run.py` (`--arms`, `--cases`) do.
   by its `RUN.json`), and add a branch to `from_result_row()` that maps a row to a `CaseRecord`: case, library, arm,
   fault, observations, outcome, the returned fields, and the delivery report. `explain`, `replay`, `report` and
   `--expect` then work for the domain without further change.
+- `schemas/`: add `<domain>-result-v1.json` for a row and `<domain>-run-v1.json` for `RUN.json`, and register them
+  in `classifier/schema_validate.py`. Write the harness commit with `classifier.provenance._git_head`, which reads
+  `HUSHPROBE_COMMIT` in the image. Keep the observations in a function `observe()` in the runner, and keep the
+  peer's delivery report in each row: `hushprobe/validate.py` calls `observe()` on every row to check the stored
+  observations.
 - `hushprobe/doctor.py`: add a `Component` that checks the peer and the drivers are built, with the script that
   builds them (WebAuthn: `scripts/bootstrap-webauthn.sh`; TLS: `tls/build.sh`).
 - `Dockerfile`: build the peer and the drivers into the image, and list every fetched library in `THIRD-PARTY.md`.

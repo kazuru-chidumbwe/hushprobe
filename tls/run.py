@@ -2,6 +2,9 @@
 (classifier/observability.py), optional scoring against an expectations file.
 
   python3 tls/run.py --out DIR [--arms a,b] [--cases P-OK,P-WILD] [--passes 2] [--expectations FILE]
+
+Rows of results.jsonl follow schemas/tls-result-v1.json and RUN.json follows schemas/tls-run-v1.json;
+``hushprobe validate`` checks both and derives the observations again with ``observe``.
 """
 from __future__ import annotations
 
@@ -18,6 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from classifier.observability import Observation, classify  # noqa: E402
+from classifier.provenance import _git_head  # noqa: E402
 
 ORACLE_SHA256 = "d8124ef84d5a70f88e37a123679a9da51e9c9f2eb789d27e1d64f1a23b8a181c"
 CASES = ["P-OK", "P-WILD", "T-EXP", "T-NYV", "T-ROOT", "T-SELF", "T-SIG", "T-CAFALSE", "T-NOBC", "T-KU",
@@ -36,8 +40,17 @@ def free_port() -> int:
         return s.getsockname()[1]
 
 
-def git(*a: str) -> str:
-    return subprocess.run(["git", "-C", str(ROOT), *a], capture_output=True, text=True).stdout.strip()
+def observe(drv: dict, report: dict) -> dict:
+    """The five observations from the driver's record and the peer's delivery report."""
+    returned_error = bool(drv["returned_error"])
+    status_signal = bool(drv["status_signal"]) and bool(drv["handshake_done"])
+    return {
+        "fired": bool(report["fired"]),
+        "failed": returned_error or status_signal,
+        "succeeded": bool(drv["handshake_done"]) and not returned_error and not status_signal,
+        "returned_error": returned_error,
+        "status_signal": status_signal,
+    }
 
 
 def run_one(arm: str, tmpl: str, case: str, pki: Path, rundir: Path, vendor: Path, tag: str) -> dict:
@@ -78,15 +91,7 @@ def run_one(arm: str, tmpl: str, case: str, pki: Path, rundir: Path, vendor: Pat
         rec["run_error"] = "no peer report"
         rec["driver"] = drv
         return rec
-    returned_error = bool(drv["returned_error"])
-    status_signal = bool(drv["status_signal"]) and bool(drv["handshake_done"])
-    obs = {
-        "fired": bool(report["fired"]),
-        "failed": returned_error or status_signal,
-        "succeeded": bool(drv["handshake_done"]) and not returned_error and not status_signal,
-        "returned_error": returned_error,
-        "status_signal": status_signal,
-    }
+    obs = observe(drv, report)
     rec.update({"driver": drv, "peer": report, "observation": obs,
                 "outcome": classify(Observation.from_dict(obs)).value,
                 "accepted": bool(drv.get("app_ok")) and bool(report.get("app_ok"))})
@@ -114,7 +119,8 @@ def main() -> None:
     pki = out / "pki"
     subprocess.run([str(ROOT / "bin/tls/tlspeer"), "gencerts", "--out", str(pki)], check=True)
 
-    meta = {"harness_commit": git("rev-parse", "HEAD"), "dirty": bool(git("status", "--porcelain", "--untracked-files=no")),
+    commit, dirty = _git_head(ROOT)  # HUSHPROBE_COMMIT in the image, which has no .git
+    meta = {"harness_commit": commit, "harness_dirty": dirty,
             "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "oracle_sha256": oracle,
             "arms": sel_arms, "cases": sel_cases, "passes": a.passes, "host": socket.gethostname(),
             "pki_manifest_sha256": sha256(pki / "MANIFEST.json"),

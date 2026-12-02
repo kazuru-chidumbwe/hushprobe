@@ -13,8 +13,10 @@ delivery report, then classifies them with the oracle (classifier/observability.
   failed          returned_error or status_signal: the library recorded the failure
   succeeded       a field of the returned result reports that same check as passed
 
-Results go to <out>/results.jsonl with the peer, driver and library provenance of each run, and are
-compared with an expectations file when --expectations is given.
+Results go to <out>/results.jsonl, one row per run with the peer's delivery report (``delivery``), the driver's
+raw record and the library version, and are compared with an expectations file when --expectations is given.
+Rows follow schemas/webauthn-result-v1.json and RUN.json follows schemas/webauthn-run-v1.json;
+``hushprobe validate`` checks both and derives the observations again from each row.
 
 Usage: python3 webauthn/run.py --drivers webauthn/drivers.json --out logs/webauthn/<run-id> [--expectations FILE]
 """
@@ -34,6 +36,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from classifier.observability import Observation, classify  # noqa: E402
+from classifier.provenance import _git_head  # noqa: E402
 
 # Per library: result fields that count as a status signal, the value that means "failed", and the
 # faults whose check the field reports on. A field counts only if its value alone states that the
@@ -101,11 +104,9 @@ def main() -> None:
     only = set(a.only.split(",")) if a.only else None
     case_ids = set(a.case.split(",")) if a.case else None
     oracle_sha = hashlib.sha256((ROOT / "classifier" / "observability.py").read_bytes()).hexdigest()
-    def git(*c: str) -> str:
-        return subprocess.run(["git", "-C", str(ROOT), *c], capture_output=True, text=True).stdout.strip()
-
+    commit, dirty = _git_head(ROOT)  # HUSHPROBE_COMMIT in the image, which has no .git
     (out / "RUN.json").write_text(json.dumps({
-        "harness_commit": git("rev-parse", "HEAD"), "harness_dirty": bool(git("status", "--porcelain")),
+        "harness_commit": commit, "harness_dirty": dirty,
         "oracle_sha256": oracle_sha, "drivers": drivers}, indent=2) + "\n", encoding="utf-8")
     rows = []
     for lib, cmd in drivers.items():
@@ -125,7 +126,7 @@ def main() -> None:
                 row = {"library": lib, "version": rec.get("version"), "case": report["case"], "fault": report["fault"],
                        "ceremony": report["ceremony"], "observations": obs,
                        "outcome": classify(Observation.from_dict(obs)).value,
-                       "ceremony_accepted": not rec["returned_error"], "record": rec,
+                       "ceremony_accepted": not rec["returned_error"], "record": rec, "delivery": report,
                        "peer_sha256": report["peer_sha256"], "oracle_sha256": oracle_sha}
             row["seconds"] = seconds
             rows.append(row)

@@ -1,4 +1,5 @@
-"""Tests of the hushprobe command layer. Standard library only; no toolchains or peers needed.
+"""Tests of the hushprobe command layer. Needs only the Python dependencies in pyproject.toml (make venv);
+no toolchains or peers.
 
     python3 -m unittest discover -s tests -v
 """
@@ -348,19 +349,66 @@ class CrosscheckTests(unittest.TestCase):
         self.assertNotIn("PASSED", buf.getvalue())
 
 
-class ValidateTests(unittest.TestCase):
-    def rows(self, tmp: Path, *outcomes_and_obs) -> Path:
-        f = tmp / "results.jsonl"
-        lines = [json.dumps({"library": "py_webauthn", "case": f"c{i}", "outcome": out, "observations": o})
-                 for i, (out, o) in enumerate(outcomes_and_obs)]
-        f.write_text("\n".join(lines) + "\n", encoding="utf-8")
-        return f
+SHA_A, SHA_B, SHA_P, SHA_O = "a" * 64, "b" * 64, "c" * 64, "d" * 64
 
-    def test_rows_must_follow_the_oracle(self):
+
+def webauthn_row(case: str = "A-CHAL", **kw) -> dict:
+    """A WebAuthn results.jsonl row as webauthn/run.py writes it: py_webauthn raised on a wrong challenge."""
+    row = {"library": "py_webauthn", "version": "3.0.1", "case": case, "fault": case, "ceremony": "authentication",
+           "observations": obs(returned_error=True), "outcome": "surfaced", "ceremony_accepted": False,
+           "record": {"library": "py_webauthn", "version": "3.0.1", "passed_sha256": SHA_A, "returned_error": True,
+                      "error_type": "InvalidAuthenticationResponse", "error": "challenge", "fields": {}},
+           "delivery": {"case": case, "ceremony": "authentication", "fault": case, "injected": True,
+                        "response_sha256": SHA_A, "peer_sha256": SHA_P},
+           "peer_sha256": SHA_P, "oracle_sha256": SHA_O, "seconds": 0.17}
+    row.update(kw)
+    return row
+
+
+def tls_row(case: str = "T-EXP", **kw) -> dict:
+    """A TLS results.jsonl row as tls/run.py writes it: a client that ended the handshake with an error."""
+    row = {"arm": "openssl-strict", "case": case, "ref_name": "service.example.test", "driver_rc": 0,
+           "driver_timeout": False, "elapsed_s": 0.05, "driver_stderr": "",
+           "driver": {"arm": "strict", "lib_version": "OpenSSL 3.5.9", "returned_error": True, "error": "expired",
+                      "handshake_done": False, "status_signal": False, "status": {}, "app_ok": False},
+           "peer": {"fault": case, "fired": True, "chain_sha256": [SHA_A, SHA_B], "app_ok": False,
+                    "started_utc": "2026-12-02T00:00:00Z", "finished_utc": "2026-12-02T00:00:01Z"},
+           "observation": obs(returned_error=True), "outcome": "surfaced", "accepted": False, "pass": 1}
+    row.update(kw)
+    return row
+
+
+def run_dir(tmp: Path, domain: str, rows: list[dict], **meta) -> Path:
+    if domain == "tls":
+        m = {"harness_commit": "5979241", "harness_dirty": False, "started_utc": "s", "finished_utc": "f",
+             "oracle_sha256": SHA_O, "arms": ["openssl-strict"], "cases": ["T-EXP"], "passes": 1,
+             "pki_manifest_sha256": SHA_B, "binaries": {}, "expectations": "", "expectations_sha256": ""}
+    else:
+        m = {"harness_commit": "5979241", "harness_dirty": False, "oracle_sha256": SHA_O,
+             "drivers": {"py_webauthn": "python3 driver.py"}}
+    m.update(meta)
+    (tmp / "RUN.json").write_text(json.dumps(m), encoding="utf-8")
+    f = tmp / "results.jsonl"
+    f.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    return f
+
+
+class ValidateTests(unittest.TestCase):
+    def check(self, domain: str, rows: list[dict], **meta):
         from hushprobe import validate
         with tempfile.TemporaryDirectory() as t:
-            f = self.rows(Path(t), ("surfaced", obs(returned_error=True)), ("silent", obs(returned_error=True)))
-            v = validate.validate(f)
+            run_dir(Path(t), domain, rows, **meta)
+            return validate.validate(Path(t))
+
+    def test_well_formed_rows_pass(self):
+        for domain, row in (("webauthn", webauthn_row()), ("tls", tls_row())):
+            with self.subTest(domain=domain):
+                v = self.check(domain, [row])
+                self.assertEqual(v.problems, [])
+                self.assertTrue(v.ok)
+
+    def test_rows_must_follow_the_oracle(self):
+        v = self.check("webauthn", [webauthn_row("A-CHAL"), webauthn_row("A-ORIG", outcome="silent")])
         self.assertEqual(v.checked, 2)
         self.assertFalse(v.ok)
         self.assertEqual(len(v.problems), 1)
@@ -368,13 +416,51 @@ class ValidateTests(unittest.TestCase):
         self.assertIn("oracle gives 'surfaced'", v.problems[0])
 
     def test_incomplete_and_partial_rows_are_problems(self):
+        partial = webauthn_row("A-ORIG", observations={"fired": True})
+        v = self.check("webauthn", [{"library": "py_webauthn", "case": "A-CHAL", "outcome": "driver_failed",
+                                     "record": {"driver_failed": True, "rc": 1}, "seconds": 0.1}, partial])
+        self.assertTrue(any("did not complete" in p for p in v.problems))
+        self.assertTrue(any("observation lacks" in p for p in v.problems))
+        self.assertTrue(any("results.jsonl:2: schema" in p for p in v.problems))
+
+    def test_webauthn_fired_needs_the_bytes_the_peer_sent(self):
+        row = webauthn_row()
+        row["record"]["passed_sha256"] = SHA_B          # the library was given other bytes
+        v = self.check("webauthn", [row])
+        self.assertEqual(len(v.problems), 1)
+        self.assertIn("stored fired=True", v.problems[0])
+
+    def test_webauthn_row_needs_the_delivery_report(self):
+        row = webauthn_row()
+        del row["delivery"]
+        v = self.check("webauthn", [row])
+        self.assertFalse(v.ok)
+        self.assertTrue(any("'delivery' is a required property" in p for p in v.problems))
+
+    def test_tls_observations_are_derived_again(self):
+        row = tls_row()
+        row["peer"]["fired"] = False                     # the peer did not deliver the fault
+        other = tls_row("T-SIG")
+        other["peer"]["fault"] = "T-EXP"                 # the report belongs to another case
+        v = self.check("tls", [row, other])
+        self.assertTrue(any("results.jsonl:1" in p and "stored fired=True" in p for p in v.problems))
+        self.assertTrue(any("results.jsonl:2" in p and "the peer injected 'T-EXP'" in p for p in v.problems))
+
+    def test_run_directory_names_its_harness_commit(self):
+        for domain, row in (("webauthn", webauthn_row()), ("tls", tls_row())):
+            with self.subTest(domain=domain):
+                v = self.check(domain, [row], harness_commit="")
+                self.assertEqual(len(v.problems), 1)
+                self.assertIn("RUN.json: schema $.harness_commit", v.problems[0])
+
+    def test_rows_without_run_json_are_a_problem(self):
         from hushprobe import validate
         with tempfile.TemporaryDirectory() as t:
-            f = self.rows(Path(t), ("run_error", {}), ("surfaced", {"fired": True}))
+            f = run_dir(Path(t), "webauthn", [webauthn_row()])
+            (Path(t) / "RUN.json").unlink()
             v = validate.validate(f)
-        self.assertEqual(len(v.problems), 2)
-        self.assertIn("did not complete", v.problems[0])
-        self.assertIn("observation lacks", v.problems[1])
+        self.assertFalse(v.ok)
+        self.assertIn("no RUN.json", v.problems[0])
 
     def test_nothing_to_validate_is_not_a_pass(self):
         from hushprobe import validate

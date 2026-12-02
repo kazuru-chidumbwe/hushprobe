@@ -6,7 +6,12 @@ For every record (an eMRTD run artifact, or a row of a WebAuthn or TLS ``results
   - eMRTD artifacts also pass the JSON Schema (``schemas/run-artifact-v1.json``) and name a harness commit, and
     a record whose trace shows the targeted command answered with the injected status word must have ``fired``
     true: the drivers read ``fired`` from the chip's delivery report and treat a missing or unreadable report as
-    not delivered, so this catches a lost report from the record itself.
+    not delivered, so this catches a lost report from the record itself;
+  - WebAuthn and TLS rows also pass their JSON Schemas (``schemas/webauthn-result-v1.json``,
+    ``schemas/tls-result-v1.json``), the run directory's ``RUN.json`` passes its schema and names a harness commit,
+    and the five observations are derived again from the row's raw driver record and the peer's delivery report
+    with the runner's own ``observe``. For WebAuthn this repeats the delivery rule: ``fired`` holds only when a
+    fault was injected and the library was passed exactly the bytes the peer reported (SHA-256).
 For an eMRTD log directory, the artifact manifest is also checked with ``classifier/verify_manifest.py``: every
 run file is listed with its SHA-256, findings and tables match their hashes, and outcomes match the suite saved in
 the directory (``hushprobe-suite.json``) or the one given with ``--manifest``. ``--release`` adds the checks for
@@ -15,6 +20,7 @@ published artifacts (clean checkout, pipeline gates).
 
 from __future__ import annotations
 
+import importlib.util
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -80,6 +86,58 @@ def _delivery_contradiction(path: Path) -> Iterator[str]:
                 return
 
 
+def _runner(domain: str):
+    """webauthn/run.py or tls/run.py as a module, for its ``observe``."""
+    spec = importlib.util.spec_from_file_location(f"_hushprobe_{domain}_run", paths.ROOT / domain / "run.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _row_problems(domain: str, row: dict, where: str, observe) -> Iterator[str]:
+    from classifier.schema_validate import validate_result_row
+    for msg in validate_result_row(domain, row):
+        yield f"{where}: schema {msg}"
+    if "outcome" not in row or row.get("outcome") == "driver_failed":
+        return
+    try:
+        if domain == "tls":
+            if row["peer"]["fault"] != row["case"]:
+                yield f"{where}: the peer injected {row['peer']['fault']!r}, but the row is case {row['case']!r}"
+            want, have = observe(row["driver"], row["peer"]), row["observation"]
+        else:
+            if row["delivery"]["case"] != row["case"]:
+                yield f"{where}: the delivery report is for {row['delivery']['case']!r}, not {row['case']!r}"
+            want, have = observe(row["library"], row["delivery"], row["record"]), row["observations"]
+    except (KeyError, TypeError) as exc:
+        yield f"{where}: observations cannot be derived from the raw record ({exc!r} missing)"
+        return
+    for f in FIELDS:
+        if want.get(f) != have.get(f):
+            yield (f"{where}: stored {f}={have.get(f)!r}, but the driver record and the peer's delivery report "
+                   f"give {want.get(f)!r}")
+
+
+def _rundir_problems(domain: str, jsonl: Path) -> Iterator[str]:
+    from classifier.schema_validate import validate_run_meta
+    meta = jsonl.parent / "RUN.json"
+    if not meta.is_file():
+        yield f"{jsonl.parent}: no RUN.json (the runner writes it with the harness commit)"
+        return
+    doc = json.loads(meta.read_text(encoding="utf-8"))
+    for msg in validate_run_meta(domain, doc):
+        yield f"{meta}: schema {msg}"
+
+
+def _domain_rows(path: Path, domain: str) -> Iterator[str]:
+    jsonl = path / "results.jsonl" if path.is_dir() else path
+    yield from _rundir_problems(domain, jsonl)
+    observe = _runner(domain).observe
+    for i, line in enumerate(jsonl.read_text(encoding="utf-8").splitlines()):
+        if line.strip():
+            yield from _row_problems(domain, json.loads(line), f"{jsonl}:{i + 1}", observe)
+
+
 def _schema_problems(path: Path) -> Iterator[str]:
     from classifier.schema_validate import validate_run_artifact
     doc = json.loads(path.read_text(encoding="utf-8"))
@@ -115,9 +173,18 @@ def validate(path: Path, manifest: Optional[Path] = None, release: bool = False)
     for r in recs:
         v.problems.extend(_record_problems(r))
 
-    emrtd = all(r.domain == "emrtd" for r in recs)
-    if not emrtd:
-        v.notes.append("WebAuthn and TLS rows: parsed and checked against the oracle (they have no JSON Schema)")
+    domains = {r.domain for r in recs}
+    if domains != {"emrtd"}:
+        domain = domains.pop() if len(domains) == 1 else ""
+        if domain not in ("webauthn", "tls"):
+            v.problems.append(f"{path}: records of more than one domain ({', '.join(sorted(domains))})")
+            return v
+        try:
+            v.problems.extend(_domain_rows(path, domain))
+            v.notes.append(f"{len(recs)} {domain} rows checked against schemas/{domain}-result-v1.json, RUN.json "
+                           f"against schemas/{domain}-run-v1.json, observations derived again from each row")
+        except SchemaUnavailableError as exc:
+            v.problems.append(f"schema check unavailable: {exc}")
         return v
     files = _emrtd_files(path) if path.is_dir() else [path]
     try:

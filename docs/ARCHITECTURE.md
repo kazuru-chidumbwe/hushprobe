@@ -86,7 +86,10 @@ delivery evidence, provenance), which `explain`, `replay`, `report` and `crossch
 - eMRTD: one JSON file per run, valid against `schemas/run-artifact-v1.json`. Its provenance block
   (`schemas/provenance-v1.json`) requires the harness commit and whether the tree was clean, the profile path and
   its SHA-256, the suite ID and seed, the driver and the arm.
-- WebAuthn and TLS: one JSON line per case in `results.jsonl`, with the peer, driver and library provenance.
+- WebAuthn and TLS: one JSON line per case in `results.jsonl`, valid against `schemas/webauthn-result-v1.json` or
+  `schemas/tls-result-v1.json`, with the driver's raw record and the peer's delivery report, so `hushprobe validate`
+  can derive the observations again. The run directory's `RUN.json` (`schemas/webauthn-run-v1.json`,
+  `schemas/tls-run-v1.json`) names the harness commit and whether the tree was clean, and the oracle's SHA-256.
 - Every eMRTD log directory also holds the suite as run (`hushprobe-suite.json`), the tool versions
   (`environment.json`), the run times (`hushprobe-timing.json`) and the drivers' error and library log output
   (`hushprobe-drivers.log`).

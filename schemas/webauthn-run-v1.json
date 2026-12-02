@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/kazuru-chidumbwe/hushprobe/schemas/webauthn-run-v1.json",
+  "title": "RUN.json of a WebAuthn run directory (v1), written by webauthn/run.py",
+  "type": "object",
+  "required": ["harness_commit", "harness_dirty", "oracle_sha256", "drivers"],
+  "properties": {
+    "harness_commit": {"type": "string", "pattern": "^[0-9a-f]{7,40}$"},
+    "harness_dirty": {"type": "boolean"},
+    "oracle_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "drivers": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {"type": "string", "minLength": 1}
+    }
+  }
+}
