@@ -36,6 +36,7 @@ which decides `fired`: a failure that was not delivered gives `not_applicable` a
 | eMRTD | Harness chip: deterministic; fails the configured step with a status word or a channel fault | `simulator/`, served over a socket by `cmd/chip-serve` | The report's `fault_delivered` entry for the mechanism under test |
 | eMRTD | Independent chip: vsmartcard and OpenPACE, with an eMRTD application, BAC, Active Authentication and ICAO secure messaging; shares no code with the harness chip | `tools/vsmartcard/emrtd_card.py` | The same report format, so every driver decides `fired` the same way |
 | WebAuthn | Software authenticator that violates one verification step per case | `webauthn/authenticator.py` | A fault was injected, and the driver passed the library exactly the bytes the peer reported (SHA-256 match) |
+| WebAuthn | Independent authenticator: the same cases built with python-fido2, other names, fresh keys and challenges; shares no code with the first | `webauthn/independent/` | The same rule and the same report format |
 | TLS | Go server with one certificate or handshake fault per case, and two positive controls | `tls/peer/` | The faulty certificate was selected and every chain byte was sent after it; per-fault rules for a wrong signer (`T-CV`) and a stapled revocation response (`T-REV`); the positive controls never fire |
 | TLS | Independent server: certificates from the OpenSSL command line, served through Python's `ssl` (OpenSSL); every case except `T-CV` and `T-REV`; shares no code with the Go server | `tls/independent/` | The Certificate message the server wrote holds exactly the case's chain (SHA-256 of each certificate); the positive controls never fire |
 
@@ -104,7 +105,7 @@ delivery evidence, provenance), which `explain`, `replay`, `report` and `crossch
 | Expected outcomes | `expect_outcome` in each suite entry (all three domains); `--expect FILE` for a baseline | An outcome differs from its expectation |
 | Manifest verification | `classifier/verify_manifest.py` after every eMRTD suite | An outcome or pinned observation differs from the manifest, or a record fails its schema |
 | Oracle vectors | `make test` | Any of the six oracle implementations disagrees with the shared vectors |
-| Peer cross-check | `hushprobe crosscheck` and `hushprobe crosscheck tls`, in CI | The two eMRTD peers, or the two TLS peers, give an arm different outcomes for the same failure |
+| Peer cross-check | `hushprobe crosscheck`, `crosscheck tls` and `crosscheck webauthn`, in CI | The two peers of a domain give an arm different outcomes for the same failure, a fault is not delivered, or a control is accepted on one peer and refused on the other |
 | Doctor | `hushprobe doctor`, before every eMRTD run | A toolchain or pinned library source is missing |
 
 ## 7. Repository map

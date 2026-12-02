@@ -73,6 +73,7 @@ test-peers:
 	cd tls/peer && go vet ./... && go test ./...
 	$(WEBAUTHN_PY) webauthn/test_authenticator.py
 	$(WEBAUTHN_PY) -m unittest tls/independent/test_independent.py
+	$(WEBAUTHN_PY) -m unittest webauthn/independent/test_independent.py
 
 test: test-go test-python test-java test-dotnet test-dart test-rust test-peers
 

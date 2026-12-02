@@ -76,6 +76,7 @@ def write_gate(all_pairs: bool = False) -> Path:
 
 
 TLS_CONTROLS = frozenset({"P-OK", "P-WILD"})
+WEBAUTHN_CONTROLS = frozenset({"R-OK-NONE", "R-OK-PACKED", "A-OK"})
 
 
 def tls_shared_cases() -> list[str]:
@@ -147,8 +148,12 @@ def compare_sides(sides_in: dict[str, list[CaseRecord]], controls: frozenset[str
     """WebAuthn or TLS: records of the same (arm, case) from two peers, keyed by peer name.
 
     ``controls`` are the cases that inject nothing. Every other case must reach the library on both peers: a TLS
-    server sends its Certificate before the client can decide, so a fault case that is ``not_applicable`` (not
-    fired) on either peer is a delivery failure of that peer, and fails the check even when both sides agree.
+    server sends its Certificate before the client can decide, and a WebAuthn driver passes the whole response to
+    the library, so a fault case that is ``not_applicable`` (not fired) on either peer is a delivery failure of that
+    peer, and fails the check even when both sides agree. A control must also be accepted, or refused, on both
+    peers alike: a library that refuses one peer's valid chain or ceremony and accepts the other's points to a
+    defect in a peer, so the pair counts as different (a caller configuration that refuses every certificate, such
+    as mbedtls 3.6.8 without a host name, refuses both and agrees).
     """
     a, b = list(sides_in)
     c = Comparison(peers=(a, b))
@@ -162,8 +167,14 @@ def compare_sides(sides_in: dict[str, list[CaseRecord]], controls: frozenset[str
             c.unpaired.append("/".join(key))
             continue
         x, y = v[a].outcome, v[b].outcome
+        if key[2] in controls:
+            x, y = (f"{r.outcome} ({'refused' if r.observation.get('returned_error') else 'accepted'})"
+                    for r in (v[a], v[b]))
+            row = (*key, x, y)
+            (c.same if x == y else c.different).append(row)
+            continue
         row = (*key, x, y)
-        if controls and key[2] not in controls and "not_applicable" in (x, y):
+        if controls and "not_applicable" in (x, y):
             c.undelivered.append(row)
         elif x == y:
             c.same.append(row)

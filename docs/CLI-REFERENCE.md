@@ -124,7 +124,7 @@ path does not hold exactly one matching record.
 ## crosscheck
 
 ```
-hushprobe crosscheck [emrtd|tls] [--all] [--from LOGDIR] [--write-suite] [--junit FILE] [--log-dir DIR] [--quiet]
+hushprobe crosscheck [emrtd|tls|webauthn] [--all] [--from LOGDIR] [--write-suite] [--junit FILE] [--log-dir DIR] [--quiet]
 ```
 
 `emrtd` (the default) runs the same failure at the same step on both eMRTD chips and fails if any arm gets
@@ -133,7 +133,10 @@ once against the Go peer and once against the independent OpenSSL peer, into `<l
 `<log-dir>/independent`, and fails if any (arm, case) gets different outcomes or if any fault case (every case but
 `P-OK` and `P-WILD`) is `not_applicable` on either peer, because a TLS server always sends its Certificate before
 the client decides, so such a case was not delivered (`NOT DELIVERED` lines); with `--from LOGDIR` it compares the
-records in `LOGDIR/go` and `LOGDIR/independent`.
+records in `LOGDIR/go` and `LOGDIR/independent`. `webauthn` does the same for every library and every case, with
+the harness authenticator and the independent python-fido2 authenticator (`<log-dir>/harness`,
+`<log-dir>/independent`); every case but `R-OK-NONE`, `R-OK-PACKED` and `A-OK` must fire on both. For `tls` and
+`webauthn` a control (a case that injects nothing) must also be accepted, or refused, alike on both peers.
 
 | Option | Meaning |
 | --- | --- |

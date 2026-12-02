@@ -64,6 +64,13 @@ fault in it.
 (`returned_error`) and from result fields that report the specific check (`status_signal`, listed per library in
 `webauthn/STATUS-SIGNALS.md`). Cases without a fault show that the unchanged response verifies.
 
+**Cross-check:** a second authenticator (`webauthn/independent/authenticator.py`, `run.py --peer independent`)
+builds every response with python-fido2 instead of the harness peer's own encoding, with other names, fresh keys
+and fresh challenges, and writes the same delivery report. `hushprobe crosscheck webauthn` runs every library on
+both and fails on any difference, on a fault case that did not fire on either peer (a driver passes the whole
+response, so a fault case that did not fire was not delivered), and on a control that a library accepts from one
+peer and refuses from the other.
+
 ## TLS: fault server (`tls/peer`, `tls/run.py`)
 
 The server accepts one connection and writes a report with the SHA-256 of each certificate it sent, the bytes
@@ -94,7 +101,8 @@ count.
 **Cross-check:** `hushprobe crosscheck tls` runs every arm on the 17 cases both TLS peers serve and fails on any
 difference, so a defect in either peer's certificates or delivery shows as a disagreement, not as a library outcome.
 A fault case that did not fire on a peer also fails it, even when both peers agree, so a peer whose delivery
-evidence stops working cannot pass the check.
+evidence stops working cannot pass the check; and a control must be accepted, or refused, by a client on both
+peers alike.
 
 ## Limits shared by every peer
 

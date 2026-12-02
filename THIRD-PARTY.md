@@ -69,6 +69,7 @@ are the Debian 13 packages, whose sources Debian publishes.
 | Bouncy Castle (`bcprov-jdk18on`) | 1.86 | MIT (bc-java LICENSE.html) | Maven (`drivers/jmrtd/pom.xml`) |
 | [tripledes_nullsafety](https://pub.dev/packages/tripledes_nullsafety) | 1.0.3 | BSD-3-Clause | `scripts/bootstrap-dart.sh` |
 | Dart SDK | 3.13.5 | BSD-3-Clause | `scripts/bootstrap-dart.sh` |
+| [python-fido2](https://github.com/Yubico/python-fido2) (`fido2`) | 2.2.1 | BSD-2-Clause (its HID modules Apache-2.0 and its public suffix list MPL-2.0, which the peer does not use) | pip (`webauthn/requirements.txt`, hashes pinned) |
 
 ## Container image
 

@@ -212,13 +212,15 @@ expectations file in the workspace), `output-dir` (default `hushprobe-out`) and 
 hushprobe crosscheck            # the gate pairs (suites/crosscheck.json)
 hushprobe crosscheck --all      # every pair the suites contain
 hushprobe crosscheck tls        # every TLS arm on the cases both TLS peers serve
+hushprobe crosscheck webauthn   # every WebAuthn library on every case, from both authenticators
 ```
 
 The two eMRTD peers, the harness chip and the independent chip, share no code. `crosscheck` makes both inject the
 same failure at the same step and fails if any arm gives a different outcome on the two, because a difference means
 a defect in a peer or a driver, not a property of the library. CI runs it on every change. `--from LOGDIR`
 compares records that already exist instead of running. TLS has two peers as well, the Go server and an
-independent server built on OpenSSL; `crosscheck tls` compares them on the 17 cases both serve, and CI runs it in
+independent server built on OpenSSL; `crosscheck tls` compares them on the 17 cases both serve. WebAuthn has a
+second authenticator built on python-fido2; `crosscheck webauthn` compares the two on every case. CI runs both in
 the image.
 
 The oracle has six implementations (Python, Go, Java, C#, Dart, Rust). `make test` checks each against the shared vectors

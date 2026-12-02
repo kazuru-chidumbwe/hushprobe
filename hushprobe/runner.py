@@ -291,7 +291,7 @@ def run_domain(domain: str, log_dir: Path, only: Optional[str] = None, cases: Op
                on_record: Callable[[records.CaseRecord], None] = lambda r: None,
                timeout: Optional[float] = None, command: Optional[list[str]] = None,
                peer: Optional[str] = None) -> RunResult:
-    """WebAuthn or TLS: call the domain runner, then read its rows. ``peer`` picks the TLS fault peer."""
+    """WebAuthn or TLS: call the domain runner, then read its rows. ``peer`` picks the fault peer."""
     _source_env()
     log_dir.mkdir(parents=True, exist_ok=True)
     if domain == "webauthn":
@@ -299,6 +299,8 @@ def run_domain(domain: str, log_dir: Path, only: Optional[str] = None, cases: Op
         # scripts/bootstrap-webauthn.sh creates.
         py = VENDOR / "webauthn-venv" / "bin" / "python"
         cmd = [str(py) if py.is_file() else sys.executable, str(ROOT / "webauthn/run.py"), "--out", str(log_dir)]
+        if peer:
+            cmd += ["--peer", peer]
         if only:
             cmd += ["--only", only]
         if cases:

@@ -35,6 +35,14 @@ The fault peer is a deterministic software authenticator (`webauthn/authenticato
 | A-CRED | authentication | the credential used is not in `allowCredentials` (the relying party allowed only another credential ID) | 7.2 step 5 | If pkOptions.allowCredentials is not empty, verify that credential.id identifies one of the credentials it lists |
 | A-CNTEQ | authentication | `signCount` equal to the stored count (both nonzero) | 7.2 step 22 | A count less than or equal to the stored count "is a signal, but not proof, that the authenticator may be cloned"; whether to fail the ceremony is relying-party policy |
 
+A second, independent peer (`webauthn/independent/authenticator.py`) writes the same cases with the same faults
+and shares no code with the first: python-fido2 (Yubico, 2.2.1) builds the client data, the authenticator data, the
+attestation object, the COSE key and the response JSON; the relying-party names differ; and the key, the credential
+ID, the user handles and the challenges are drawn fresh on each run. `webauthn/independent/test_independent.py`
+reads both peers' output back with cbor2 and cryptography and checks that every case differs from its control in
+exactly the fault in this table. `hushprobe crosscheck webauthn` runs every library on both peers and fails on any
+difference.
+
 Positive controls: one correct registration and one correct authentication per library; nothing injected, outcome not applicable, and the ceremony must succeed.
 
 Every step in the table except 7.2 step 22 is a mandatory check: a failure that the library does not turn into an error is a failure the caller can only learn about from a status field, or not at all. A-CNT and A-CNTEQ are the cases the specification leaves to policy; a library that reports them in a field without failing behaves as the specification allows, and the oracle still records what the caller is told.

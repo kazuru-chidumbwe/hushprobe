@@ -8,8 +8,8 @@ name: ci
 # lint:            ruff (rules in pyproject.toml) and gofmt
 # vulnerabilities: govulncheck on every Go module (gmrtd at each pin) and pip-audit on the Python requirements
 # container:       on every push and pull request, build the image, run make test in it (fault peer tests
-#                  included), run the WebAuthn and TLS suites against their expectations, the TLS two-peer
-#                  crosscheck gate (Go peer and independent OpenSSL peer), and run the repository's
+#                  included), run the WebAuthn and TLS suites against their expectations, the TLS and WebAuthn
+#                  two-peer crosscheck gates (each against an independent second peer), and run the repository's
 #                  own action (action.yml) on the image; on a version tag or
 #                  manual dispatch also write its SBOM; on a version tag, publish it to ghcr.io with provenance and
 #                  SBOM attestations
@@ -259,6 +259,12 @@ jobs:
             --log-dir /out/crosscheck-tls --junit /out/crosscheck-tls.xml
           docker run --rm -v "$PWD/out:/out" hushprobe:ci hushprobe validate /out/crosscheck-tls/go
           docker run --rm -v "$PWD/out:/out" hushprobe:ci hushprobe validate /out/crosscheck-tls/independent
+      - name: WebAuthn two-peer crosscheck gate in the image (harness peer and the independent python-fido2 peer)
+        run: |
+          docker run --rm -v "$PWD/out:/out" hushprobe:ci hushprobe crosscheck webauthn --quiet \
+            --log-dir /out/crosscheck-webauthn --junit /out/crosscheck-webauthn.xml
+          docker run --rm -v "$PWD/out:/out" hushprobe:ci hushprobe validate /out/crosscheck-webauthn/harness
+          docker run --rm -v "$PWD/out:/out" hushprobe:ci hushprobe validate /out/crosscheck-webauthn/independent
       - name: The repository's own action, on the image just built
         uses: ./
         with:

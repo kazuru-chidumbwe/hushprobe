@@ -18,7 +18,11 @@ raw record and the library version, and are compared with an expectations file w
 Rows follow schemas/webauthn-result-v1.json and RUN.json follows schemas/webauthn-run-v1.json;
 ``hushprobe validate`` checks both and derives the observations again from each row.
 
-Usage: python3 webauthn/run.py --drivers webauthn/drivers.json --out logs/webauthn/<run-id> [--expectations FILE]
+``--peer independent`` generates the cases with webauthn/independent/authenticator.py (python-fido2) instead of the
+harness peer; ``hushprobe crosscheck webauthn`` runs both and compares them.
+
+Usage: python3 webauthn/run.py --drivers webauthn/drivers.json --out logs/webauthn/<run-id> [--peer harness|independent]
+       [--expectations FILE]
 """
 
 from __future__ import annotations
@@ -34,6 +38,8 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+PEERS = {"harness": ROOT / "webauthn" / "authenticator.py",
+         "independent": ROOT / "webauthn" / "independent" / "authenticator.py"}
 sys.path.insert(0, str(ROOT))
 from classifier.observability import Observation, classify  # noqa: E402
 from classifier.provenance import _git_head  # noqa: E402
@@ -92,12 +98,13 @@ def main() -> None:
     ap.add_argument("--only", default=None, help="comma-separated library names")
     ap.add_argument("--case", default=None, help="comma-separated case ids (default: every case)")
     ap.add_argument("--expectations", default=None, help="expectations JSON committed before the run")
+    ap.add_argument("--peer", choices=sorted(PEERS), default="harness", help="the fault peer that writes the cases")
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     cases = Path(a.cases) if a.cases else out / "cases"
     if not a.cases:
-        subprocess.run([sys.executable, str(ROOT / "webauthn" / "authenticator.py"), "--out", str(cases)], check=True)
+        subprocess.run([sys.executable, str(PEERS[a.peer]), "--out", str(cases)], check=True)
     vendor = os.environ.get("VENDOR_DIR", str(ROOT.parent / "_vendor"))
     drivers = {k: v.replace("{ROOT}", str(ROOT)).replace("{VENDOR}", vendor)
                for k, v in json.loads(Path(a.drivers).read_text(encoding="utf-8")).items()}
@@ -107,7 +114,8 @@ def main() -> None:
     commit, dirty = _git_head(ROOT)  # HUSHPROBE_COMMIT in the image, which has no .git
     (out / "RUN.json").write_text(json.dumps({
         "harness_commit": commit, "harness_dirty": dirty,
-        "oracle_sha256": oracle_sha, "drivers": drivers}, indent=2) + "\n", encoding="utf-8")
+        "oracle_sha256": oracle_sha, "drivers": drivers, "peer": a.peer,
+        "peer_sha256": hashlib.sha256(PEERS[a.peer].read_bytes()).hexdigest()}, indent=2) + "\n", encoding="utf-8")
     rows = []
     for lib, cmd in drivers.items():
         if only and lib not in only:

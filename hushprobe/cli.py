@@ -228,34 +228,38 @@ def cmd_replay(a) -> int:
     return 0 if rp.same and not rp.errors else 1
 
 
-def _crosscheck_tls(a) -> int:
-    peers = ("go", "independent")
+TWO_PEER = {"tls": (("go", "independent"), crosscheck.TLS_CONTROLS),
+            "webauthn": (("harness", "independent"), crosscheck.WEBAUTHN_CONTROLS)}
+
+
+def _crosscheck_two_peers(a) -> int:
+    peers, controls = TWO_PEER[a.domain]
     errors: list[str] = []
     if a.log_dir_in:
         sides = {p: list(records.load(Path(a.log_dir_in) / p)) if (Path(a.log_dir_in) / p).is_dir() else []
                  for p in peers}
     else:
-        base = _log_dir("crosscheck-tls", a.log_dir)
+        base = _log_dir(f"crosscheck-{a.domain}", a.log_dir)
         show = (lambda r: None) if a.quiet else (lambda r: print(_line(r), flush=True))
         sides = {}
         for p in peers:
-            res = runner.run_domain("tls", base / p, cases=",".join(crosscheck.tls_shared_cases()), peer=p,
-                                    on_record=show)
+            cases = ",".join(crosscheck.tls_shared_cases()) if a.domain == "tls" else None
+            res = runner.run_domain(a.domain, base / p, cases=cases, peer=p, on_record=show)
             sides[p] = res.records
             errors += [f"{p} peer: {e}" for e in res.errors]
         if a.junit:
-            report.junit(sides["go"] + sides["independent"], "crosscheck-tls", Path(a.junit), errors)
+            report.junit(sides[peers[0]] + sides[peers[1]], f"crosscheck-{a.domain}", Path(a.junit), errors)
     for e in errors:
         print("error: " + e, file=sys.stderr)
-    c = crosscheck.compare_sides(sides, controls=crosscheck.TLS_CONTROLS)
+    c = crosscheck.compare_sides(sides, controls=controls)
     for line in crosscheck.lines(c):
         print(line)
     return 0 if c.ok and not errors else 1
 
 
 def cmd_crosscheck(a) -> int:
-    if a.domain == "tls":
-        return _crosscheck_tls(a)
+    if a.domain in TWO_PEER:
+        return _crosscheck_two_peers(a)
     if a.write_suite:
         print(f"wrote {crosscheck.write_gate(a.all)}")
         return 0
@@ -392,8 +396,9 @@ def parser() -> argparse.ArgumentParser:
     rp.set_defaults(func=cmd_replay)
 
     c = sub.add_parser("crosscheck", help="two independent fault peers must give the same outcome")
-    c.add_argument("domain", nargs="?", choices=("emrtd", "tls"), default="emrtd",
-                   help="emrtd (default): harness and independent chip; tls: Go and independent peer")
+    c.add_argument("domain", nargs="?", choices=("emrtd", "tls", "webauthn"), default="emrtd",
+                   help="emrtd (default): harness and independent chip; tls: Go and independent peer; "
+                        "webauthn: harness and independent (python-fido2) peer")
     c.add_argument("--all", action="store_true", help="eMRTD: every pair in the suites, not only the gate pairs")
     c.add_argument("--from", dest="log_dir_in", help="compare existing records instead of running")
     c.add_argument("--write-suite", action="store_true", help="write suites/crosscheck.json and stop")

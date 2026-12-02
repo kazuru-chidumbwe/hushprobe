@@ -148,14 +148,30 @@ def check_verify() -> list[Check]:
                       "run: make venv, then use .venv/bin/python3 -m hushprobe (or pip install jsonschema)")]
 
 
+def _fido2_check(py: Path) -> Check:
+    """python-fido2 builds the independent WebAuthn peer's responses; a venv made before it was pinned lacks it."""
+    version = None
+    if py.is_file():
+        try:
+            p = subprocess.run([str(py), "-c", "import importlib.metadata as m, fido2; print(m.version('fido2'))"],
+                               capture_output=True, text=True, timeout=60)
+            version = p.stdout.strip() if p.returncode == 0 else None
+        except (OSError, subprocess.TimeoutExpired):
+            version = None
+    return Check("python-fido2 (independent WebAuthn peer)", version is not None, version or "not importable",
+                 "run: bash scripts/bootstrap-webauthn.sh (webauthn/requirements.txt pins fido2)")
+
+
 def check_webauthn() -> list[Check]:
     out = _run(["java", "-version"])
     v = _version(out, r'version "(\d+)') if out else None
     java = Check("java 21 (WebAuthn Java drivers)", v is not None and v[0] >= 21,
                  out.splitlines()[0][:80] if out else "not found on PATH",
                  "webauthn/drivers/java builds for Java 21: install a JDK 21 or newer")
-    return [java, Check("WebAuthn peer venv", (VENDOR / "webauthn-venv" / "bin" / "python").is_file(),
+    py = VENDOR / "webauthn-venv" / "bin" / "python"
+    return [java, Check("WebAuthn peer venv", py.is_file(),
                   str(VENDOR / "webauthn-venv"), "run: bash scripts/bootstrap-webauthn.sh (after bootstrap-dotnet.sh)"),
+            _fido2_check(py),
             Check("Node.js (pinned)", (VENDOR / "node" / "bin" / "node").is_file(), str(VENDOR / "node"),
                   "run: bash scripts/bootstrap-webauthn.sh")]
 

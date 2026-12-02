@@ -403,7 +403,8 @@ def run_dir(tmp: Path, domain: str, rows: list[dict], **meta) -> Path:
              "peer": "go"}
     else:
         m = {"harness_commit": "5979241", "harness_dirty": False, "oracle_sha256": SHA_O,
-             "drivers": {"py_webauthn": "python3 driver.py"}}
+             "drivers": {"py_webauthn": "python3 driver.py"},
+             "peer": "harness", "peer_sha256": SHA_B}
     m.update(meta)
     (tmp / "RUN.json").write_text(json.dumps(m), encoding="utf-8")
     f = tmp / "results.jsonl"

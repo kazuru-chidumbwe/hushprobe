@@ -1,5 +1,6 @@
-"""The TLS two-peer check without toolchains: the Certificate-message parser of tls/independent/serve.py, the
-case lists of the runner and the independent peer, and ``hushprobe crosscheck tls`` on stored records.
+"""The TLS and WebAuthn two-peer checks without toolchains: the Certificate-message parser of
+tls/independent/serve.py, the case lists of the runners and the independent peers, and ``hushprobe crosscheck tls``
+and ``crosscheck webauthn`` on stored records.
 
     python3 -m unittest discover -s tests -v
 """
@@ -114,6 +115,21 @@ class CompareSidesTests(unittest.TestCase):
         self.assertIn("NOT DELIVERED  tls a-x T-EXP  go surfaced  independent not_applicable", out)
         self.assertEqual(out[-1], "crosscheck FAILED")
 
+    def test_a_control_refused_on_one_peer_only_differs(self):
+        def ctl(refused: bool) -> CaseRecord:
+            r = rec("a-x", "P-OK", "not_applicable")
+            r.observation = {"fired": False, "returned_error": refused}
+            return r
+        one = crosscheck.compare_sides({"go": [ctl(False)], "independent": [ctl(True)]},
+                                       controls=crosscheck.TLS_CONTROLS)
+        self.assertEqual(one.different, [("tls", "a-x", "P-OK", "not_applicable (accepted)",
+                                          "not_applicable (refused)")])
+        self.assertFalse(one.ok)
+        both = crosscheck.compare_sides({"go": [ctl(True)], "independent": [ctl(True)]},
+                                        controls=crosscheck.TLS_CONTROLS)
+        self.assertEqual(len(both.same), 1)       # a configuration that refuses every certificate refuses both
+        self.assertTrue(both.ok)
+
     def test_a_fault_case_not_delivered_on_both_peers_fails(self):
         c = crosscheck.compare_sides({"go": [rec("a-x", "T-EXP", "not_applicable")],
                                       "independent": [rec("a-x", "T-EXP", "not_applicable")]},
@@ -161,6 +177,51 @@ class CrosscheckCliTests(unittest.TestCase):
             self.write(Path(t) / "go", [("a-x", "T-EXP", "surfaced")])
             with redirect_stdout(io.StringIO()):
                 self.assertEqual(cli.main(["crosscheck", "tls", "--from", t]), 1)
+
+
+def literal(rel: str, name: str):
+    """A module-level literal, read without importing the module (the WebAuthn peers need their own venv)."""
+    import ast
+    tree = ast.parse((ROOT / rel).read_text(encoding="utf-8"))
+    node = next(n for n in tree.body if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == name)
+    return ast.literal_eval(node.value)
+
+
+class WebAuthnTwoPeerTests(unittest.TestCase):
+    def test_controls_and_cases_agree(self):
+        self.assertEqual(crosscheck.WEBAUTHN_CONTROLS, literal("webauthn/independent/authenticator.py", "CONTROLS"))
+        harness = literal("webauthn/authenticator.py", "CASES")
+        independent = literal("webauthn/independent/authenticator.py", "CASES")
+        self.assertEqual({c: cer for c, cer, _, _ in harness}, {c: cer for c, (cer, _) in independent.items()})
+        self.assertEqual({c for c, _, fault, _ in harness if fault is None}, crosscheck.WEBAUTHN_CONTROLS)
+
+    def write(self, d: Path, rows: list[tuple[str, str, str]]) -> None:
+        d.mkdir(parents=True)
+        (d / "RUN.json").write_text(json.dumps({"drivers": {"py_webauthn": "x"}}), encoding="utf-8")
+        with (d / "results.jsonl").open("w", encoding="utf-8") as f:
+            for case, outcome, fired in rows:
+                f.write(json.dumps({"library": "py_webauthn", "case": case, "outcome": outcome,
+                                    "observations": {"fired": fired}}) + "\n")
+
+    def test_from_stored_records(self):
+        with tempfile.TemporaryDirectory() as t:
+            rows = [("R-CHAL", "surfaced", True), ("A-OK", "not_applicable", False)]
+            self.write(Path(t) / "harness", rows)
+            self.write(Path(t) / "independent", rows)
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                code = cli.main(["crosscheck", "webauthn", "--from", t])
+        self.assertEqual(code, 0, buf.getvalue())
+        self.assertIn("pairs 2: same 2, different 0", buf.getvalue())
+
+    def test_a_fault_case_not_delivered_fails(self):
+        with tempfile.TemporaryDirectory() as t:
+            self.write(Path(t) / "harness", [("R-CHAL", "surfaced", True)])
+            self.write(Path(t) / "independent", [("R-CHAL", "not_applicable", False)])
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                self.assertEqual(cli.main(["crosscheck", "webauthn", "--from", t]), 1)
+        self.assertIn("NOT DELIVERED  webauthn py_webauthn R-CHAL", buf.getvalue())
 
 
 if __name__ == "__main__":

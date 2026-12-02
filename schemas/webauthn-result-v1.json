@@ -179,6 +179,16 @@
             },
             "peer_sha256": {
               "$ref": "#/$defs/sha256"
+            },
+            "peer": {
+              "enum": [
+                "independent"
+              ],
+              "description": "Written by the independent peer only"
+            },
+            "fido2": {
+              "type": "string",
+              "description": "python-fido2 version the independent peer used"
             }
           }
         },

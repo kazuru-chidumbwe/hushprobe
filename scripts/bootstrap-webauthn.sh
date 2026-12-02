@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Install and build the WebAuthn arm (fault peer and six relying-party library drivers):
-#   Python venv with webauthn/requirements.txt (hash-pinned; py_webauthn 3.0.1) -> ../_vendor/webauthn-venv
+#   Python venv with webauthn/requirements.txt (hash-pinned; py_webauthn 3.0.1, python-fido2 2.2.1 for the
+#   independent peer) -> ../_vendor/webauthn-venv
 #   Node.js 24.21.0 (checksum verified) -> ../_vendor/node; @simplewebauthn/server 14.0.3 from package-lock.json
 #   go-webauthn v0.18.2 (go.sum) -> bin/webauthn-go-driver
 #   java-webauthn-server 2.10.0 and webauthn4j-core 0.31.11.RELEASE (Maven) -> webauthn/drivers/java/target
