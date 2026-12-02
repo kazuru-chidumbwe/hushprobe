@@ -5,5 +5,6 @@
   "java-webauthn-server": "java -cp {ROOT}/webauthn/drivers/java/target/webauthn-drivers-1.0.0.jar:{ROOT}/webauthn/drivers/java/target/lib/* org.hushprobe.webauthn.YubicoDriver",
   "webauthn4j-nonstrict": "java -cp {ROOT}/webauthn/drivers/java/target/webauthn-drivers-1.0.0.jar:{ROOT}/webauthn/drivers/java/target/lib/* org.hushprobe.webauthn.Webauthn4jDriver nonstrict",
   "webauthn4j-strict": "java -cp {ROOT}/webauthn/drivers/java/target/webauthn-drivers-1.0.0.jar:{ROOT}/webauthn/drivers/java/target/lib/* org.hushprobe.webauthn.Webauthn4jDriver strict",
-  "fido2-net-lib": "{VENDOR}/dotnet/dotnet {ROOT}/webauthn/drivers/dotnet/out/Fido2Driver.dll"
+  "fido2-net-lib": "{VENDOR}/dotnet/dotnet {ROOT}/webauthn/drivers/dotnet/out/Fido2Driver.dll",
+  "fido2-net-lib@4.3.3": "{VENDOR}/dotnet/dotnet {ROOT}/webauthn/drivers/dotnet433/out/Fido2Driver433.dll"
 }

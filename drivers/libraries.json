@@ -12,7 +12,7 @@
     {"domain": "WebAuthn", "library": "go-webauthn", "language": "Go", "version": "v0.18.2", "interface": "CreateCredential, ValidateLogin", "driver": "webauthn/drivers/go"},
     {"domain": "WebAuthn", "library": "java-webauthn-server", "language": "Java", "version": "2.10.0", "interface": "finishRegistration, finishAssertion", "driver": "webauthn/drivers/java"},
     {"domain": "WebAuthn", "library": "webauthn4j", "language": "Java", "version": "0.31.11.RELEASE", "interface": "WebAuthnManager.verify", "note": "strict and non-strict managers", "driver": "webauthn/drivers/java"},
-    {"domain": "WebAuthn", "library": "fido2-net-lib", "language": "C#", "version": "4.2.0", "interface": "MakeNewCredentialAsync, MakeAssertionAsync", "driver": "webauthn/drivers/dotnet"},
+    {"domain": "WebAuthn", "library": "fido2-net-lib", "language": "C#", "version": "4.2.0, 4.3.3", "interface": "MakeNewCredentialAsync, MakeAssertionAsync", "driver": "webauthn/drivers/dotnet (4.2.0), webauthn/drivers/dotnet433 (4.3.3, same Program.cs)"},
     {"domain": "TLS", "library": "OpenSSL", "language": "C", "version": "system", "probe": "pkg-config --modversion openssl", "interface": "SSL_connect", "driver": "tls/drivers/c/openssl_driver.c"},
     {"domain": "TLS", "library": "GnuTLS", "language": "C", "version": "system", "probe": "pkg-config --modversion gnutls", "interface": "gnutls_handshake", "driver": "tls/drivers/c/gnutls_driver.c"},
     {"domain": "TLS", "library": "Mbed TLS", "language": "C", "version": "3.6.2, 3.6.8", "interface": "mbedtls_ssl_handshake", "driver": "tls/drivers/c/mbedtls_driver.c"},

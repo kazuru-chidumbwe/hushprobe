@@ -21,7 +21,8 @@ All three gmrtd versions, and v1.11.4 for the trusted-chip tests, build from one
 
 **WebAuthn relying parties** (`webauthn/drivers/`): py_webauthn 3.0.1, `@simplewebauthn/server` 14.0.3,
 go-webauthn v0.18.2, java-webauthn-server 2.10.0, webauthn4j 0.31.11 (strict and non-strict manager) and
-fido2-net-lib 4.2.0. The fault peer is a software authenticator (`webauthn/authenticator.py`) that violates one
+fido2-net-lib 4.2.0 and 4.3.3 (arm `fido2-net-lib@4.3.3`, the same driver built against the later release). The
+fault peer is a software authenticator (`webauthn/authenticator.py`) that violates one
 verification step per case ([fault list](../webauthn/FAULTS.md)).
 
 **TLS clients** (`tls/drivers/`): nine client libraries in 23 caller configurations (`tls/arms.json`), in C, C#,

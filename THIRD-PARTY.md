@@ -43,7 +43,7 @@ are the Debian 13 packages, whose sources Debian publishes.
 | [go-webauthn](https://github.com/go-webauthn/webauthn) | v0.18.2 | BSD-3-Clause | Go modules (`webauthn/drivers/go/go.mod`) |
 | [java-webauthn-server](https://github.com/Yubico/java-webauthn-server) | 2.10.0 | BSD-2-Clause | Maven (`webauthn/drivers/java/pom.xml`) |
 | [webauthn4j](https://github.com/webauthn4j/webauthn4j) | 0.31.11 | Apache-2.0 | Maven (`webauthn/drivers/java/pom.xml`) |
-| [fido2-net-lib](https://github.com/passwordless-lib/fido2-net-lib) (Fido2) | 4.2.0 | MIT | NuGet (`webauthn/drivers/dotnet`) |
+| [fido2-net-lib](https://github.com/passwordless-lib/fido2-net-lib) (Fido2) | 4.2.0, 4.3.3 | MIT | NuGet (`webauthn/drivers/dotnet`, `webauthn/drivers/dotnet433`) |
 
 ## Libraries under test (TLS clients)
 

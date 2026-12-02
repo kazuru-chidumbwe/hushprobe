@@ -51,6 +51,9 @@ webauthn/drivers/node/node_modules/
 webauthn/drivers/dotnet/bin/
 webauthn/drivers/dotnet/obj/
 webauthn/drivers/dotnet/out/
+webauthn/drivers/dotnet433/bin/
+webauthn/drivers/dotnet433/obj/
+webauthn/drivers/dotnet433/out/
 
 
 

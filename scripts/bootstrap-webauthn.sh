@@ -5,7 +5,8 @@
 #   Node.js 24.21.0 (checksum verified) -> ../_vendor/node; @simplewebauthn/server 14.0.3 from package-lock.json
 #   go-webauthn v0.18.2 (go.sum) -> bin/webauthn-go-driver
 #   java-webauthn-server 2.10.0 and webauthn4j-core 0.31.11.RELEASE (Maven) -> webauthn/drivers/java/target
-#   Fido2 4.2.0 (NuGet, packages.lock.json) -> webauthn/drivers/dotnet/out (needs bootstrap-dotnet.sh first)
+#   Fido2 4.2.0 and 4.3.3 (NuGet, packages.lock.json) -> webauthn/drivers/dotnet/out and dotnet433/out
+#   (needs bootstrap-dotnet.sh first)
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -56,5 +57,7 @@ echo "==> Fido2"
 # shellcheck disable=SC1091
 source "$VENDOR_DIR/dotnet.env"
 (cd "$ROOT/webauthn/drivers/dotnet" && dotnet build -c Release -p:RestoreLockedMode=true -o out --nologo -v q > /dev/null)
+# the same driver against a second release (arm fido2-net-lib@4.3.3)
+(cd "$ROOT/webauthn/drivers/dotnet433" && dotnet build -c Release -p:RestoreLockedMode=true -o out --nologo -v q > /dev/null)
 
 echo "webauthn ready: python, node $NODE_VERSION, go, java and .NET drivers built"
