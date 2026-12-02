@@ -221,6 +221,10 @@ fn run() -> i32 {
             let chip_pid = vpcd.chip.id();
             let cell = Arc::new(Mutex::new(Some(vpcd)));
             let c2 = cell.clone();
+            // Set when the call limit is reached: the library thread's next exchange then fails at once, without
+            // taking the link or trace locks, so a retry loop cannot keep the driver waiting for them.
+            let stop = Arc::new(std::sync::atomic::AtomicBool::new(false));
+            let s2 = stop.clone();
             let options = ReadOptions {
                 access_key: AccessKey::Mrz {
                     document_number: mrz["document_number"].as_str().unwrap_or("").into(),
@@ -237,6 +241,9 @@ fn run() -> i32 {
             let (tx, rx) = std::sync::mpsc::channel();
             std::thread::spawn(move || {
                 let card = CallbackSmartcard::new(move |capdu: &[u8]| {
+                    if s2.load(std::sync::atomic::Ordering::SeqCst) {
+                        return None;
+                    }
                     c2.lock().unwrap_or_else(|e| e.into_inner()).as_mut()?.transceive(capdu)
                 });
                 let mut boxed: Box<dyn Smartcard> = Box::new(card);
@@ -259,7 +266,10 @@ fn run() -> i32 {
             match rx.recv_timeout(CALL_LIMIT) {
                 Ok(Ok(auth)) => authentication = auth,
                 Ok(Err(e)) => read_err = e,
-                Err(_) => hang = true,
+                Err(_) => {
+                    hang = true;
+                    stop.store(true, std::sync::atomic::Ordering::SeqCst);
+                }
             }
             // Power the card off and close the link as on a normal end, so the chip writes its fault report.
             // After a hang the library thread finds the link gone on its next exchange; the process ends below.
