@@ -20,5 +20,8 @@ Open: dmrtd [#51](https://github.com/ZeroPass/dmrtd/issues/51) and [#52](https:/
 [#3](https://github.com/chamnan/emrtd-dotnet/issues/3) (fix proposed in [#4](https://github.com/chamnan/emrtd-dotnet/pull/4)), passauf [#18](https://github.com/aveao/passauf/pull/18)
 and [#19](https://github.com/aveao/passauf/pull/19), NFCPassportReader [#285](https://github.com/AndyQ/NFCPassportReader/pull/285)
 (opt-ins to fail a read on Chip or Active Authentication failure; `NFCPR_VERSION=3.0.1-optin` builds it),
-py_webauthn [#289](https://github.com/duo-labs/py_webauthn/issues/289) and [#294](https://github.com/duo-labs/py_webauthn/issues/294), and java-webauthn-server
-[#526](https://github.com/Yubico/java-webauthn-server/issues/526).
+py_webauthn [#289](https://github.com/duo-labs/py_webauthn/issues/289) and [#294](https://github.com/duo-labs/py_webauthn/issues/294), java-webauthn-server
+[#526](https://github.com/Yubico/java-webauthn-server/issues/526), SimpleWebAuthn discussion
+[#815](https://github.com/MasterKale/SimpleWebAuthn/discussions/815) (now tracked in
+[#825](https://github.com/MasterKale/SimpleWebAuthn/issues/825)), and a comment on GnuTLS
+[#808](https://gitlab.com/gnutls/gnutls/-/issues/808).

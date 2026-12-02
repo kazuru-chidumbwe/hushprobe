@@ -98,13 +98,22 @@ class TestSuites(unittest.TestCase):
         outcomes = {o.value for o in Outcome}
         suites = sorted((ROOT / "suites").glob("*.json"))
         self.assertTrue(suites)
+        sys.path.insert(0, str(ROOT))
+        from hushprobe.catalogue import domain_cells
+        cases = {d: set(domain_cells(d).values()) for d in ("webauthn", "tls")}
         for suite in suites:
             spec = json.loads(suite.read_text(encoding="utf-8"))
+            domain = spec.get("domain", "emrtd")
             keys = set()
             for e in spec["entries"]:
                 with self.subTest(suite=suite.name, scenario=e["scenario_id"]):
+                    if domain != "emrtd":
+                        # WebAuthn and TLS entries name a case the fault peer can deliver: "webauthn:CASE", "tls:CASE"
+                        self.assertEqual(e["domain"], domain)
+                        self.assertEqual(e["profile"], f"{domain}:{e['test_case']}")
+                        self.assertIn(e["profile"], cases[domain])
                     # real-chip profiles carry a real MRZ and are generated on the run host only (.gitignore)
-                    if not e["profile"].startswith("profiles/real/local/"):
+                    elif not e["profile"].startswith("profiles/real/local/"):
                         self.assertTrue((ROOT / e["profile"]).is_file())
                     want = e["expect_outcome"]
                     for o in want if isinstance(want, list) else [want]:
