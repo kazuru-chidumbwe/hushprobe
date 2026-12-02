@@ -22,7 +22,7 @@ Include positive controls: a case with no fault must succeed on every arm, or th
 
 The peer plays the other side of the protocol and fails exactly one step per case. It must also write a delivery
 report, because `fired` is decided from evidence that the fault reached the library, never assumed. A case whose
-fault was not delivered is `not_applicable` and is never scored.
+fault was not delivered is `not_applicable` and is never counted as `surfaced`, `status_only` or `silent`.
 
 | Domain | Peer | Delivery evidence |
 | --- | --- | --- |

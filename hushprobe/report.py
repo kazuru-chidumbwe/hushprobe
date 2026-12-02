@@ -53,11 +53,11 @@ def junit(records: list[CaseRecord], suite_id: str, path: Path, errors: list[str
                      ("fault", r.fault), ("record", r.source)):
             ET.SubElement(props, "property", name=k, value=str(v))
         if r in failures:
-            want = " or ".join(r.expected or []) or "a scored outcome"
+            want = " or ".join(r.expected or []) or "surfaced, status_only or silent"
             f = ET.SubElement(tc, "failure", message=f"expected {want}, got {r.outcome}", type=r.outcome)
             f.text = _why(r)
         elif r in skipped:
-            ET.SubElement(tc, "skipped", message="not_applicable: the peer did not deliver the failure, so nothing is scored")
+            ET.SubElement(tc, "skipped", message="not_applicable: the peer did not deliver the failure, so the run says nothing about the library")
         out = ET.SubElement(tc, "system-out")
         out.text = f"{r.outcome}: {_why(r)}"
     for i, e in enumerate(errors):

@@ -89,7 +89,7 @@ Entry fields:
   run's recorded gmrtd commit picks the value.
 
 A positive control or a no-injection control expects `not_applicable` (nothing was injected, so nothing is
-scored), usually with `expect_observation` to pin what must have happened instead. After every eMRTD suite,
+counted), usually with `expect_observation` to pin what must have happened instead. After every eMRTD suite,
 `classifier/verify_manifest.py` compares each record with its entry and fails the run on any difference in the
 outcome or a pinned observation.
 

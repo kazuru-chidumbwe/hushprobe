@@ -116,7 +116,7 @@ library recorded about the step), `returned_error` (the call returned an error o
 returned field reports the failure). The oracle turns them into one outcome, checking the rules in this order:
 
 1. `invalid`: the library recorded the step as both failed and successful.
-2. `not_applicable`: the failure was not delivered. Such a run is never scored.
+2. `not_applicable`: the failure was not delivered. Such a run is never counted as `surfaced`, `status_only` or `silent`.
 3. `surfaced`: an error reached the caller.
 4. `status_only`: the call succeeded, and only a returned field reports the failure; the caller must read it.
 5. `silent`: the call succeeded and nothing the caller can see records the failure.

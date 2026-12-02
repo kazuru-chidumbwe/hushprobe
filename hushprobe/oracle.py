@@ -35,9 +35,9 @@ class Rule:
 
 RULES: tuple[Rule, ...] = (
     Rule(Outcome.INVALID, lambda o: o.failed and o.succeeded,
-         "the library recorded the same step as both failed and passed, so the run cannot be scored"),
+         "the library recorded the same step as both failed and passed, so the run cannot be counted as surfaced, status-only or silent"),
     Rule(Outcome.NOT_APPLICABLE, lambda o: not o.fired,
-         "the peer did not deliver the failure, so nothing the library did is scored"),
+         "the peer did not deliver the failure, so nothing the library did is counted"),
     Rule(Outcome.SURFACED, lambda o: o.returned_error,
          "the failure was delivered and the call returned an error to the application"),
     Rule(Outcome.STATUS_ONLY, lambda o: o.status_signal,

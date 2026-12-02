@@ -21,7 +21,7 @@ from hushprobe import paths   # also puts the repository root on sys.path, for c
 from hushprobe import records
 from hushprobe.oracle import FIELDS, Observation, decide
 
-NOT_SCORED = {"driver_failed", "run_error"}
+INCOMPLETE = {"driver_failed", "run_error"}
 RUN_SCHEMA = paths.ROOT / "schemas" / "run-artifact-v1.json"
 
 
@@ -38,7 +38,7 @@ class Validation:
 
 def _record_problems(r: records.CaseRecord) -> Iterator[str]:
     where = r.source
-    if r.outcome in NOT_SCORED:
+    if r.outcome in INCOMPLETE:
         yield f"{where}: the run did not complete ({r.outcome})"
         return
     missing = [f for f in FIELDS if f not in r.observation]

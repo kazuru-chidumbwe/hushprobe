@@ -113,7 +113,7 @@ The outcome is decided in this order:
 | `status_only` | the call succeeded; the failure is only in a status field |
 | `silent` | the call succeeded and nothing the caller can see records the failure |
 
-A failure that was not delivered is never scored. The same rule is implemented in Python (`classifier/`), Go, Java,
+A run whose failure was not delivered gets `not_applicable`, so it is never counted as `surfaced`, `status_only` or `silent`. The same rule is implemented in Python (`classifier/`), Go, Java,
 C# and Dart (`drivers/`), and every implementation is checked against the shared vectors in
 `testdata/observability-vectors.json`.
 
