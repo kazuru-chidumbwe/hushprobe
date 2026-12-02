@@ -20,7 +20,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     openjdk-21-jdk-headless maven \
     python3 python3-venv python3-dev python3-setuptools python3-pip \
     autoconf automake libtool pkg-config libssl-dev swig gengetopt help2man build-essential \
-    cmake libgnutls28-dev \
+    cmake libgnutls28-dev graphviz \
     && rm -rf /var/lib/apt/lists/*
 
 ARG GO_VERSION=1.26.10
