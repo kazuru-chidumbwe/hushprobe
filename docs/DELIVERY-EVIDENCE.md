@@ -77,6 +77,21 @@ the wrong key. The positive controls (`P-OK`, `P-WILD`) never fire.
 `returned_error` and in the server's handshake error). A `T-REV` run whose client never asks for a staple is
 `not_applicable`, because no client is obliged to ask.
 
+## TLS: independent server (`tls/independent`, `tls/run.py --peer independent`)
+
+The certificates are made by the OpenSSL command line and served through Python's `ssl` module, so this peer shares
+no code with the Go peer. OpenSSL's message callback hands the server every handshake message it writes; the
+Certificate message is parsed (TLS 1.2 and TLS 1.3 layouts) and its certificates are hashed. `fired` is true only
+when they are, byte for byte, the case's chain. The positive controls never fire. `T-CV` and `T-REV` are not served.
+
+**Proves:** the client was sent exactly the faulty chain, read from the message itself rather than from a byte
+count.
+
+**Does not prove:** the same as the Go peer: that the client read the chain before it decided.
+
+**Cross-check:** `hushprobe crosscheck tls` runs every arm on the 17 cases both TLS peers serve and fails on any
+difference, so a defect in either peer's certificates or delivery shows as a disagreement, not as a library outcome.
+
 ## Limits shared by every peer
 
 - Every peer is emulated. A real chip, server or authenticator may answer differently around the injected step;

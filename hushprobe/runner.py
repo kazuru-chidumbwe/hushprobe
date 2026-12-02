@@ -289,8 +289,9 @@ def run_emrtd(suite: dict, entries: list[dict], log_dir: Path, n: Optional[int] 
 
 def run_domain(domain: str, log_dir: Path, only: Optional[str] = None, cases: Optional[str] = None,
                on_record: Callable[[records.CaseRecord], None] = lambda r: None,
-               timeout: Optional[float] = None, command: Optional[list[str]] = None) -> RunResult:
-    """WebAuthn or TLS: call the domain runner, then read its rows."""
+               timeout: Optional[float] = None, command: Optional[list[str]] = None,
+               peer: Optional[str] = None) -> RunResult:
+    """WebAuthn or TLS: call the domain runner, then read its rows. ``peer`` picks the TLS fault peer."""
     _source_env()
     log_dir.mkdir(parents=True, exist_ok=True)
     if domain == "webauthn":
@@ -304,6 +305,8 @@ def run_domain(domain: str, log_dir: Path, only: Optional[str] = None, cases: Op
             cmd += ["--case", cases]
     elif domain == "tls":
         cmd = [sys.executable, str(ROOT / "tls/run.py"), "--out", str(log_dir)]
+        if peer:
+            cmd += ["--peer", peer]
         if only:
             cmd += ["--arms", only]
         if cases:

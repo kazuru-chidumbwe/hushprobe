@@ -15,9 +15,25 @@ A TLS client library verifies the server's certificate chain and name on behalf 
 
 ## Fault peer
 
-`tls/peer` is a Go TLS server (`crypto/tls`, TLS 1.2 and 1.3) that accepts one connection, presents a chain that is correct except for one injected fault, and writes a delivery report. Certificates are generated deterministically by `tls/peer` (`gencerts`) from fixed seeds into `tls/pki/`; the reference name is `service.example.test` and every driver trusts only `tls/pki/root.pem`.
+`tls/peer` is a Go TLS server (`crypto/tls`, TLS 1.2 and 1.3) that accepts one connection, presents a chain that is correct except for one injected fault, and writes a delivery report. `tls/peer gencerts` makes the certificates with fresh keys at the start of each run, in the run directory (`<out>/pki`); `MANIFEST.json` there holds the SHA-256 of every certificate, and `RUN.json` records the manifest's SHA-256. The reference name is `service.example.test`, and every driver trusts only that run's `pki/root.pem`.
 
 The report names the fault, the SHA-256 of each DER certificate sent, whether the client's ClientHello carried `status_request`, whether a staple was sent, the number of bytes written after the certificate was selected, the server's handshake error, and whether the application exchange (`ping` / `pong`) completed. **`fired`** is true when the certificate was selected and at least as many bytes as the DER chain were written after selection (the Certificate message left the server); for T-REV it additionally requires that the staple was sent, which needs a client that asked for it; for T-CV it additionally requires that the CertificateVerify was produced by the wrong key (the peer's signer records each signature it made).
+
+## Independent peer and the two-peer check
+
+`tls/independent` is a second fault peer that shares no code with the Go peer. `gencerts.py` makes the same chains
+with the OpenSSL command line (`openssl genpkey`, `req` and `ca`, OpenSSL 3.0 or later): ECDSA P-256 keys, SHA-256
+signatures, the same names, validity and extensions, and the same one fault per case. `serve.py` serves one
+connection through Python's `ssl` module, that is, through OpenSSL, and answers `ping` with `pong` as the Go peer
+does. Its delivery evidence comes from the handshake: OpenSSL's message callback hands over the Certificate message
+the server wrote, and `fired` is true only when the certificates in it are, byte for byte, the case's chain. It
+serves every case except `T-CV` (OpenSSL will not serve a leaf with a key that does not match it) and `T-REV`
+(Python's `ssl` module cannot staple an OCSP response). `tls/independent/test_independent.py` checks that each case
+differs from `P-OK` in exactly its fault and that delivery is read from the message the client received.
+
+`tls/run.py --peer independent` runs the arms against it. `hushprobe crosscheck tls` runs every arm on the 17 cases
+both peers serve, once against each, and fails if any arm gets a different outcome from the two; CI runs it in the
+image on every push.
 
 ## Faults (one per run)
 
@@ -110,4 +126,4 @@ on every push.
 
 ## Limits
 
-Revocation by CRL or OCSP fetch is not injected (no network responder). Trust stores are the test root only, so platform trust stores and their policies are not measured. One TLS stack (Go) plays the server.
+Revocation by CRL or OCSP fetch is not injected (no network responder). Trust stores are the test root only, so platform trust stores and their policies are not measured. Two TLS stacks play the server (Go, and OpenSSL through Python); `T-CV` and `T-REV` are served by the Go peer only.

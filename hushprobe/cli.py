@@ -6,7 +6,7 @@
   hushprobe run SUITE [options]             run a suite (eMRTD, webauthn or tls; by name or manifest path)
   hushprobe explain RECORD|LOGDIR           why each run got its outcome
   hushprobe replay RECORD                   rerun one case from its record and compare
-  hushprobe crosscheck [--all]              the two eMRTD fault peers must agree (self-check)
+  hushprobe crosscheck [tls] [--all]        two independent fault peers must agree (self-check)
   hushprobe report LOGDIR --junit F --sarif F
   hushprobe validate RECORD|LOGDIR          check records and manifests without running anything
   hushprobe generate --cells PATTERN [--arms PATTERN] --suite-id ID --out FILE
@@ -228,7 +228,34 @@ def cmd_replay(a) -> int:
     return 0 if rp.same and not rp.errors else 1
 
 
+def _crosscheck_tls(a) -> int:
+    peers = ("go", "independent")
+    errors: list[str] = []
+    if a.log_dir_in:
+        sides = {p: list(records.load(Path(a.log_dir_in) / p)) if (Path(a.log_dir_in) / p).is_dir() else []
+                 for p in peers}
+    else:
+        base = _log_dir("crosscheck-tls", a.log_dir)
+        show = (lambda r: None) if a.quiet else (lambda r: print(_line(r), flush=True))
+        sides = {}
+        for p in peers:
+            res = runner.run_domain("tls", base / p, cases=",".join(crosscheck.tls_shared_cases()), peer=p,
+                                    on_record=show)
+            sides[p] = res.records
+            errors += [f"{p} peer: {e}" for e in res.errors]
+        if a.junit:
+            report.junit(sides["go"] + sides["independent"], "crosscheck-tls", Path(a.junit), errors)
+    for e in errors:
+        print("error: " + e, file=sys.stderr)
+    c = crosscheck.compare_sides(sides)
+    for line in crosscheck.lines(c):
+        print(line)
+    return 0 if c.ok and not errors else 1
+
+
 def cmd_crosscheck(a) -> int:
+    if a.domain == "tls":
+        return _crosscheck_tls(a)
     if a.write_suite:
         print(f"wrote {crosscheck.write_gate(a.all)}")
         return 0
@@ -364,8 +391,10 @@ def parser() -> argparse.ArgumentParser:
     rp.add_argument("--log-dir")
     rp.set_defaults(func=cmd_replay)
 
-    c = sub.add_parser("crosscheck", help="the two eMRTD fault peers must give the same outcome")
-    c.add_argument("--all", action="store_true", help="every pair in the suites, not only the gate pairs")
+    c = sub.add_parser("crosscheck", help="two independent fault peers must give the same outcome")
+    c.add_argument("domain", nargs="?", choices=("emrtd", "tls"), default="emrtd",
+                   help="emrtd (default): harness and independent chip; tls: Go and independent peer")
+    c.add_argument("--all", action="store_true", help="eMRTD: every pair in the suites, not only the gate pairs")
     c.add_argument("--from", dest="log_dir_in", help="compare existing records instead of running")
     c.add_argument("--write-suite", action="store_true", help="write suites/crosscheck.json and stop")
     c.add_argument("--junit")

@@ -66,5 +66,7 @@ image was built without `--build-arg HARNESS_COMMIT=$(git rev-parse HEAD)`.
 | `crosscheck NOT RUN: a fault peer is unavailable` (exit 3) | The independent chip (vsmartcard and OpenPACE) or a driver is not built | `hushprobe doctor --component independent`, then `make vsmartcard` |
 | `unavailable independent peer: no run record from it` | The compared records hold no run on one chip | Run `hushprobe crosscheck` without `--from`, or point `--from` at a log directory with both |
 | `hushprobe crosscheck` fails | An arm gives different outcomes for the same failure on the two eMRTD chips | A defect in one of the chips or in a driver; compare the two records with `hushprobe explain` |
+| `hushprobe crosscheck tls` fails | An arm gives different outcomes for the same case from the Go and the independent TLS peer | Compare `<log-dir>/go` and `<log-dir>/independent` with `hushprobe explain --case`; check `sent_chain_sha256` against `chain_sha256` in the independent peer's report |
+| `the independent peer does not serve T-CV, T-REV` | `tls/run.py --peer independent` was given a case only the Go peer serves | Leave out `T-CV` and `T-REV`, or use the Go peer |
 | `make test` fails on the vectors | One of the six oracle implementations disagrees with `testdata/observability-vectors.json` | Fix that implementation; every record it writes is suspect until it passes |
 | iOS suite does not run | The NFCPassportReader driver needs macOS with Xcode and the iOS Simulator | Run it on macOS, or through `.github/workflows/ios.yml` |

@@ -66,12 +66,13 @@ test-rust:
 	cd drivers/rust && cargo build --release --locked -q
 	drivers/rust/target/release/passauf_read -check-vectors testdata/observability-vectors.json
 
-# The WebAuthn and TLS fault peers: every case carries exactly its one fault, and the delivery report says
-# fired only when it reached the library (needs the venv from scripts/bootstrap-webauthn.sh).
+# The WebAuthn and TLS fault peers (TLS: the Go peer and the independent OpenSSL peer): every case carries exactly
+# its one fault, and the delivery report says fired only when it reached the library (needs the venv from scripts/bootstrap-webauthn.sh).
 WEBAUTHN_PY ?= ../_vendor/webauthn-venv/bin/python
 test-peers:
 	cd tls/peer && go vet ./... && go test ./...
 	$(WEBAUTHN_PY) webauthn/test_authenticator.py
+	$(WEBAUTHN_PY) -m unittest tls/independent/test_independent.py
 
 test: test-go test-python test-java test-dotnet test-dart test-rust test-peers
 

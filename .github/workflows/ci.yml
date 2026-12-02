@@ -8,7 +8,8 @@ name: ci
 # lint:            ruff (rules in pyproject.toml) and gofmt
 # vulnerabilities: govulncheck on every Go module (gmrtd at each pin) and pip-audit on the Python requirements
 # container:       on every push and pull request, build the image, run make test in it (fault peer tests
-#                  included), run the WebAuthn and TLS suites against their expectations, and run the repository's
+#                  included), run the WebAuthn and TLS suites against their expectations, the TLS two-peer
+#                  crosscheck gate (Go peer and independent OpenSSL peer), and run the repository's
 #                  own action (action.yml) on the image; on a version tag or
 #                  manual dispatch also write its SBOM; on a version tag, publish it to ghcr.io with provenance and
 #                  SBOM attestations
@@ -252,6 +253,12 @@ jobs:
             --log-dir /out/tls --junit /out/tls.xml
           docker run --rm -v "$PWD/out:/out" hushprobe:ci hushprobe validate /out/webauthn
           docker run --rm -v "$PWD/out:/out" hushprobe:ci hushprobe validate /out/tls
+      - name: TLS two-peer crosscheck gate in the image (Go peer and the independent OpenSSL peer)
+        run: |
+          docker run --rm -v "$PWD/out:/out" hushprobe:ci hushprobe crosscheck tls --quiet \
+            --log-dir /out/crosscheck-tls --junit /out/crosscheck-tls.xml
+          docker run --rm -v "$PWD/out:/out" hushprobe:ci hushprobe validate /out/crosscheck-tls/go
+          docker run --rm -v "$PWD/out:/out" hushprobe:ci hushprobe validate /out/crosscheck-tls/independent
       - name: The repository's own action, on the image just built
         uses: ./
         with:

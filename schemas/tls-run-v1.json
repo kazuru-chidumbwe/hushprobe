@@ -3,21 +3,94 @@
   "$id": "https://github.com/kazuru-chidumbwe/hushprobe/schemas/tls-run-v1.json",
   "title": "RUN.json of a TLS run directory (v1), written by tls/run.py",
   "type": "object",
-  "required": ["harness_commit", "harness_dirty", "started_utc", "finished_utc", "oracle_sha256", "arms", "cases",
-               "passes", "pki_manifest_sha256", "binaries", "expectations", "expectations_sha256"],
+  "required": [
+    "harness_commit",
+    "harness_dirty",
+    "started_utc",
+    "finished_utc",
+    "oracle_sha256",
+    "arms",
+    "cases",
+    "passes",
+    "pki_manifest_sha256",
+    "binaries",
+    "expectations",
+    "expectations_sha256",
+    "peer"
+  ],
   "properties": {
-    "harness_commit": {"type": "string", "pattern": "^[0-9a-f]{7,40}$"},
-    "harness_dirty": {"type": "boolean"},
-    "started_utc": {"type": "string"},
-    "finished_utc": {"type": "string"},
-    "oracle_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-    "arms": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
-    "cases": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
-    "passes": {"type": "integer", "minimum": 1},
-    "host": {"type": "string"},
-    "pki_manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-    "binaries": {"type": "object", "additionalProperties": {"type": "string", "pattern": "^[0-9a-f]{64}$"}},
-    "expectations": {"type": "string"},
-    "expectations_sha256": {"type": "string", "pattern": "^([0-9a-f]{64})?$"}
+    "harness_commit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "harness_dirty": {
+      "type": "boolean"
+    },
+    "started_utc": {
+      "type": "string"
+    },
+    "finished_utc": {
+      "type": "string"
+    },
+    "oracle_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "arms": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "passes": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "host": {
+      "type": "string"
+    },
+    "pki_manifest_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "binaries": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
+    },
+    "expectations": {
+      "type": "string"
+    },
+    "expectations_sha256": {
+      "type": "string",
+      "pattern": "^([0-9a-f]{64})?$"
+    },
+    "peer": {
+      "enum": [
+        "go",
+        "independent"
+      ],
+      "description": "The fault peer: tls/peer (Go) or tls/independent (OpenSSL)"
+    },
+    "peer_sources": {
+      "type": "object",
+      "description": "SHA-256 of the independent peer's sources (empty for the Go peer, whose binary is in binaries)",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
+    }
   }
 }

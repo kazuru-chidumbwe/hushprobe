@@ -92,7 +92,7 @@ is missing and the command that installs it. The iOS driver needs macOS with Xco
 | `hushprobe run SUITE` | Runs an eMRTD suite (by name or manifest path), or `webauthn`, or `tls`; options `--library`, `--arm`, `--case`, `--junit`, `--sarif`, `--expect`, `--record-expectations`, and `--source gmrtd=PATH` to run against your own gmrtd checkout |
 | `hushprobe explain RECORD\|LOGDIR` | Shows which observation decided each outcome and what the library returned |
 | `hushprobe replay RECORD` | Reruns one case from its record and compares the outcome |
-| `hushprobe crosscheck [--all]` | Runs the same faults on both eMRTD peers; fails on any difference (a self-check of the harness) |
+| `hushprobe crosscheck [tls] [--all]` | Runs the same faults on both eMRTD peers, or on both TLS peers; fails on any difference (a self-check of the harness) |
 | `hushprobe report LOGDIR --junit F --sarif F` | JUnit XML or SARIF 2.1.0 from an existing log directory |
 | `hushprobe validate RECORD\|LOGDIR` | Checks records without running anything: JSON Schema, stored outcome against the oracle, and the manifest's hashes and expected outcomes |
 

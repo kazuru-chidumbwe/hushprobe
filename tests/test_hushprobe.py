@@ -382,7 +382,8 @@ def run_dir(tmp: Path, domain: str, rows: list[dict], **meta) -> Path:
     if domain == "tls":
         m = {"harness_commit": "5979241", "harness_dirty": False, "started_utc": "s", "finished_utc": "f",
              "oracle_sha256": SHA_O, "arms": ["openssl-strict"], "cases": ["T-EXP"], "passes": 1,
-             "pki_manifest_sha256": SHA_B, "binaries": {}, "expectations": "", "expectations_sha256": ""}
+             "pki_manifest_sha256": SHA_B, "binaries": {}, "expectations": "", "expectations_sha256": "",
+             "peer": "go"}
     else:
         m = {"harness_commit": "5979241", "harness_dirty": False, "oracle_sha256": SHA_O,
              "drivers": {"py_webauthn": "python3 driver.py"}}

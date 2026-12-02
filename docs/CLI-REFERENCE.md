@@ -124,16 +124,20 @@ path does not hold exactly one matching record.
 ## crosscheck
 
 ```
-hushprobe crosscheck [--all] [--from LOGDIR] [--write-suite] [--junit FILE] [--log-dir DIR] [--quiet]
+hushprobe crosscheck [emrtd|tls] [--all] [--from LOGDIR] [--write-suite] [--junit FILE] [--log-dir DIR] [--quiet]
 ```
 
-Runs the same failure at the same step on both eMRTD chips and fails if any arm gets different outcomes.
+`emrtd` (the default) runs the same failure at the same step on both eMRTD chips and fails if any arm gets
+different outcomes. `tls` runs every TLS arm on the 17 cases that both TLS peers serve (all but `T-CV` and `T-REV`),
+once against the Go peer and once against the independent OpenSSL peer, into `<log-dir>/go` and
+`<log-dir>/independent`, and fails if any (arm, case) gets different outcomes; with `--from LOGDIR` it compares the
+records in `LOGDIR/go` and `LOGDIR/independent`.
 
 | Option | Meaning |
 | --- | --- |
-| `--all` | Every pair in the suites, not only the gate pairs of `suites/crosscheck.json` |
+| `--all` | eMRTD: every pair in the suites, not only the gate pairs of `suites/crosscheck.json` |
 | `--from LOGDIR` | Compare records that already exist instead of running |
-| `--write-suite` | Write `suites/crosscheck.json` (with `--all`, `suites/crosscheck-all.json`) and stop |
+| `--write-suite` | eMRTD: write `suites/crosscheck.json` (with `--all`, `suites/crosscheck-all.json`) and stop |
 | `--junit FILE` | Write JUnit XML |
 | `--log-dir DIR` | Directory for the run records |
 | `--quiet` | No line per case |

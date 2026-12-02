@@ -16,7 +16,7 @@
 FROM debian:trixie@sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    ca-certificates curl git make unzip xz-utils bzip2 libicu76 \
+    ca-certificates openssl curl git make unzip xz-utils bzip2 libicu76 \
     openjdk-21-jdk-headless maven \
     python3 python3-venv python3-dev python3-setuptools python3-pip \
     autoconf automake libtool pkg-config libssl-dev swig gengetopt help2man build-essential \

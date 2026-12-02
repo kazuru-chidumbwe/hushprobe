@@ -2,6 +2,10 @@
 (classifier/observability.py), optional scoring against an expectations file.
 
   python3 tls/run.py --out DIR [--arms a,b] [--cases P-OK,P-WILD] [--passes 2] [--expectations FILE]
+                     [--peer go|independent]
+
+--peer independent serves the cases from tls/independent (certificates made by the OpenSSL command line,
+served through Python's ssl module) instead of the Go peer; it covers every case except T-CV and T-REV.
 
 Rows of results.jsonl follow schemas/tls-result-v1.json and RUN.json follows schemas/tls-run-v1.json;
 ``hushprobe validate`` checks both and derives the observations again with ``observe``.
@@ -26,6 +30,10 @@ from classifier.provenance import _git_head  # noqa: E402
 ORACLE_SHA256 = "d8124ef84d5a70f88e37a123679a9da51e9c9f2eb789d27e1d64f1a23b8a181c"
 CASES = ["P-OK", "P-WILD", "T-EXP", "T-NYV", "T-ROOT", "T-SELF", "T-SIG", "T-CAFALSE", "T-NOBC", "T-KU",
          "T-PATHLEN", "T-NC", "T-CRIT", "T-EKU", "T-HOST", "T-WILD", "T-CN", "T-CV", "T-REV"]
+# The independent peer (tls/independent) cannot sign with a key that does not match the leaf (T-CV) or staple
+# an OCSP response (T-REV); tls/independent/gencerts.py CASES is this list.
+INDEPENDENT_CASES = [c for c in CASES if c not in ("T-CV", "T-REV")]
+PEERS = ("go", "independent")
 REF = {"T-WILD": "a.service.example.test", "P-WILD": "wild.example.test"}
 DEFAULT_REF = "service.example.test"
 
@@ -53,10 +61,17 @@ def observe(drv: dict, report: dict) -> dict:
     }
 
 
-def run_one(arm: str, tmpl: str, case: str, pki: Path, rundir: Path, vendor: Path, tag: str) -> dict:
+def peer_command(peer: str) -> list[str]:
+    if peer == "independent":
+        return [sys.executable, str(ROOT / "tls/independent/serve.py")]
+    return [str(ROOT / "bin/tls/tlspeer"), "serve"]
+
+
+def run_one(arm: str, tmpl: str, case: str, pki: Path, rundir: Path, vendor: Path, tag: str,
+            peer_name: str = "go") -> dict:
     port = free_port()
     rep = rundir / "reports" / f"{tag}.json"
-    peer = subprocess.Popen([str(ROOT / "bin/tls/tlspeer"), "serve", "--pki", str(pki), "--fault", case,
+    peer = subprocess.Popen([*peer_command(peer_name), "--pki", str(pki), "--fault", case,
                              "--port", str(port), "--report", str(rep), "--wait", "90s"],
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     ready = peer.stdout.readline().strip()
@@ -106,6 +121,7 @@ def main() -> None:
     ap.add_argument("--passes", type=int, default=1)
     ap.add_argument("--expectations", default="")
     ap.add_argument("--vendor", default=str(ROOT.parent / "_vendor"))
+    ap.add_argument("--peer", choices=PEERS, default="go", help="fault peer (default: the Go peer)")
     a = ap.parse_args()
 
     oracle = sha256(ROOT / "classifier/observability.py")
@@ -113,11 +129,17 @@ def main() -> None:
         sys.exit(f"oracle file changed: {oracle}")
     arms = json.loads((ROOT / "tls/arms.json").read_text())
     sel_arms = a.arms.split(",") if a.arms else list(arms)
-    sel_cases = a.cases.split(",") if a.cases else CASES
+    covered = INDEPENDENT_CASES if a.peer == "independent" else CASES
+    sel_cases = a.cases.split(",") if a.cases else covered
+    if set(sel_cases) - set(covered):
+        sys.exit(f"the {a.peer} peer does not serve {', '.join(sorted(set(sel_cases) - set(covered)))}")
     out = Path(a.out)
     (out / "reports").mkdir(parents=True, exist_ok=True)
     pki = out / "pki"
-    subprocess.run([str(ROOT / "bin/tls/tlspeer"), "gencerts", "--out", str(pki)], check=True)
+    if a.peer == "independent":
+        subprocess.run([sys.executable, str(ROOT / "tls/independent/gencerts.py"), "--out", str(pki)], check=True)
+    else:
+        subprocess.run([str(ROOT / "bin/tls/tlspeer"), "gencerts", "--out", str(pki)], check=True)
 
     commit, dirty = _git_head(ROOT)  # HUSHPROBE_COMMIT in the image, which has no .git
     meta = {"harness_commit": commit, "harness_dirty": dirty,
@@ -125,6 +147,9 @@ def main() -> None:
             "arms": sel_arms, "cases": sel_cases, "passes": a.passes, "host": socket.gethostname(),
             "pki_manifest_sha256": sha256(pki / "MANIFEST.json"),
             "binaries": {p.name: sha256(p) for p in sorted((ROOT / "bin/tls").glob("*")) if p.is_file()},
+            "peer": a.peer,
+            "peer_sources": {p.name: sha256(p) for p in sorted((ROOT / "tls/independent").glob("*.py"))}
+            if a.peer == "independent" else {},
             "expectations": a.expectations, "expectations_sha256": sha256(Path(a.expectations)) if a.expectations else ""}
     total = a.passes * len(sel_arms) * len(sel_cases)
     n = 0
@@ -133,7 +158,7 @@ def main() -> None:
             for arm in sel_arms:
                 for case in sel_cases:
                     n += 1
-                    rec = run_one(arm, arms[arm], case, pki, out, Path(a.vendor), f"p{p}-{arm}-{case}")
+                    rec = run_one(arm, arms[arm], case, pki, out, Path(a.vendor), f"p{p}-{arm}-{case}", a.peer)
                     rec["pass"] = p
                     f.write(json.dumps(rec) + "\n")
                     f.flush()

@@ -1,4 +1,9 @@
-"""``hushprobe crosscheck``: the two eMRTD fault peers must lead to the same outcome.
+"""``hushprobe crosscheck``: two independent fault peers must lead to the same outcome.
+
+eMRTD (the default) and TLS have two fault peers each. For TLS, the Go peer (``tls/peer``, Go crypto/x509 and
+crypto/tls) and the independent peer (``tls/independent``, certificates from the OpenSSL command line, served
+through Python's ssl module) share no code; every arm runs the cases both serve (all but T-CV and T-REV) against
+each, and the outcomes are compared per (arm, case).
 
 The harness chip (``simulator/``) and the independent chip (vsmartcard with OpenPACE,
 ``tools/vsmartcard/``) share no code. When both inject the same failure at the same step, a library
@@ -13,6 +18,7 @@ word per pair of steps for every arm; ``--all`` uses every pair the suites conta
 
 from __future__ import annotations
 
+import ast
 import copy
 import json
 from collections import defaultdict
@@ -20,7 +26,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from hushprobe import catalogue
-from hushprobe.paths import SUITES
+from hushprobe.paths import ROOT, SUITES
 from hushprobe.records import CaseRecord
 
 STEP_PAIRS = {("PACE", "mse_set_at"): "mse", ("PACE", "general_authenticate"): "ga1",
@@ -69,8 +75,16 @@ def write_gate(all_pairs: bool = False) -> Path:
     return path
 
 
+def tls_shared_cases() -> list[str]:
+    """The cases both TLS peers serve: ``CASES`` of tls/independent/gencerts.py (a literal list)."""
+    tree = ast.parse((ROOT / "tls/independent/gencerts.py").read_text(encoding="utf-8"))
+    node = next(n for n in tree.body if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "CASES")
+    return list(ast.literal_eval(node.value))
+
+
 @dataclass
 class Comparison:
+    peers: tuple[str, str] = ("harness", "independent")
     same: list[tuple] = field(default_factory=list)
     different: list[tuple] = field(default_factory=list)
     one_sided_na: list[tuple] = field(default_factory=list)     # not applicable on one peer only
@@ -114,16 +128,41 @@ def compare(records: list[CaseRecord]) -> Comparison:
     return c
 
 
+def compare_sides(sides_in: dict[str, list[CaseRecord]]) -> Comparison:
+    """WebAuthn or TLS: records of the same (arm, case) from two peers, keyed by peer name."""
+    a, b = list(sides_in)
+    c = Comparison(peers=(a, b))
+    sides: dict[tuple, dict[str, CaseRecord]] = defaultdict(dict)
+    for peer, recs in sides_in.items():
+        for r in recs:
+            sides[(r.domain, r.arm, r.case)][peer] = r
+    c.unavailable = [p for p in (a, b) if not sides_in[p]]
+    for key, v in sorted(sides.items()):
+        if len(v) != 2:
+            c.unpaired.append("/".join(key))
+            continue
+        x, y = v[a].outcome, v[b].outcome
+        row = (*key, x, y)
+        if x == y:
+            c.same.append(row)
+        elif "not_applicable" in (x, y):
+            c.one_sided_na.append(row)
+        else:
+            c.different.append(row)
+    return c
+
+
 def lines(c: Comparison):
     n = c.pairs
+    a, b = c.peers
     for p in c.unavailable:
         yield f"unavailable {p} peer: no run record from it"
     yield f"pairs {n}: same {len(c.same)}, different {len(c.different)}, " \
           f"not applicable on one peer {len(c.one_sided_na)}, unpaired {len(c.unpaired)}"
     for row in c.different:
-        yield "DIFFERENT  " + " ".join(row[:5]) + f"  harness {row[5]}  independent {row[6]}"
+        yield "DIFFERENT  " + " ".join(row[:-2]) + f"  {a} {row[-2]}  {b} {row[-1]}"
     for row in c.one_sided_na:
-        yield "one-sided  " + " ".join(row[:5]) + f"  harness {row[5]}  independent {row[6]}"
+        yield "one-sided  " + " ".join(row[:-2]) + f"  {a} {row[-2]}  {b} {row[-1]}"
     for u in c.unpaired:
         yield "unpaired   " + u
     yield "crosscheck " + ("PASSED" if c.ok else "FAILED")
