@@ -61,7 +61,7 @@ Each driver connects to `127.0.0.1:<port>` with the reference name as SNI and ve
 | Mbed TLS (C) | 3.6.2, 3.6.8 | `mbedtls-required` | `MBEDTLS_SSL_VERIFY_REQUIRED`, `mbedtls_ssl_set_hostname` |
 | | | `mbedtls-nohost` | `MBEDTLS_SSL_VERIFY_REQUIRED`, no `mbedtls_ssl_set_hostname` |
 | | | `mbedtls-optional` | `MBEDTLS_SSL_VERIFY_OPTIONAL`, `mbedtls_ssl_set_hostname`, caller reads `mbedtls_ssl_get_verify_result` |
-| Go crypto/tls | Go 1.26.5 | `go-default` | `tls.Config{ServerName, RootCAs}` |
+| Go crypto/tls | Go 1.26.11 | `go-default` | `tls.Config{ServerName, RootCAs}` |
 | | | `go-skipverify` | `InsecureSkipVerify: true` |
 | JSSE (Java) | OpenJDK 21.0.12 | `jsse-https` | `SSLSocket`, `SSLParameters.setEndpointIdentificationAlgorithm("HTTPS")` |
 | | | `jsse-socket` | `SSLSocket` with the factory defaults (no endpoint identification) |
