@@ -113,7 +113,7 @@ delivery evidence, provenance), which `explain`, `replay`, `report` and `crossch
 | `tools/vsmartcard/` | Independent chip |
 | `tools/chip_broker.py`, `drivers/ios/` | iOS Simulator connection to either chip |
 | `cmd/gmrtd-read`, `drivers/` | eMRTD drivers |
-| `guard/` | Opt-in caller guard for gmrtd |
+| `guard/` | Opt-in caller guard for gmrtd ([what it enforces and what it does not](../guard/README.md)) |
 | `internal/`, `gomod/` | gmrtd version shims and shared Go run logic |
 | `profiles/`, `suites/` | Fault profiles and suite manifests with expected outcomes, and their generators |
 | `webauthn/`, `tls/` | The two further domains: peer, drivers, runner |

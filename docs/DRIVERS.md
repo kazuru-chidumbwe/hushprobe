@@ -22,7 +22,7 @@ records a failure only in a log, or in an object the application never receives,
 
 | Library | Arms (the caller's choices) |
 | --- | --- |
-| gmrtd | Pins 8fea245 (v0.45.0), 64bd6ab (v1.1.3), b861835 (v1.3.2); for each: `default`, `allow-fallback` (the opt-in BAC fallback after a PACE failure), `guard` (the caller guard in `guard/`, which requires PACE, Chip or Active Authentication to have succeeded) |
+| gmrtd | Pins 8fea245 (v0.45.0), 64bd6ab (v1.1.3), b861835 (v1.3.2); for each: `default`, `allow-fallback` (the opt-in BAC fallback after a PACE failure), `guard` (the caller guard in `guard/`, which turns a PACE, Chip or Active Authentication failure recorded in the session into an error; see [guard/README.md](../guard/README.md)) |
 | JMRTD | `propagate` (the application lets the exception through), `catch-continue` (the application catches it and goes on reading, the pattern found in public JMRTD integrations) |
 | emrtd-dotnet, dmrtd, passauf | `default` |
 | NFCPassportReader | `default`, run by `.github/workflows/ios.yml`; `scripts/bootstrap-ios.sh` selects the release with `NFCPR_VERSION` |

@@ -10,7 +10,7 @@ fetched component with its licence.
 
 | Library | Language | Pinned at | Driven through |
 | --- | --- | --- | --- |
-| [gmrtd](https://github.com/gmrtd/gmrtd) | Go | v0.45.0 (8fea245), v1.1.3 (64bd6ab), v1.3.2 (b861835) | `reader.ReadDocument`: default, opt-in BAC fallback, and with the caller guard in `guard/` |
+| [gmrtd](https://github.com/gmrtd/gmrtd) | Go | v0.45.0 (8fea245), v1.1.3 (64bd6ab), v1.3.2 (b861835) | `reader.ReadDocument`: default, opt-in BAC fallback, and with the caller guard in `guard/` ([guard/README.md](../guard/README.md)) |
 | [JMRTD](https://jmrtd.org) | Java | 0.8.9 | `PassportService`, with two caller patterns: propagate, and catch-and-continue |
 | [emrtd-dotnet](https://github.com/chamnan/emrtd-dotnet) | C# | 0433b3a | `DocumentReader.Read` |
 | [dmrtd](https://github.com/ZeroPass/dmrtd) | Dart | 3b6c091 | `Passport.startSessionPACE` / `startSession`, `activeAuthenticate` |
