@@ -7,7 +7,7 @@
 #   docker run --rm -v "$PWD/out:/out" hushprobe hushprobe run tls --log-dir /out/tls
 #
 # Requires network at build time: pinned library sources (gmrtd, emrtd-dotnet, dmrtd, passauf, OpenPACE,
-# vsmartcard, Mbed TLS) and SDKs (.NET, Dart, Node.js) are fetched by the bootstrap scripts and checked by
+# vsmartcard, Mbed TLS, OpenSSL 3.0) and SDKs (.NET, Dart, Node.js) are fetched by the bootstrap scripts and checked by
 # commit or SHA-256; JMRTD 0.8.9 comes from Maven Central and is checked by SHA-256. The source trees stay in
 # the image under /workspace/_vendor (THIRD-PARTY.md lists their licences; vsmartcard and OpenPACE are GPL).
 # OpenSSL, GnuTLS, Python and OpenJDK are the Debian 13 packages; `hushprobe doctor` and every run record
