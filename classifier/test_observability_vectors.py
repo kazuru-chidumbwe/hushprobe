@@ -22,6 +22,13 @@ class TestObservabilityVectors(unittest.TestCase):
                 self.assertEqual(got.value, row["outcome"])
                 self.assertEqual(got.score, row["score"])
 
+    def test_vectors_cover_every_combination(self) -> None:
+        rows = json.loads(VECTORS.read_text(encoding="utf-8"))
+        seen = {tuple(row["input"][k] for k in ("fired", "failed", "succeeded", "returned_error", "status_signal"))
+                for row in rows}
+        self.assertEqual(len(seen), 32)
+        self.assertEqual(len(rows), 32)
+
     def test_total(self) -> None:
         for bits in itertools.product((False, True), repeat=5):
             self.assertIsInstance(classify(Observation(*bits)), Outcome)

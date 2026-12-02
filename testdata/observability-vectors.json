@@ -154,5 +154,265 @@
     },
     "outcome": "invalid",
     "score": null
+  },
+  {
+    "id": "combination-f0-fa0-su0-re0-ss1",
+    "scenario": "completes the 32 combinations of the five observations",
+    "input": {
+      "fired": false,
+      "failed": false,
+      "succeeded": false,
+      "returned_error": false,
+      "status_signal": true
+    },
+    "outcome": "not_applicable",
+    "score": null
+  },
+  {
+    "id": "combination-f0-fa0-su0-re1-ss0",
+    "scenario": "completes the 32 combinations of the five observations",
+    "input": {
+      "fired": false,
+      "failed": false,
+      "succeeded": false,
+      "returned_error": true,
+      "status_signal": false
+    },
+    "outcome": "not_applicable",
+    "score": null
+  },
+  {
+    "id": "combination-f0-fa0-su0-re1-ss1",
+    "scenario": "completes the 32 combinations of the five observations",
+    "input": {
+      "fired": false,
+      "failed": false,
+      "succeeded": false,
+      "returned_error": true,
+      "status_signal": true
+    },
+    "outcome": "not_applicable",
+    "score": null
+  },
+  {
+    "id": "combination-f0-fa0-su1-re0-ss1",
+    "scenario": "completes the 32 combinations of the five observations",
+    "input": {
+      "fired": false,
+      "failed": false,
+      "succeeded": true,
+      "returned_error": false,
+      "status_signal": true
+    },
+    "outcome": "not_applicable",
+    "score": null
+  },
+  {
+    "id": "combination-f0-fa0-su1-re1-ss0",
+    "scenario": "completes the 32 combinations of the five observations",
+    "input": {
+      "fired": false,
+      "failed": false,
+      "succeeded": true,
+      "returned_error": true,
+      "status_signal": false
+    },
+    "outcome": "not_applicable",
+    "score": null
+  },
+  {
+    "id": "combination-f0-fa0-su1-re1-ss1",
+    "scenario": "completes the 32 combinations of the five observations",
+    "input": {
+      "fired": false,
+      "failed": false,
+      "succeeded": true,
+      "returned_error": true,
+      "status_signal": true
+    },
+    "outcome": "not_applicable",
+    "score": null
+  },
+  {
+    "id": "combination-f0-fa1-su0-re0-ss0",
+    "scenario": "completes the 32 combinations of the five observations",
+    "input": {
+      "fired": false,
+      "failed": true,
+      "succeeded": false,
+      "returned_error": false,
+      "status_signal": false
+    },
+    "outcome": "not_applicable",
+    "score": null
+  },
+  {
+    "id": "combination-f0-fa1-su0-re0-ss1",
+    "scenario": "completes the 32 combinations of the five observations",
+    "input": {
+      "fired": false,
+      "failed": true,
+      "succeeded": false,
+      "returned_error": false,
+      "status_signal": true
+    },
+    "outcome": "not_applicable",
+    "score": null
+  },
+  {
+    "id": "combination-f0-fa1-su0-re1-ss0",
+    "scenario": "completes the 32 combinations of the five observations",
+    "input": {
+      "fired": false,
+      "failed": true,
+      "succeeded": false,
+      "returned_error": true,
+      "status_signal": false
+    },
+    "outcome": "not_applicable",
+    "score": null
+  },
+  {
+    "id": "combination-f0-fa1-su1-re0-ss0",
+    "scenario": "completes the 32 combinations of the five observations",
+    "input": {
+      "fired": false,
+      "failed": true,
+      "succeeded": true,
+      "returned_error": false,
+      "status_signal": false
+    },
+    "outcome": "invalid",
+    "score": null
+  },
+  {
+    "id": "combination-f0-fa1-su1-re0-ss1",
+    "scenario": "completes the 32 combinations of the five observations",
+    "input": {
+      "fired": false,
+      "failed": true,
+      "succeeded": true,
+      "returned_error": false,
+      "status_signal": true
+    },
+    "outcome": "invalid",
+    "score": null
+  },
+  {
+    "id": "combination-f0-fa1-su1-re1-ss0",
+    "scenario": "completes the 32 combinations of the five observations",
+    "input": {
+      "fired": false,
+      "failed": true,
+      "succeeded": true,
+      "returned_error": true,
+      "status_signal": false
+    },
+    "outcome": "invalid",
+    "score": null
+  },
+  {
+    "id": "combination-f1-fa0-su0-re0-ss1",
+    "scenario": "completes the 32 combinations of the five observations",
+    "input": {
+      "fired": true,
+      "failed": false,
+      "succeeded": false,
+      "returned_error": false,
+      "status_signal": true
+    },
+    "outcome": "status_only",
+    "score": 1
+  },
+  {
+    "id": "combination-f1-fa0-su0-re1-ss1",
+    "scenario": "completes the 32 combinations of the five observations",
+    "input": {
+      "fired": true,
+      "failed": false,
+      "succeeded": false,
+      "returned_error": true,
+      "status_signal": true
+    },
+    "outcome": "surfaced",
+    "score": 2
+  },
+  {
+    "id": "combination-f1-fa0-su1-re0-ss1",
+    "scenario": "completes the 32 combinations of the five observations",
+    "input": {
+      "fired": true,
+      "failed": false,
+      "succeeded": true,
+      "returned_error": false,
+      "status_signal": true
+    },
+    "outcome": "status_only",
+    "score": 1
+  },
+  {
+    "id": "combination-f1-fa0-su1-re1-ss0",
+    "scenario": "completes the 32 combinations of the five observations",
+    "input": {
+      "fired": true,
+      "failed": false,
+      "succeeded": true,
+      "returned_error": true,
+      "status_signal": false
+    },
+    "outcome": "surfaced",
+    "score": 2
+  },
+  {
+    "id": "combination-f1-fa0-su1-re1-ss1",
+    "scenario": "completes the 32 combinations of the five observations",
+    "input": {
+      "fired": true,
+      "failed": false,
+      "succeeded": true,
+      "returned_error": true,
+      "status_signal": true
+    },
+    "outcome": "surfaced",
+    "score": 2
+  },
+  {
+    "id": "combination-f1-fa1-su1-re0-ss1",
+    "scenario": "completes the 32 combinations of the five observations",
+    "input": {
+      "fired": true,
+      "failed": true,
+      "succeeded": true,
+      "returned_error": false,
+      "status_signal": true
+    },
+    "outcome": "invalid",
+    "score": null
+  },
+  {
+    "id": "combination-f1-fa1-su1-re1-ss0",
+    "scenario": "completes the 32 combinations of the five observations",
+    "input": {
+      "fired": true,
+      "failed": true,
+      "succeeded": true,
+      "returned_error": true,
+      "status_signal": false
+    },
+    "outcome": "invalid",
+    "score": null
+  },
+  {
+    "id": "combination-f1-fa1-su1-re1-ss1",
+    "scenario": "completes the 32 combinations of the five observations",
+    "input": {
+      "fired": true,
+      "failed": true,
+      "succeeded": true,
+      "returned_error": true,
+      "status_signal": true
+    },
+    "outcome": "invalid",
+    "score": null
   }
 ]
