@@ -92,9 +92,10 @@ def cmd_list(a) -> int:
 def _finish(res: runner.RunResult, a) -> int:
     if a.expect:
         runner.apply_expectations(res, Path(a.expect))
-        if not a.quiet:
-            for r in res.mismatches:
-                print(_line(r))
+    # --quiet drops the line per case, not the cases that differ; with --expect the live lines could not mark them
+    if a.expect or a.quiet:
+        for r in res.mismatches:
+            print(_line(r))
     if a.record_expectations:
         bad = [r for r in res.records if r.outcome in report.BAD_OUTCOMES]
         if not res.records or res.errors or bad:

@@ -222,6 +222,24 @@ class RunnerTests(unittest.TestCase):
             self.assertEqual([r.as_expected for r in recs], [True, False])
             self.assertFalse(res.ok)
 
+    def test_quiet_still_prints_the_cases_that_differ(self):
+        import argparse
+        with tempfile.TemporaryDirectory() as t:
+            recs = ReportTests().recs()
+            res = runner.RunResult("smoke", Path(t), recs)
+            f = Path(t) / "exp.json"
+            runner.write_expectations(res, f)
+            recs[1].outcome = "surfaced"
+            a = argparse.Namespace(expect=str(f), record_expectations=None, junit=None, sarif=None, quiet=True,
+                                   suite="smoke")
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                code = cli._finish(res, a)
+        self.assertEqual(code, 1)
+        differs = [line for line in buf.getvalue().splitlines() if line.startswith("DIFFERS ")]
+        self.assertEqual(len(differs), 1)
+        self.assertIn(recs[1].case, differs[0])
+
     def test_baseline_refused_for_an_incomplete_run(self):
         import argparse
         with tempfile.TemporaryDirectory() as t:

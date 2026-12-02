@@ -81,7 +81,7 @@ hushprobe run SUITE [--library NAME] [--arm NAME] [--case ID] [--n N] [--expect 
 | `--junit FILE` | Write JUnit XML |
 | `--sarif FILE` | Write SARIF 2.1.0 |
 | `--log-dir DIR` | Directory for the run records (default `logs/suite-<suite id>-<UTC time>` for eMRTD, `logs/<domain>-<UTC time>` for WebAuthn and TLS) |
-| `--quiet` | No line per case |
+| `--quiet` | No line per case; a case whose outcome differs from its expectation is still printed (`DIFFERS`) |
 
 For `webauthn` and `tls`, `--library` or `--arm` selects the relying party or client arm, and `--case` the case.
 
