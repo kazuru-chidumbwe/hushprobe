@@ -33,6 +33,10 @@ image was built without `--build-arg HARNESS_COMMIT=$(git rev-parse HEAD)`.
 | `driver build failed (...); last lines of .../hushprobe-build.log` | Building a driver failed before any run | The message shows the last 20 lines; the whole build output is in `hushprobe-build.log` in the log directory |
 | `<scenario> run <i>: expected one run record, found <n>` | The driver wrote no record, or more than one | Usually a driver crash before it wrote its record; see `hushprobe-drivers.log` |
 | `aggregate failed: ...` or `verification failed: ...` | After the suite, aggregation or the manifest check found a difference: an outcome or pinned observation differs from the manifest, or a record fails its schema | `hushprobe explain <logdir>` on the cases marked `DIFFERS` |
+| `<scenario> run <i>: driver stopped after <s> s (timeout)` | A driver run took longer than `--timeout` (default 600 s) | See `hushprobe-drivers.log`; a library call that hangs is already stopped by the driver after 120 s, so this points to a driver or chip that hangs outside that call |
+| `<scenario> run <i>: driver could not start (...)` or `<domain> runner could not start (...)` | A driver or runner executable is missing | `hushprobe doctor` |
+| `<domain> runner stopped after <s> s (timeout)` | The WebAuthn or TLS runner took longer than `--timeout` (default 3600 s) | Run one library with `--library` to find the case that hangs |
+| `<domain> runner wrote no records (...)` | The runner exited without writing `results.jsonl` rows | Run it again without `--quiet`; check the filters |
 | `<domain> runner failed (exit <n>)` | The WebAuthn or TLS runner stopped | The message ends with the runner's last output; `hushprobe doctor --component webauthn` or `--component tls` |
 | A line ends in `DIFFERS` | The outcome differs from the entry's expectation | `hushprobe explain` shows the deciding rule, what the library returned and the delivery evidence; `hushprobe replay` reruns the one case |
 | An outcome is `not_applicable` where a fault was meant | The peer did not deliver the failure, so the case is not scored | `hushprobe explain` shows the delivery evidence; check the profile and the driver's connection to the chip. On a fault case this points to a peer or driver defect, not to the library |
@@ -50,12 +54,16 @@ image was built without `--build-arg HARNESS_COMMIT=$(git rev-parse HEAD)`.
 | `note harness commit differs: recorded <a>, now <b>` | The tool changed since the record | As above; check out the recorded commit for an exact rerun |
 | `result DIFFERENT` | The rerun gave another outcome or other observations | Compare the two records with `hushprobe explain`; a nondeterministic case (for example PACE on the independent chip, which uses random ephemeral keys, so gmrtd and dmrtd occasionally fail PACE there) needs repeated runs |
 | `WARNING the record says ..., but the oracle gives ...` | A record's stored outcome does not follow from its observations | The record was written by a driver whose oracle disagrees with the shared rule; run `make test` |
+| `<file>: not a run record (...)` (exit 2) | A file in the log directory, or a line of `results.jsonl`, is not valid JSON or has no outcome and observation | Remove or restore the file; records are written whole by the drivers, so a truncated one points to an interrupted run |
+| `no run records in <dir>; nothing to report` (exit 2, from `report`) | The directory holds no run records | Check the path; `report` never writes an empty JUnit or SARIF file that would pass |
 | `no records found` (exit 2, from `explain`) | The path holds no run records, or `--case` matched none | Point `explain` at a log directory, a `results.jsonl` or a record file |
 
 ## Self-checks
 
 | Symptom | Meaning | What to do |
 | --- | --- | --- |
+| `crosscheck NOT RUN: a fault peer is unavailable` (exit 3) | The independent chip (vsmartcard and OpenPACE) or a driver is not built | `hushprobe doctor --component independent`, then `make vsmartcard` |
+| `unavailable independent peer: no run record from it` | The compared records hold no run on one chip | Run `hushprobe crosscheck` without `--from`, or point `--from` at a log directory with both |
 | `hushprobe crosscheck` fails | An arm gives different outcomes for the same failure on the two eMRTD chips | A defect in one of the chips or in a driver; compare the two records with `hushprobe explain` |
 | `make test` fails on the vectors | One of the five oracle implementations disagrees with `testdata/observability-vectors.json` | Fix that implementation; every record it writes is suspect until it passes |
 | iOS suite does not run | The NFCPassportReader driver needs macOS with Xcode and the iOS Simulator | Run it on macOS, or through `.github/workflows/ios.yml` |

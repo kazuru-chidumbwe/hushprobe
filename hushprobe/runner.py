@@ -25,6 +25,11 @@ from hushprobe.paths import ROOT, VENDOR
 # Files the hushprobe command writes into a log directory start with "hushprobe-"; readers skip them.
 _SKIP_FILES = {"artifact-manifest.json", "environment.json", "hushprobe-suite.json"}
 
+# Limits after which a run is stopped and reported as a harness error, never as an outcome. One eMRTD run
+# (the drivers stop a library call after 120 s); one whole WebAuthn or TLS runner (about 85 s today).
+RUN_TIMEOUT = 600.0
+DOMAIN_TIMEOUT = 3600.0
+
 
 @dataclass
 class RunResult:
@@ -41,7 +46,8 @@ class RunResult:
 
     @property
     def ok(self) -> bool:
-        return not self.errors and not self.mismatches and all(r.outcome != "invalid" for r in self.records)
+        """A run passes only with at least one record, no harness error, no difference and no invalid run."""
+        return bool(self.records) and not self.errors and not self.mismatches             and all(r.outcome != "invalid" for r in self.records)
 
 
 def _source_env() -> None:
@@ -189,10 +195,12 @@ def build_all() -> None:
 
 
 def run_emrtd(suite: dict, entries: list[dict], log_dir: Path, n: Optional[int] = None,
-              on_record: Callable[[records.CaseRecord], None] = lambda r: None) -> RunResult:
+              on_record: Callable[[records.CaseRecord], None] = lambda r: None,
+              timeout: Optional[float] = None) -> RunResult:
     _source_env()
     from classifier import run_suite as rs   # imported late: it reads the environment set above
     rs.QUIET = True
+    rs.TIMEOUT = timeout if timeout is not None else RUN_TIMEOUT
 
     log_dir.mkdir(parents=True, exist_ok=True)
     manifest = {k: v for k, v in suite.items() if not k.startswith("_")}
@@ -236,6 +244,13 @@ def run_emrtd(suite: dict, entries: list[dict], log_dir: Path, n: Optional[int] 
                     rs.run_rust(rust, chip, log_dir, flags)
                 else:
                     raise RuntimeError(f"unknown driver {d!r}")
+            except subprocess.TimeoutExpired:
+                result.errors.append(f"{entry['scenario_id']} run {i}: driver stopped after {rs.TIMEOUT:g} s (timeout)")
+                continue
+            except OSError as exc:
+                result.errors.append(f"{entry['scenario_id']} run {i}: driver could not start ({exc}); "
+                                     "run: hushprobe doctor")
+                continue
             except (subprocess.CalledProcessError, RuntimeError, KeyError) as exc:
                 result.errors.append(f"{entry['scenario_id']} run {i}: driver failed ({exc})")
                 continue
@@ -244,7 +259,11 @@ def run_emrtd(suite: dict, entries: list[dict], log_dir: Path, n: Optional[int] 
             if len(new) != 1:
                 result.errors.append(f"{entry['scenario_id']} run {i}: expected one run record, found {len(new)}")
                 continue
-            rec = records.from_emrtd_artifact(log_dir / new[0])
+            try:
+                rec = records.from_emrtd_artifact(log_dir / new[0])
+            except records.RecordError as exc:
+                result.errors.append(f"{entry['scenario_id']} run {i}: {exc}")
+                continue
             rec.seconds = round(dt, 3)
             rec.expected = records.expected_outcomes(entry, rec.provenance)
             rec.provenance["scenario_id"] = entry["scenario_id"]
@@ -268,7 +287,8 @@ def run_emrtd(suite: dict, entries: list[dict], log_dir: Path, n: Optional[int] 
 
 
 def run_domain(domain: str, log_dir: Path, only: Optional[str] = None, cases: Optional[str] = None,
-               on_record: Callable[[records.CaseRecord], None] = lambda r: None) -> RunResult:
+               on_record: Callable[[records.CaseRecord], None] = lambda r: None,
+               timeout: Optional[float] = None, command: Optional[list[str]] = None) -> RunResult:
     """WebAuthn or TLS: call the domain runner, then read its rows."""
     _source_env()
     log_dir.mkdir(parents=True, exist_ok=True)
@@ -289,19 +309,34 @@ def run_domain(domain: str, log_dir: Path, only: Optional[str] = None, cases: Op
             cmd += ["--cases", cases]
     else:
         raise ValueError(domain)
+    if command is not None:      # tests put a stand-in runner here
+        cmd = command
+    limit = timeout if timeout is not None else DOMAIN_TIMEOUT
     result = RunResult(domain, log_dir)
     t0 = time.monotonic()
-    p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+    try:
+        p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=limit)
+    except subprocess.TimeoutExpired:
+        result.errors.append(f"{domain} runner stopped after {limit:g} s (timeout)")
+        p = None
+    except OSError as exc:
+        result.errors.append(f"{domain} runner could not start ({exc}); run: hushprobe doctor")
+        p = None
     result.seconds = time.monotonic() - t0
-    if p.returncode != 0:
+    if p is not None and p.returncode != 0:
         result.errors.append(f"{domain} runner failed (exit {p.returncode}): {(p.stderr or p.stdout).strip()[-800:]}")
     rows = log_dir / "results.jsonl"
     if rows.is_file():
-        for rec in records.load(rows):
-            result.records.append(rec)
-            if rec.outcome in ("driver_failed", "run_error"):
-                result.errors.append(f"{rec.key}: {rec.outcome}")
-            on_record(rec)
+        try:
+            for rec in records.load(rows):
+                result.records.append(rec)
+                if rec.outcome in ("driver_failed", "run_error"):
+                    result.errors.append(f"{rec.key}: {rec.outcome}")
+                on_record(rec)
+        except records.RecordError as exc:
+            result.errors.append(str(exc))
+    if not result.records and not result.errors:
+        result.errors.append(f"{domain} runner wrote no records ({rows})")
     return result
 
 

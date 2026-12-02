@@ -12,4 +12,5 @@ First release.
 - WebAuthn: a software authenticator as fault peer and drivers for six relying-party libraries.
 - TLS: a Go server as fault peer with 17 certificate and handshake faults and two positive controls, and drivers for nine client libraries in 23 caller configurations.
 - Suite manifests with expected outcomes, aggregation with per-run hashes, manifest verification, and JSON Schemas for run records.
+- Self-checks of the harness: a run without records, a driver that cannot start or exceeds `--timeout`, a malformed record and an unavailable fault peer are reported as harness errors and never pass; `not_applicable` runs are skipped, not passed, in JUnit.
 - Container image with every toolchain and pinned library source; CI for Linux (unit, Go, eMRTD, crosscheck gate, coverage) and the iOS Simulator.

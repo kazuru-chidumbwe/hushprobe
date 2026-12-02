@@ -92,7 +92,7 @@ of driver errors, and the run times (suite, build, median per case). The last li
 | Exit code | Meaning |
 | --- | --- |
 | 0 | Every outcome as expected, no driver error, no invalid run |
-| 1 | At least one outcome differs, a driver failed, a run is invalid, or verification failed |
+| 1 | At least one outcome differs, a driver failed or was stopped by `--timeout`, a run is invalid, verification failed, or the run produced no record |
 | 2 | The suite, record or filter matched nothing |
 | 3 | A toolchain or pinned source is missing (run `hushprobe doctor --fix`) |
 
@@ -184,7 +184,10 @@ hushprobe report logs/pace-20261201T120000Z --junit pace.xml --sarif pace.sarif 
 ```
 
 - **JUnit XML:** one test case per run. A test fails when its outcome differs from the expectation, when the run is
-  invalid, or when the driver failed. Runs without an expectation pass and carry the outcome as a property.
+  invalid, or when the driver failed. A `not_applicable` run is reported as skipped, never as passed, because the
+  peer did not deliver the failure. Other runs without an expectation pass and carry the outcome as a property.
+  `hushprobe report` refuses a directory without run records (exit 2), so an empty or wrong path cannot pass
+  a CI job.
 - **SARIF 2.1.0:** one result per run whose failure did not reach the caller as an error, and per run that differs
   from its expectation, so that code-scanning views list them. Rules: `HP001` silent (error level), `HP002`
   status-only (warning level), `HP003` unexpected outcome (error level).

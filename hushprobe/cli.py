@@ -125,7 +125,7 @@ def cmd_run(a) -> int:
     show = (lambda r: None) if a.quiet else (lambda r: print(_line(r), flush=True))
     if a.suite in DOMAINS:
         res = runner.run_domain(a.suite, _log_dir(a.suite, a.log_dir), only=a.library or a.arm, cases=a.case,
-                                on_record=show)
+                                on_record=show, timeout=a.timeout)
         return _finish(res, a)
     suite = catalogue.load_suite(a.suite)
     pool = suite["entries"]
@@ -153,7 +153,8 @@ def cmd_run(a) -> int:
     if missing and not a.skip_doctor:
         print("not ready: " + ", ".join(c.name for c in missing) + " (run: hushprobe doctor --fix)", file=sys.stderr)
         return 3
-    res = runner.run_emrtd(suite, entries, _log_dir(f"suite-{suite['suite_id']}", a.log_dir), n=a.n, on_record=show)
+    res = runner.run_emrtd(suite, entries, _log_dir(f"suite-{suite['suite_id']}", a.log_dir), n=a.n, on_record=show,
+                           timeout=a.timeout)
     return _finish(res, a)
 
 
@@ -194,6 +195,11 @@ def cmd_crosscheck(a) -> int:
         errors: list[str] = []
     else:
         suite = crosscheck.build_gate(a.all)
+        missing = [c for c, checks in doctor.diagnose(doctor.needed_for_suite(suite)) if not all(ch.ok for ch in checks)]
+        if missing:
+            print("not ready: " + ", ".join(c.name for c in missing) + " (run: hushprobe doctor --fix)", file=sys.stderr)
+            print("crosscheck NOT RUN: a fault peer is unavailable")
+            return 3
         show = (lambda r: None) if a.quiet else (lambda r: print(_line(r), flush=True))
         res = runner.run_emrtd(suite, suite["entries"], _log_dir(suite["suite_id"], a.log_dir), on_record=show)
         recs, errors = res.records, res.errors
@@ -209,6 +215,9 @@ def cmd_crosscheck(a) -> int:
 
 def cmd_report(a) -> int:
     recs = list(records.load(Path(a.log_dir_in)))
+    if not recs:
+        print(f"no run records in {a.log_dir_in}; nothing to report", file=sys.stderr)
+        return 2
     saved = Path(a.log_dir_in) / "hushprobe-suite.json"
     suite_id = "results"
     if saved.is_file():
@@ -279,6 +288,9 @@ def parser() -> argparse.ArgumentParser:
     r.add_argument("--expect", help="expectations file to compare with (any domain)")
     r.add_argument("--record-expectations", help="write today's outcomes here as a baseline")
     r.add_argument("--skip-doctor", action="store_true", help="do not check toolchains first")
+    r.add_argument("--timeout", type=float, metavar="SECONDS",
+                   help="stop a run after this long and report a harness error (eMRTD: each run, default "
+                        f"{runner.RUN_TIMEOUT:g}; webauthn and tls: the whole runner, default {runner.DOMAIN_TIMEOUT:g})")
     r.add_argument("--source", action="append", metavar="LIBRARY=PATH",
                    help="run the library's entries against your own checkout (gmrtd for now); repeatable")
     outputs(r)
@@ -327,6 +339,6 @@ def main(argv: list[str] | None = None) -> int:
     a = parser().parse_args(argv)
     try:
         return a.func(a)
-    except (FileNotFoundError, LookupError) as exc:
+    except (FileNotFoundError, LookupError, records.RecordError) as exc:
         print(f"hushprobe: {exc}", file=sys.stderr)
         return 2

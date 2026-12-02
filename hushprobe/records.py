@@ -20,6 +20,10 @@ _SKIP = {"observation", "observations", "provenance", "trace", "outcome", "obser
          "observability_meaning", "run_id"}
 
 
+class RecordError(ValueError):
+    """A file that should hold a run record does not: not JSON, not an object, or no outcome and observation."""
+
+
 @dataclass
 class CaseRecord:
     domain: str                     # emrtd, webauthn or tls
@@ -66,8 +70,20 @@ def _delivery(trace: list[dict]) -> list[dict]:
     return out
 
 
+def _parse(text: str, where: str) -> dict:
+    try:
+        d = json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise RecordError(f"{where}: not a run record (invalid JSON: {exc.msg} at line {exc.lineno})") from None
+    if not isinstance(d, dict):
+        raise RecordError(f"{where}: not a run record (a JSON {type(d).__name__}, not an object)")
+    return d
+
+
 def from_emrtd_artifact(path: Path) -> CaseRecord:
-    d = json.loads(path.read_text(encoding="utf-8"))
+    d = _parse(path.read_text(encoding="utf-8"), str(path))
+    if not d.get("outcome") or not isinstance(d.get("observation"), dict):
+        raise RecordError(f"{path}: not a run record (no outcome or no observation)")
     trace = d.get("trace") or []
     prov = d.get("provenance") or {}
     return CaseRecord(
@@ -127,7 +143,7 @@ def load(path: Path) -> Iterator[CaseRecord]:
         domain = "tls" if meta.is_file() and "arms" in json.loads(meta.read_text(encoding="utf-8")) else "webauthn"
         for i, line in enumerate(path.read_text(encoding="utf-8").splitlines()):
             if line.strip():
-                yield from_result_row(json.loads(line), domain, f"{path}:{i + 1}")
+                yield from_result_row(_parse(line, f"{path}:{i + 1}"), domain, f"{path}:{i + 1}")
         return
     yield from_emrtd_artifact(path)
 

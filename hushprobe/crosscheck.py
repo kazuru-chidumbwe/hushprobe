@@ -75,10 +75,16 @@ class Comparison:
     different: list[tuple] = field(default_factory=list)
     one_sided_na: list[tuple] = field(default_factory=list)     # not applicable on one peer only
     unpaired: list[str] = field(default_factory=list)
+    unavailable: list[str] = field(default_factory=list)       # a peer with no record at all
+
+    @property
+    def pairs(self) -> int:
+        return len(self.same) + len(self.different) + len(self.one_sided_na)
 
     @property
     def ok(self) -> bool:
-        return not self.different and not self.unpaired
+        """Passes only when at least one pair was compared, both peers answered, and no pair differs."""
+        return self.pairs > 0 and not self.unavailable and not self.different and not self.unpaired
 
 
 def compare(records: list[CaseRecord]) -> Comparison:
@@ -91,6 +97,8 @@ def compare(records: list[CaseRecord]) -> Comparison:
             continue
         sides[(r.library, r.arm, *key)][cell.peer] = r
     c = Comparison()
+    seen = {peer for v in sides.values() for peer in v}
+    c.unavailable = [peer for peer in ("harness", "independent") if peer not in seen]
     for key, v in sorted(sides.items()):
         if len(v) != 2:
             c.unpaired.append("/".join(key))
@@ -107,7 +115,9 @@ def compare(records: list[CaseRecord]) -> Comparison:
 
 
 def lines(c: Comparison):
-    n = len(c.same) + len(c.different) + len(c.one_sided_na)
+    n = c.pairs
+    for p in c.unavailable:
+        yield f"unavailable {p} peer: no run record from it"
     yield f"pairs {n}: same {len(c.same)}, different {len(c.different)}, " \
           f"not applicable on one peer {len(c.one_sided_na)}, unpaired {len(c.unpaired)}"
     for row in c.different:

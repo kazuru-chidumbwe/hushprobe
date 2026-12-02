@@ -8,12 +8,15 @@ from __future__ import annotations
 import io
 import itertools
 import json
+import os
 import sys
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -116,6 +119,20 @@ class RecordTests(unittest.TestCase):
                                       "record": {"error_type": "InvalidSignature", "fields": {}}}, "webauthn", "y")
         self.assertEqual((wa.library, wa.raw["error_type"]), ("py_webauthn", "InvalidSignature"))
 
+    def test_malformed_records_are_refused_with_the_file_name(self):
+        with tempfile.TemporaryDirectory() as t:
+            bad = Path(t) / "bad.json"
+            for text in ("{", "[1, 2]", json.dumps({"test_case": "x", "library": "gmrtd"})):
+                bad.write_text(text, encoding="utf-8")
+                with self.assertRaises(records.RecordError) as cm:
+                    list(records.load(Path(t)))
+                self.assertIn("bad.json", str(cm.exception))
+            rows = Path(t) / "results.jsonl"
+            rows.write_text('{"case": "c", "outcome": "surfaced"}\nnot json\n', encoding="utf-8")
+            with self.assertRaises(records.RecordError) as cm:
+                list(records.load(rows))
+            self.assertIn("results.jsonl:2", str(cm.exception))
+
     def test_load_directory_skips_manifests(self):
         with tempfile.TemporaryDirectory() as t:
             artifact(Path(t), "a")
@@ -161,6 +178,16 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(root.get("failures"), "1")
         self.assertEqual(root.get("errors"), "1")
         self.assertEqual(len(root.findall("testcase/failure")), 1)
+
+    def test_junit_reports_not_applicable_as_skipped_not_passed(self):
+        with tempfile.TemporaryDirectory() as t:
+            na = records.from_emrtd_artifact(artifact(Path(t), "na", observation=obs(fired=False)))
+            self.assertEqual(na.outcome, "not_applicable")
+            p = Path(t) / "j.xml"
+            report.junit([na], "smoke", p)
+            root = ET.parse(p).getroot()
+        self.assertEqual((root.get("tests"), root.get("skipped"), root.get("failures")), ("1", "1", "0"))
+        self.assertEqual(len(root.findall("testcase/skipped")), 1)
 
     def test_sarif(self):
         with tempfile.TemporaryDirectory() as t:
@@ -208,6 +235,58 @@ class RunnerTests(unittest.TestCase):
             self.assertEqual(code, 1)
             self.assertFalse(f.exists())
 
+    def test_a_run_without_records_never_passes(self):
+        self.assertFalse(runner.RunResult("smoke", Path("."), []).ok)
+
+    def stand_in(self, code: str, timeout=None) -> runner.RunResult:
+        with tempfile.TemporaryDirectory() as t:
+            return runner.run_domain("tls", Path(t), command=[sys.executable, "-c", code], timeout=timeout)
+
+    def test_missing_tool_is_a_harness_error(self):
+        with tempfile.TemporaryDirectory() as t:
+            res = runner.run_domain("tls", Path(t), command=[str(Path(t) / "no-such-tool")])
+        self.assertFalse(res.ok)
+        self.assertIn("could not start", res.errors[0])
+
+    def test_non_zero_exit_is_a_harness_error(self):
+        res = self.stand_in("import sys; sys.exit(3)")
+        self.assertFalse(res.ok)
+        self.assertIn("exit 3", res.errors[0])
+
+    def test_timeout_stops_the_runner(self):
+        res = self.stand_in("import time; time.sleep(60)", timeout=1)
+        self.assertFalse(res.ok)
+        self.assertIn("timeout", res.errors[0])
+        self.assertLess(res.seconds, 30)
+
+    def test_runner_that_writes_nothing_does_not_pass(self):
+        res = self.stand_in("pass")
+        self.assertFalse(res.ok)
+        self.assertIn("no records", res.errors[0])
+
+    def test_malformed_runner_output_is_a_harness_error(self):
+        with tempfile.TemporaryDirectory() as t:
+            (Path(t) / "results.jsonl").write_text("not json\n", encoding="utf-8")
+            res = runner.run_domain("tls", Path(t), command=[sys.executable, "-c", "pass"])
+        self.assertFalse(res.ok)
+        self.assertIn("not a run record", res.errors[0])
+
+    @unittest.skipIf(os.name == "nt", "driver stand-in is a shell script")
+    def test_driver_timeout_reaches_the_driver_call(self):
+        from classifier import run_suite as rs
+        import subprocess
+        with tempfile.TemporaryDirectory() as t:
+            exe = Path(t) / "driver"
+            exe.write_text("#!/bin/sh\nsleep 60\n", encoding="utf-8")
+            exe.chmod(0o755)
+            saved = rs.TIMEOUT
+            rs.TIMEOUT = 1
+            try:
+                with self.assertRaises(subprocess.TimeoutExpired):
+                    rs.run_go(exe, Path(t), [])
+            finally:
+                rs.TIMEOUT = saved
+
     def test_timing(self):
         res = runner.RunResult("s", Path("."), ReportTests().recs())
         self.assertEqual(runner.timing(res)["per_case_max"], 0.5)
@@ -245,6 +324,28 @@ class CrosscheckTests(unittest.TestCase):
         self.assertTrue(c.ok)
         self.assertEqual(len(c.one_sided_na), 1)
         self.assertFalse(crosscheck.compare([rec(h, "surfaced")]).ok)
+
+    def test_an_unavailable_peer_is_never_a_pass(self):
+        h = "profiles/pace/PACE-mse-set-at-6a80.json"
+        rec = records.CaseRecord("emrtd", "c", "gmrtd", "64bd6ab-default", "f", {}, "surfaced", "x",
+                                 provenance={"profile_path": h})
+        c = crosscheck.compare([rec])
+        self.assertEqual(c.unavailable, ["independent"])
+        out = list(crosscheck.lines(c))
+        self.assertIn("unavailable independent peer: no run record from it", out)
+        self.assertEqual(out[-1], "crosscheck FAILED")
+        empty = crosscheck.compare([])
+        self.assertFalse(empty.ok)
+        self.assertEqual(empty.unavailable, ["harness", "independent"])
+
+    def test_cli_does_not_run_without_the_independent_peer(self):
+        missing = [(SimpleNamespace(name="independent"), [SimpleNamespace(ok=False)])]
+        buf = io.StringIO()
+        with mock.patch.object(cli.doctor, "diagnose", return_value=missing), redirect_stdout(buf),                 redirect_stderr(io.StringIO()):
+            code = cli.main(["crosscheck", "--quiet"])
+        self.assertEqual(code, 3)
+        self.assertIn("NOT RUN", buf.getvalue())
+        self.assertNotIn("PASSED", buf.getvalue())
 
 
 class SourceTests(unittest.TestCase):
@@ -335,6 +436,23 @@ class CliTests(unittest.TestCase):
             code, _ = self.run_cli("report", t, "--junit", str(j), "--sarif", str(s))
             self.assertEqual(code, 0)
             self.assertTrue(j.is_file() and s.is_file())
+
+    def test_report_refuses_an_empty_log_dir(self):
+        with tempfile.TemporaryDirectory() as t:
+            j = Path(t) / "j.xml"
+            with redirect_stderr(io.StringIO()) as err:
+                code, _ = self.run_cli("report", t, "--junit", str(j))
+            self.assertEqual(code, 2)
+            self.assertFalse(j.exists())
+            self.assertIn("no run records", err.getvalue())
+
+    def test_report_names_a_malformed_record(self):
+        with tempfile.TemporaryDirectory() as t:
+            (Path(t) / "broken.json").write_text("{", encoding="utf-8")
+            with redirect_stderr(io.StringIO()) as err:
+                code, _ = self.run_cli("report", t, "--junit", str(Path(t) / "j.xml"))
+            self.assertEqual(code, 2)
+            self.assertIn("broken.json", err.getvalue())
 
     def test_unknown_suite_is_a_plain_error(self):
         self.assertEqual(cli.main(["list", "coverage", "no-such-suite"]), 2)

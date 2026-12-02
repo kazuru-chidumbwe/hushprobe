@@ -1,7 +1,9 @@
 """Machine-readable results for other people's CI: JUnit XML and SARIF 2.1.0.
 
 JUnit: one test case per run; it fails when the outcome differs from the expected one, or the run is
-invalid or the driver failed. Cases without an expectation pass and carry the outcome as a property.
+invalid or the driver failed. A not_applicable run is reported as skipped, never as passed: the peer did not
+deliver the failure, so the run says nothing about the library. Other cases without an expectation
+pass and carry the outcome as a property.
 
 SARIF: one result per run whose failure did not reach the caller as an error (``silent``, ``status_only``)
 and per run that differed from its expectation, so code-scanning views list them.
@@ -38,9 +40,11 @@ def _why(r: CaseRecord) -> str:
 
 def junit(records: list[CaseRecord], suite_id: str, path: Path, errors: list[str] = ()) -> None:
     failures = [r for r in records if r.as_expected is False or r.outcome in BAD_OUTCOMES]
+    skipped = [r for r in records if r.outcome == "not_applicable" and r not in failures]
     total_time = sum(r.seconds or 0.0 for r in records)
     ts = ET.Element("testsuite", name=f"hushprobe.{suite_id}", tests=str(len(records) + len(errors)),
-                    failures=str(len(failures)), errors=str(len(errors)), time=f"{total_time:.3f}")
+                    failures=str(len(failures)), errors=str(len(errors)), skipped=str(len(skipped)),
+                    time=f"{total_time:.3f}")
     for r in records:
         tc = ET.SubElement(ts, "testcase", classname=f"{r.domain}.{r.library}.{r.arm}", name=r.case,
                            time=f"{(r.seconds or 0.0):.3f}")
@@ -52,6 +56,8 @@ def junit(records: list[CaseRecord], suite_id: str, path: Path, errors: list[str
             want = " or ".join(r.expected or []) or "a scored outcome"
             f = ET.SubElement(tc, "failure", message=f"expected {want}, got {r.outcome}", type=r.outcome)
             f.text = _why(r)
+        elif r in skipped:
+            ET.SubElement(tc, "skipped", message="not_applicable: the peer did not deliver the failure, so nothing is scored")
         out = ET.SubElement(tc, "system-out")
         out.text = f"{r.outcome}: {_why(r)}"
     for i, e in enumerate(errors):

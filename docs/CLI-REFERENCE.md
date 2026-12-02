@@ -61,7 +61,7 @@ Exit code 2 when the patterns match no entry.
 
 ```
 hushprobe run SUITE [--library NAME] [--arm NAME] [--case ID] [--n N] [--expect FILE]
-                    [--record-expectations FILE] [--skip-doctor] [--source LIBRARY=PATH ...]
+                    [--record-expectations FILE] [--skip-doctor] [--timeout SECONDS] [--source LIBRARY=PATH ...]
                     [--junit FILE] [--sarif FILE] [--log-dir DIR] [--quiet]
 ```
 
@@ -76,6 +76,7 @@ hushprobe run SUITE [--library NAME] [--arm NAME] [--case ID] [--n N] [--expect 
 | `--expect FILE` | Compare with an expectations file (any domain) |
 | `--record-expectations FILE` | Write today's outcomes as a baseline; refused (nothing written, exit 1) when the run had no records, an error, or an invalid or failed run |
 | `--skip-doctor` | Do not check toolchains before an eMRTD run |
+| `--timeout SECONDS` | Stop a run that takes longer and report it as a harness error, never as an outcome. eMRTD: each run (default 600 s; the drivers already stop a library call after 120 s). WebAuthn and TLS: the whole runner (default 3600 s) |
 | `--source LIBRARY=PATH` | Run the library's entries against your own checkout at PATH instead of the pinned release; gmrtd only for now; repeatable. Expectations are those measured for gmrtd v1.3.2 (b861835) |
 | `--junit FILE` | Write JUnit XML |
 | `--sarif FILE` | Write SARIF 2.1.0 |
@@ -85,7 +86,8 @@ hushprobe run SUITE [--library NAME] [--arm NAME] [--case ID] [--n N] [--expect 
 For `webauthn` and `tls`, `--library` or `--arm` selects the relying party or client arm, and `--case` the case.
 
 Exit codes: 0 when every outcome is as expected and nothing failed; 1 when an outcome differs, a run is invalid,
-a driver failed or verification failed; 2 when nothing matches the filters or an option is malformed; 3 when a
+a driver failed, could not start or was stopped by the timeout, verification failed, or the run produced no
+record (a run without records never passes); 2 when nothing matches the filters or an option is malformed; 3 when a
 toolchain or source is missing.
 
 ## explain
@@ -136,7 +138,12 @@ Runs the same failure at the same step on both eMRTD chips and fails if any arm 
 | `--log-dir DIR` | Directory for the run records |
 | `--quiet` | No line per case |
 
-Exit code: 0 when the two chips agree on every pair and nothing failed, 1 otherwise.
+Before running, the command checks that both chips and the drivers are ready; if one is missing it prints
+`crosscheck NOT RUN` and exits 3, so an unavailable peer is never reported as an agreement. With `--from`, a peer
+with no record at all is reported as `unavailable` and the check fails.
+
+Exit code: 0 when at least one pair was compared, both chips answered, the two chips agree on every pair and
+nothing failed; 1 otherwise; 3 when a chip or driver is not ready.
 
 ## report
 
