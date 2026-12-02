@@ -5,7 +5,7 @@
     docker run --rm -v "$PWD/out:/out" hushprobe python3 scripts/reproduce.py --out /out
 
 Writes into --out (default reproduce/out):
-  figure1-architecture.svg, .pdf   Figure 1, rendered from docs/figures/architecture.dot (Graphviz)
+  figure1-architecture.svg, .pdf, .png (300 dpi)   Figure 1, rendered from docs/figures/architecture.dot (Graphviz)
   table4-drivers.md                libraries, languages, versions and interfaces (drivers/libraries.json;
                                    versions marked "system" are read from this environment)
   table5-runtimes.md               make test, then runs and times per suite (smoke, pace, WebAuthn, TLS)
@@ -86,6 +86,7 @@ def main() -> int:
     dot = ROOT / "docs" / "figures" / "architecture.dot"
     step("figure1 svg", ["dot", "-Tsvg", str(dot), "-o", str(out / "figure1-architecture.svg")])
     step("figure1 pdf", ["dot", "-Tpdf", str(dot), "-o", str(out / "figure1-architecture.pdf")])
+    step("figure1 png", ["dot", "-Tpng", "-Gdpi=300", str(dot), "-o", str(out / "figure1-architecture.png")])
 
     # Table 4
     (out / "table4-drivers.md").write_text(table4(), encoding="utf-8", newline="\n")
