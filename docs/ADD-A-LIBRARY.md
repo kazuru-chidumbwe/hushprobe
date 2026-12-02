@@ -35,7 +35,8 @@ A driver is one executable. For one run it must:
    implementation against the shared vectors and exits non-zero on any difference.
 6. **Write exactly one run record** to the log directory, valid against `schemas/run-artifact-v1.json`. Required
    fields: `run_id`, `test_case`, `library`, `mechanism`, `condition`, `tier`, `variant`, `provenance`,
-   `observability_score`, `outcome`, `observation` (the five booleans) and `fault_point`. The provenance block
+   `observability_score` (2 surfaced, 1 status_only, 0 silent, otherwise null; an ordinal sort key, not a
+   security score), `outcome`, `observation` (the five booleans) and `fault_point`. The provenance block
    (`schemas/provenance-v1.json`) requires `harness_commit`, `harness_dirty`, `profile_path`, `profile_sha256`,
    `suite_id`, `suite_seed`, `driver` and `variant`. Keep what the library returned (errors, status fields) and the
    exchange trace in the record too, because `hushprobe explain` shows them.

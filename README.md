@@ -105,17 +105,22 @@ other four come from the library and the calling code.
 
 The outcome is decided in this order:
 
-| Outcome | Rule | Score |
-| --- | --- | --- |
-| `invalid` | `failed` and `succeeded` both true | none |
-| `not_applicable` | the failure was not delivered | none |
-| `surfaced` | an error reached the caller | 2 |
-| `status_only` | the call succeeded; the failure is only in a status field | 1 |
-| `silent` | the call succeeded and nothing the caller can see records the failure | 0 |
+| Outcome | Rule |
+| --- | --- |
+| `invalid` | `failed` and `succeeded` both true |
+| `not_applicable` | the failure was not delivered |
+| `surfaced` | an error reached the caller |
+| `status_only` | the call succeeded; the failure is only in a status field |
+| `silent` | the call succeeded and nothing the caller can see records the failure |
 
 A failure that was not delivered is never scored. The same rule is implemented in Python (`classifier/`), Go, Java,
 C# and Dart (`drivers/`), and every implementation is checked against the shared vectors in
 `testdata/observability-vectors.json`.
+
+Run records also carry `observability_score`: 2 for `surfaced`, 1 for `status_only`, 0 for `silent`, and null
+otherwise. It is an ordinal key for sorting runs by the channel that reached the caller, not a security score:
+the steps between the values mean nothing, values are not added or averaged across runs, and a higher value
+says how the failure reached the caller, not that a library is safer.
 
 ## Supported libraries
 

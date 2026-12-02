@@ -121,6 +121,11 @@ returned field reports the failure). The oracle turns them into one outcome, che
 4. `status_only`: the call succeeded, and only a returned field reports the failure; the caller must read it.
 5. `silent`: the call succeeded and nothing the caller can see records the failure.
 
+Run records also carry `observability_score`: 2 for `surfaced`, 1 for `status_only`, 0 for `silent`, and null
+otherwise. It is an ordinal key for sorting runs by the channel that reached the caller, not a security score:
+the steps between the values mean nothing, values are not added or averaged across runs, and a higher value
+says how the failure reached the caller, not that a library is safer.
+
 `hushprobe explain` shows why a run got its outcome:
 
 ```bash
