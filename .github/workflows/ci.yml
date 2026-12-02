@@ -100,6 +100,11 @@ jobs:
       - name: Two-peer crosscheck gate
         working-directory: harness
         run: .venv/bin/hushprobe crosscheck --log-dir out/crosscheck --junit out/crosscheck.xml
+      - name: Validate the records
+        working-directory: harness
+        run: |
+          .venv/bin/hushprobe validate out/smoke
+          .venv/bin/hushprobe validate out/crosscheck
       - name: Run times
         if: always()
         working-directory: harness
@@ -139,6 +144,8 @@ jobs:
             --expect suites/expectations/webauthn.json --log-dir /out/webauthn --junit /out/webauthn.xml
           docker run --rm -v "$PWD/out:/out" hushprobe:ci hushprobe run tls --quiet \
             --expect suites/expectations/tls.json --log-dir /out/tls --junit /out/tls.xml
+          docker run --rm -v "$PWD/out:/out" hushprobe:ci hushprobe validate /out/webauthn
+          docker run --rm -v "$PWD/out:/out" hushprobe:ci hushprobe validate /out/tls
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:

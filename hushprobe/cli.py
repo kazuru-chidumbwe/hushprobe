@@ -8,6 +8,7 @@
   hushprobe replay RECORD                   rerun one case from its record and compare
   hushprobe crosscheck [--all]              the two eMRTD fault peers must agree (self-check)
   hushprobe report LOGDIR --junit F --sarif F
+  hushprobe validate RECORD|LOGDIR          check records and manifests without running anything
   hushprobe generate --cells PATTERN [--arms PATTERN] --suite-id ID --out FILE
 """
 
@@ -239,6 +240,16 @@ def cmd_report(a) -> int:
     return 0
 
 
+def cmd_validate(a) -> int:
+    from hushprobe import validate
+    v = validate.validate(Path(a.path), Path(a.manifest) if a.manifest else None, release=a.release)
+    for line in validate.lines(v, Path(a.path)):
+        print(line)
+    if not v.checked:
+        return 2
+    return 0 if v.ok else 1
+
+
 def cmd_generate(a) -> int:
     from hushprobe import generate
     g = generate.generate(a.cells, a.arms or ["*"], a.suite_id)
@@ -323,6 +334,12 @@ def parser() -> argparse.ArgumentParser:
     rep.add_argument("--sarif")
     rep.add_argument("--expect")
     rep.set_defaults(func=cmd_report)
+
+    v = sub.add_parser("validate", help="check run records and log directories (schema, oracle, manifest hashes)")
+    v.add_argument("path", metavar="RECORD|LOGDIR", help="a run record, a results.jsonl or a log directory")
+    v.add_argument("--manifest", help="suite manifest to check outcomes against (default: hushprobe-suite.json in LOGDIR)")
+    v.add_argument("--release", action="store_true", help="also require a clean checkout and passed pipeline gates")
+    v.set_defaults(func=cmd_validate)
 
     g = sub.add_parser("generate", help="a suite from the fault catalogue (cells and arms by pattern)")
     g.add_argument("--cells", action="append", required=True,

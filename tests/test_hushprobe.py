@@ -348,6 +348,62 @@ class CrosscheckTests(unittest.TestCase):
         self.assertNotIn("PASSED", buf.getvalue())
 
 
+class ValidateTests(unittest.TestCase):
+    def rows(self, tmp: Path, *outcomes_and_obs) -> Path:
+        f = tmp / "results.jsonl"
+        lines = [json.dumps({"library": "py_webauthn", "case": f"c{i}", "outcome": out, "observations": o})
+                 for i, (out, o) in enumerate(outcomes_and_obs)]
+        f.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        return f
+
+    def test_rows_must_follow_the_oracle(self):
+        from hushprobe import validate
+        with tempfile.TemporaryDirectory() as t:
+            f = self.rows(Path(t), ("surfaced", obs(returned_error=True)), ("silent", obs(returned_error=True)))
+            v = validate.validate(f)
+        self.assertEqual(v.checked, 2)
+        self.assertFalse(v.ok)
+        self.assertEqual(len(v.problems), 1)
+        self.assertIn("results.jsonl:2", v.problems[0])
+        self.assertIn("oracle gives 'surfaced'", v.problems[0])
+
+    def test_incomplete_and_partial_rows_are_problems(self):
+        from hushprobe import validate
+        with tempfile.TemporaryDirectory() as t:
+            f = self.rows(Path(t), ("run_error", {}), ("surfaced", {"fired": True}))
+            v = validate.validate(f)
+        self.assertEqual(len(v.problems), 2)
+        self.assertIn("did not complete", v.problems[0])
+        self.assertIn("observation lacks", v.problems[1])
+
+    def test_nothing_to_validate_is_not_a_pass(self):
+        from hushprobe import validate
+        with tempfile.TemporaryDirectory() as t:
+            v = validate.validate(Path(t))
+            self.assertFalse(v.ok)
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(cli.main(["validate", t]), 2)
+            self.assertFalse(validate.validate(Path(t) / "missing").ok)
+
+    def test_emrtd_directory_needs_its_manifest(self):
+        from hushprobe import validate
+        with tempfile.TemporaryDirectory() as t:
+            artifact(Path(t), "a")
+            with mock.patch("classifier.schema_validate.validate_run_artifact", return_value=[]):
+                v = validate.validate(Path(t))
+        self.assertEqual(v.checked, 1)
+        self.assertEqual(len(v.problems), 1)
+        self.assertIn("no artifact-manifest.json", v.problems[0])
+
+    def test_emrtd_record_names_its_harness_commit(self):
+        from hushprobe import validate
+        with tempfile.TemporaryDirectory() as t:
+            f = artifact(Path(t), "a", provenance={"profile_path": "p", "harness_commit": ""})
+            with mock.patch("classifier.schema_validate.validate_run_artifact", return_value=[]):
+                v = validate.validate(f)
+        self.assertEqual(v.problems, [f"{f}: provenance names no harness commit"])
+
+
 class SourceTests(unittest.TestCase):
     def test_source_entries_reuse_the_newest_pin(self):
         pace = catalogue.load_suite("pace")["entries"]
@@ -410,7 +466,8 @@ class CliTests(unittest.TestCase):
 
     def test_subcommands(self):
         sub = next(a for a in cli.parser()._actions if a.dest == "command")
-        self.assertEqual(set(sub.choices), {"doctor", "list", "run", "explain", "replay", "crosscheck", "report", "generate"})
+        self.assertEqual(set(sub.choices), {"doctor", "list", "run", "explain", "replay", "crosscheck", "report", "generate",
+                                            "validate"})
 
     def test_list(self):
         for what in ("suites", "drivers", "faults"):

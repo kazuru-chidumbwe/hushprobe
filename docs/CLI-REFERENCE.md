@@ -153,3 +153,23 @@ hushprobe report LOGDIR [--junit FILE] [--sarif FILE] [--expect FILE]
 
 Writes JUnit XML or SARIF 2.1.0 from records that already exist. Expected outcomes come from the suite saved in
 the log directory (`hushprobe-suite.json`), or from `--expect`.
+
+## validate
+
+```
+hushprobe validate RECORD|LOGDIR|results.jsonl [--manifest SUITE] [--release]
+```
+
+Checks records that already exist, without running anything. For every record: it parses, it has an outcome and
+all five observations, the run completed, and the stored outcome is the one the oracle gives for the stored
+observations. eMRTD records must also pass `schemas/run-artifact-v1.json` and name a harness commit. For an eMRTD
+log directory, `artifact-manifest.json` is checked as well: every run file is listed with its SHA-256, tables
+and findings match their hashes, and outcomes match the suite saved in the directory. WebAuthn and TLS rows have
+no JSON Schema; they get the record and oracle checks.
+
+| Option | Meaning |
+| --- | --- |
+| `--manifest SUITE` | Suite manifest to check outcomes against (default `hushprobe-suite.json` in the directory) |
+| `--release` | Also require a clean checkout and passed pipeline gates, as for published artifacts |
+
+Exit code: 0 when every check passes; 1 when any fails; 2 when the path holds no run record.

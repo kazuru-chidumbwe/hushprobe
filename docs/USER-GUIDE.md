@@ -215,6 +215,15 @@ compares records that already exist instead of running.
 The oracle has five implementations (Python, Go, Java, C#, Dart). `make test` checks each against the shared vectors
 in `testdata/observability-vectors.json`, with the Go tests at all three gmrtd pins.
 
+```bash
+hushprobe validate logs/suite-smoke-20261201T120000Z   # records from any earlier run, or someone else's
+```
+
+`validate` checks records without running anything: each must parse, carry all five observations and the outcome
+the oracle gives for them, and, for eMRTD, pass the run-record schema; the directory's manifest must list every
+run with its hash. A changed or truncated record, or one whose outcome does not follow from its observations,
+fails. Use it on records you receive before you rely on them.
+
 ## 9. iOS
 
 NFCPassportReader runs only on macOS, in the iOS Simulator (`drivers/ios/`, `tools/chip_broker.py`).
