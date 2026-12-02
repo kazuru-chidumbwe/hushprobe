@@ -321,10 +321,27 @@ class CrosscheckTests(unittest.TestCase):
         h, i = "profiles/pace/PACE-mse-set-at-6a80.json", "profiles/independent/VSC-pace-mse-6a80.json"
         self.assertTrue(crosscheck.compare([rec(h, "surfaced"), rec(i, "surfaced")]).ok)
         self.assertFalse(crosscheck.compare([rec(h, "surfaced"), rec(i, "silent")]).ok)
-        c = crosscheck.compare([rec(h, "surfaced"), rec(i, "not_applicable")])
+        # one-sided passes only beside a pair of the same step that reached the library on both chips
+        c = crosscheck.compare([rec(h, "surfaced"), rec(i, "not_applicable"),
+                                rec(h, "status_only", "8fea245-default"), rec(i, "status_only", "8fea245-default")])
         self.assertTrue(c.ok)
         self.assertEqual(len(c.one_sided_na), 1)
         self.assertFalse(crosscheck.compare([rec(h, "surfaced")]).ok)
+
+    def test_a_step_with_no_pair_delivered_on_both_chips_fails(self):
+        def rec(profile, outcome, arm="64bd6ab-default"):
+            return records.CaseRecord("emrtd", "c", "gmrtd", arm, "f", {}, outcome, "x",
+                                      provenance={"profile_path": profile})
+        h, i = "profiles/pace/PACE-mse-set-at-6a80.json", "profiles/independent/VSC-pace-mse-6a80.json"
+        for pairs in ([("surfaced", "not_applicable")], [("not_applicable", "not_applicable")],
+                      [("surfaced", "not_applicable"), ("not_applicable", "status_only")]):
+            recs = []
+            for n, (x, y) in enumerate(pairs):
+                recs += [rec(h, x, f"arm{n}"), rec(i, y, f"arm{n}")]
+            c = crosscheck.compare(recs)
+            self.assertEqual(len(c.steps_not_delivered), 1, pairs)
+            self.assertFalse(c.ok, pairs)
+            self.assertTrue(any(s.startswith("NOT DELIVERED  step PACE/") for s in crosscheck.lines(c)))
 
     def test_an_unavailable_peer_is_never_a_pass(self):
         h = "profiles/pace/PACE-mse-set-at-6a80.json"

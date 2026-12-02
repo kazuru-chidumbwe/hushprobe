@@ -46,7 +46,9 @@ exchange in the trace, which `hushprobe explain` prints.
 
 **Cross-check:** the two chips share no code. `hushprobe crosscheck` runs the same failure at the same step on both
 and fails on any difference, so a defect in either chip's delivery shows as a disagreement, not as a library
-outcome.
+outcome. A library may stop before the targeted command on one chip, so a pair that is `not_applicable` on one side
+only is listed, not failed; but each step needs at least one pair delivered on both chips, so a chip whose delivery
+stops working fails the check.
 
 ## WebAuthn: software authenticator (`webauthn/authenticator.py`, `webauthn/run.py`)
 

@@ -92,6 +92,7 @@ class Comparison:
     different: list[tuple] = field(default_factory=list)
     one_sided_na: list[tuple] = field(default_factory=list)     # not applicable on one peer only
     undelivered: list[tuple] = field(default_factory=list)      # TLS: a fault case not delivered on a peer
+    steps_not_delivered: list[str] = field(default_factory=list)  # eMRTD: a step with no pair delivered on both chips
     unpaired: list[str] = field(default_factory=list)
     unavailable: list[str] = field(default_factory=list)       # a peer with no record at all
 
@@ -102,9 +103,9 @@ class Comparison:
     @property
     def ok(self) -> bool:
         """Passes only when at least one pair was compared, both peers answered, no pair differs, and (TLS) every
-        fault case was delivered on both peers."""
+        fault case was delivered on both peers, or (eMRTD) every step has a pair delivered on both chips."""
         return (self.pairs > 0 and not self.unavailable and not self.different and not self.unpaired
-                and not self.undelivered)
+                and not self.undelivered and not self.steps_not_delivered)
 
 
 def compare(records: list[CaseRecord]) -> Comparison:
@@ -119,18 +120,26 @@ def compare(records: list[CaseRecord]) -> Comparison:
     c = Comparison()
     seen = {peer for v in sides.values() for peer in v}
     c.unavailable = [peer for peer in ("harness", "independent") if peer not in seen]
+    delivered: dict[str, bool] = {}
     for key, v in sorted(sides.items()):
         if len(v) != 2:
             c.unpaired.append("/".join(key))
             continue
         h, i = v["harness"].outcome, v["independent"].outcome
         row = (*key, h, i)
+        step = "/".join(key[2:4])
+        delivered.setdefault(step, False)
+        if "not_applicable" not in (h, i):
+            delivered[step] = True
         if h == i:
             c.same.append(row)
         elif "not_applicable" in (h, i):
             c.one_sided_na.append(row)
         else:
             c.different.append(row)
+    # A library may stop before the targeted command on one chip (one-sided) or on both, but a step whose every pair
+    # is not_applicable compared nothing: it fails, so a chip whose delivery stops working cannot pass.
+    c.steps_not_delivered = sorted(s for s, ok in delivered.items() if not ok)
     return c
 
 
@@ -175,6 +184,8 @@ def lines(c: Comparison):
           (f", not delivered {len(c.undelivered)}" if c.undelivered else "")
     for row in c.different:
         yield "DIFFERENT  " + " ".join(row[:-2]) + f"  {a} {row[-2]}  {b} {row[-1]}"
+    for s in c.steps_not_delivered:
+        yield f"NOT DELIVERED  step {s}: no pair reached the library on both peers"
     for row in c.undelivered:
         yield "NOT DELIVERED  " + " ".join(row[:-2]) + f"  {a} {row[-2]}  {b} {row[-1]}"
     for row in c.one_sided_na:

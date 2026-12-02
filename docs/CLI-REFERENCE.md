@@ -148,8 +148,9 @@ Before running, the command checks that both chips and the drivers are ready; if
 `crosscheck NOT RUN` and exits 3, so an unavailable peer is never reported as an agreement. With `--from`, a peer
 with no record at all is reported as `unavailable` and the check fails.
 
-Exit code: 0 when at least one pair was compared, both chips answered, the two chips agree on every pair and
-nothing failed; 1 otherwise; 3 when a chip or driver is not ready.
+Exit code: 0 when at least one pair was compared, both chips answered, the two chips agree on every pair, every
+step has at least one pair that reached the library on both chips (a step whose pairs are all `not_applicable` on
+a chip prints `NOT DELIVERED  step ...`) and nothing failed; 1 otherwise; 3 when a chip or driver is not ready.
 
 ## report
 
