@@ -164,6 +164,8 @@ the small patches applied to third-party code. The built-in suites are listed in
 - [Add a domain](docs/ADD-A-DOMAIN.md): a fault peer with a delivery report, the `observe()` step and a runner, with
   WebAuthn and TLS as the worked examples.
 - [Architecture](docs/ARCHITECTURE.md): peers, drivers, oracle, runner, records and gates.
+- [Maintenance](docs/MAINTENANCE.md): where each pin is set, how a newer library release is added, and when a
+  baseline may change.
 
 ## Run records and provenance
 
