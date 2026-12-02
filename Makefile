@@ -1,4 +1,4 @@
-.PHONY: venv vsmartcard dotnet dart test test-dotnet test-dart test-go test-python test-java smoke suite evaluate repro verify-gmrtd-pin verify-manifest
+.PHONY: venv vsmartcard dotnet dart test test-dotnet test-dart test-go test-python test-java smoke suite repro reproduce verify-gmrtd-pin verify-manifest
 
 # Python deps live in a project venv so system interpreters (PEP 668) stay untouched.
 VENV ?= .venv
@@ -67,8 +67,9 @@ smoke: verify-gmrtd-pin $(VENV_STAMP)
 suite: $(VENV_STAMP)
 	bash scripts/run_suite.sh
 
-evaluate: $(VENV_STAMP)
-	bash scripts/evaluate.sh
+# Regenerate the software facts the paper reports (reproduce/out/; about 10 minutes).
+reproduce: $(VENV_STAMP)
+	$(PY) scripts/reproduce.py
 
 repro:
 	bash scripts/independent-repro.sh

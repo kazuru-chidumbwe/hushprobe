@@ -64,3 +64,6 @@ tls/drivers/dotnet/obj/
 
 # Python packaging
 *.egg-info/
+
+# make reproduce output
+reproduce/out/
