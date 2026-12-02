@@ -182,7 +182,8 @@ COMPONENTS: list[Component] = [
 
 # Which components each driver needs (suite entries name their driver).
 DRIVER_NEEDS = {"go": ["core", "gmrtd"], "java": ["core", "gmrtd", "jmrtd"], "dotnet": ["core", "gmrtd", "dotnet"],
-                "dart": ["core", "gmrtd", "dart"], "rust": ["core", "gmrtd", "rust"]}
+                "dart": ["core", "gmrtd", "dart"], "rust": ["core", "gmrtd", "rust"],
+                "webauthn": ["core", "webauthn"], "tls": ["core", "tls"]}
 
 
 def needed_for_suite(suite: dict) -> list[str]:

@@ -68,7 +68,7 @@ class OracleTests(unittest.TestCase):
 class CatalogueTests(unittest.TestCase):
     def test_every_profile_is_one_cell(self):
         profs = catalogue.profiles()
-        cat = catalogue.catalogue()
+        cat = catalogue.catalogue(domain="emrtd")
         self.assertEqual(len(cat), len(profs), "two profiles map to the same cell")
 
     def test_every_suite_profile_is_catalogued(self):

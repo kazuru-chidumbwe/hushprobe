@@ -97,7 +97,7 @@ delivery evidence, provenance), which `explain`, `replay`, `report` and `crossch
 
 | Gate | Where | Fails when |
 | --- | --- | --- |
-| Expected outcomes | `expect_outcome` in each eMRTD suite entry; `--expect FILE` for any domain | An outcome differs from its expectation |
+| Expected outcomes | `expect_outcome` in each suite entry (all three domains); `--expect FILE` for a baseline | An outcome differs from its expectation |
 | Manifest verification | `classifier/verify_manifest.py` after every eMRTD suite | An outcome or pinned observation differs from the manifest, or a record fails its schema |
 | Oracle vectors | `make test` | Any of the five oracle implementations disagrees with the shared vectors |
 | Peer cross-check | `hushprobe crosscheck`, in CI | The two eMRTD peers give an arm different outcomes for the same failure at the same step |

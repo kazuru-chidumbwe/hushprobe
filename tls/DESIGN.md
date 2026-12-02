@@ -90,11 +90,19 @@ The five observations are those of the other domains:
 
 ```
 hushprobe doctor --component tls                   # toolchains and bin/tls
-hushprobe run tls                                  # every arm by every case
+hushprobe run tls                                  # every arm by every case, against suites/tls.json
 hushprobe run tls --arm openssl-none --case T-EXP  # one run
 hushprobe run tls --record-expectations tls-baseline.json
 hushprobe run tls --expect tls-baseline.json --junit tls.xml
 ```
+
+## Expected outcomes
+
+The suite `suites/tls.json` has one entry per (arm, case) pair with its expected outcome and the reason found in
+the library's source; `tls/expectations.py` writes it from the per-library rules (which faults each verifier
+records, whether the client asks for a staple, how each caller choice reports) and `--check` confirms the committed
+file is its output. `hushprobe run tls` compares every run with its entry, and the image job runs the whole suite
+on every push.
 
 `tls/build.sh` builds the peer and the drivers into `bin/tls`. `tls/run.py` writes one JSON line per run to
 `results.jsonl` (driver record, peer report, observations, outcome) and `RUN.json` (commit, oracle hash, binaries,

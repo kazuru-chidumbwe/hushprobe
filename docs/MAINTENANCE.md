@@ -37,12 +37,13 @@ stays visible. gmrtd runs at three pins, passauf at two, and NFCPassportReader c
 
 ## When a baseline may change
 
-The WebAuthn and TLS baselines are `suites/expectations/webauthn.json` and `suites/expectations/tls.json`; the eMRTD
-expectations are the `expect_outcome` fields of the suite entries. The image job in `.github/workflows/ci.yml` runs
-both domains against their baselines on every version tag and on manual dispatch, and fails on any difference.
+In every domain the expectations are the `expect_outcome` fields of the suite entries, each with the reason
+found in the library's source (`suites/webauthn.json`, `suites/tls.json` and the eMRTD suites). The image job in
+`.github/workflows/ci.yml` runs the WebAuthn and TLS suites on every push and pull request, and fails on any
+difference.
 
-- A baseline is recorded from the container image with `--record-expectations`, which refuses a run with no
-  records, an error, or an invalid or failed run ([CLI-REFERENCE.md](CLI-REFERENCE.md)).
+- A plain baseline of a user's own runs is recorded from the container image with `--record-expectations`, which
+  refuses a run with no records, an error, or an invalid or failed run ([CLI-REFERENCE.md](CLI-REFERENCE.md)).
 - A baseline changes only in a commit of its own. The commit message or its pull request lists every changed
   (arm, case) pair with the old and the new outcome, and the reason found in the library's source or release notes.
 - A changed outcome without such a reason is treated as a harness fault until it is explained: the run is repeated

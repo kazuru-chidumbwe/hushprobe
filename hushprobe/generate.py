@@ -3,7 +3,8 @@
 Select catalogue cells (``hushprobe list faults``) and arms (``hushprobe list drivers``) by glob pattern;
 every matching (profile, arm) pair becomes one suite entry. Entries, including their expected outcome and the
 reason behind it, are taken from the built-in suites, so a generated suite makes the same claims as the suites
-it draws from. A pair no built-in suite contains is reported, not invented.
+it draws from. A pair no built-in suite contains is reported, not invented. Cells come from one domain (eMRTD,
+WebAuthn or TLS) per generated suite, since each domain has its own runner.
 """
 
 from __future__ import annotations
@@ -52,9 +53,16 @@ def generate(cell_patterns: list[str], arm_patterns: list[str], suite_id: str, d
                 missing.append(f"{cell.label()} x {arm}")
             else:
                 entries.append(copy.deepcopy(e))
+    domains = sorted({e.get("domain", "emrtd") for e in entries})
+    if len(domains) > 1:
+        raise ValueError(f"the cells selected span {', '.join(domains)}; generate one suite per domain")
     suite = {"suite_id": suite_id,
              "description": description or f"Generated: cells {', '.join(cell_patterns)}; arms {', '.join(arm_patterns)}.",
-             "seed": 1, "n": 1, "entries": entries}
+             "entries": entries}
+    if domains and domains[0] != "emrtd":
+        suite = {"suite_id": suite_id, "domain": domains[0], "description": suite["description"], "entries": entries}
+    else:
+        suite = {"suite_id": suite_id, "description": suite["description"], "seed": 1, "n": 1, "entries": entries}
     return Generated(suite, [c.label() for c in sorted(cells)], arms, missing)
 
 

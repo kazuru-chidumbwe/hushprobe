@@ -16,7 +16,7 @@ The observations are derived in `webauthn/run.py` (`observe`, `STATUS_FIELDS`); 
 
 **Arms.** One caller choice is measured: webauthn4j offers two ways to build its manager, and the non-strict factory replaces the attestation statement verifiers with ones that do not verify. Every other library is called with its defaults and with user verification required, which is the relying-party policy that makes 7.1 step 16 and 7.2 step 17 mandatory.
 
-**Expectations.** Expected outcomes are derived from each library's source at the pinned version and written to a file with the source reason for every entry; a run is compared with the file by `hushprobe run webauthn --expect FILE` (or `python3 webauthn/run.py --expectations FILE`). `hushprobe run webauthn --record-expectations FILE` records the outcomes of a run as a baseline for later runs.
+**Expectations.** The expected outcome of every (library, case) pair is derived from the library's source at the pinned version and kept, with the source reason for every pair, in the suite `suites/webauthn.json`; `tests/test_expectations.py` checks that every pair the runner executes has an entry. `hushprobe run webauthn` compares every run with its entry, as the image job does on every push. `hushprobe run webauthn --record-expectations FILE` records the outcomes of a run as a plain baseline for later runs.
 
 **Further faults.** The fault sets in `run.py` extend to the further faults (R-UPUV, R-ORIGPORT, R-XORIG, R-NONESTMT, R-ALG, A-UPUV, A-ORIGPORT, A-XORIG, A-UH, A-CRED, A-CNTEQ) by the rule above, with no new field:
 

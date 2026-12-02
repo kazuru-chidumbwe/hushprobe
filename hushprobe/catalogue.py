@@ -1,12 +1,14 @@
-"""The fault catalogue: every (peer, mechanism, step, fault) a profile can inject, and suite coverage.
+"""The fault catalogue: every (peer, mechanism, step, fault) a fault peer can inject, and suite coverage.
 
-The eMRTD catalogue is read from the profiles themselves (``profiles/**.json``), so it always matches
-what the peers can deliver. Each profile is one cell; a suite covers a cell for an arm when it has an
-entry with that profile and arm.
+The eMRTD catalogue is read from the profiles themselves (``profiles/**.json``), and the WebAuthn and TLS
+catalogues from their peers' case lists (``webauthn/authenticator.py``, ``tls/run.py``), so each always matches
+what the peers can deliver. Each profile or case is one cell; a suite covers a cell for an arm when it has an
+entry with that profile and arm. WebAuthn and TLS cells name their profile as ``webauthn:CASE`` or ``tls:CASE``.
 """
 
 from __future__ import annotations
 
+import ast
 import json
 from collections import defaultdict
 from dataclasses import dataclass
@@ -63,9 +65,39 @@ def profiles(root: Path = PROFILES) -> dict[str, dict]:
     return out
 
 
-def catalogue(root: Path = PROFILES) -> dict[Cell, str]:
-    """Cell -> profile path."""
-    return {cell_of(d): path for path, d in profiles(root).items()}
+def _literal(path: Path, name: str):
+    """A module-level constant, read without importing the module (the peers need their own packages)."""
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    node = next(n for n in tree.body if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == name)
+    return ast.literal_eval(node.value)
+
+
+def domain_cells(domain: str) -> dict[Cell, str]:
+    """WebAuthn or TLS: one cell per case the fault peer can deliver, grouped by ceremony or by rule."""
+    out: dict[Cell, str] = {}
+    if domain == "webauthn":
+        for case, ceremony, fault, _fmt in _literal(ROOT / "webauthn/authenticator.py", "CASES"):
+            out[Cell("authenticator", "WebAuthn", "control" if fault is None else ceremony, case)] = f"webauthn:{case}"
+    elif domain == "tls":
+        exp = ROOT / "tls/expectations.py"
+        groups = {**{c: "control" for c in _literal(exp, "CONTROLS")}, **{c: "path" for c in _literal(exp, "CHAIN")},
+                  **{c: "identity" for c in _literal(exp, "NAME")}, "T-CV": "handshake", "T-REV": "revocation"}
+        for case in _literal(ROOT / "tls/run.py", "CASES"):
+            out[Cell("tlspeer", "TLS", groups[case], case)] = f"tls:{case}"
+    else:
+        raise ValueError(domain)
+    return out
+
+
+def catalogue(root: Path = PROFILES, domain: Optional[str] = None) -> dict[Cell, str]:
+    """Cell -> profile path (eMRTD) or ``domain:CASE``; every domain unless one is named."""
+    cat: dict[Cell, str] = {}
+    if domain in (None, "emrtd"):
+        cat.update({cell_of(d): path for path, d in profiles(root).items()})
+    for dom in ("webauthn", "tls"):
+        if domain in (None, dom):
+            cat.update(domain_cells(dom))
+    return cat
 
 
 def load_suite(name_or_path: str) -> dict:
@@ -92,6 +124,9 @@ def suites() -> list[dict]:
 
 
 def arm_of(entry: dict) -> str:
+    """eMRTD: library/variant (gmrtd/64bd6ab-default); WebAuthn and TLS: domain/arm (tls/openssl-strict)."""
+    if entry.get("domain") in ("webauthn", "tls"):
+        return f"{entry['domain']}/{entry['variant']}"
     return f"{entry['library']}/{entry['variant']}"
 
 
@@ -105,7 +140,7 @@ class Coverage:
 
 
 def coverage(suite: dict, cat: Optional[dict[Cell, str]] = None) -> Coverage:
-    cat = cat if cat is not None else catalogue()
+    cat = cat if cat is not None else catalogue(domain=suite.get("domain", "emrtd"))
     by_profile = {path: cell for cell, path in cat.items()}
     covered: dict[Cell, set[str]] = defaultdict(set)
     arms = set()

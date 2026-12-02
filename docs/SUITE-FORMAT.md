@@ -19,8 +19,8 @@ comments there). `classifier/verify_manifest.py` fails a run if any outcome or p
 | `independent` | 325 | Independent chip: PACE positive controls, PACE failures at every step, Active Authentication under secure messaging |
 | `crosscheck` | 74 | The same failure at the same step from both chips, for every arm |
 | `ios` | 87 | NFCPassportReader, every profile (macOS) |
-| `webauthn` | 217 | Every WebAuthn case against every relying-party driver; baseline `suites/expectations/webauthn.json` |
-| `tls` | 437 | Every TLS case against every client arm; baseline `suites/expectations/tls.json` |
+| `webauthn` | 217 | Every WebAuthn case against every relying-party driver; expected outcomes from each library's source |
+| `tls` | 437 | Every TLS case against every client arm; expected outcomes from each library's source (`tls/expectations.py`) |
 
 ## 1. Profiles (`profiles/`)
 
@@ -121,9 +121,15 @@ explain, each pointing to the library's source.
   against your gmrtd checkout as `source-*` arms, with v1.3.2's outcomes as their expectations. A difference
   then means your checkout reports that failure differently from v1.3.2. Only gmrtd is supported for now.
 
-## 3. Expectations files (any domain)
+## 3. WebAuthn and TLS suites; expectations files (any domain)
 
-`hushprobe run --record-expectations FILE` writes, and `--expect FILE` reads:
+`suites/webauthn.json` and `suites/tls.json` have `"domain": "webauthn"` or `"tls"` and one entry per (arm, case)
+pair: `variant` is the relying-party library or the TLS client arm, `test_case` the case, `profile` is
+`webauthn:CASE` or `tls:CASE` (a cell of `hushprobe list faults`), and `expect_outcome` and `reason` say what the
+library's source makes us expect and why. There is no `n`: the domain runner makes one run per pair. `hushprobe
+generate` writes suites of the same form from these entries, one domain per suite.
+
+`hushprobe run --record-expectations FILE` writes, and `--expect FILE` reads (a suite file is also accepted):
 
 ```json
 {"recorded_utc": "2026-12-01T12:00:00Z", "suite": "webauthn",

@@ -154,8 +154,9 @@ and the rerun had no error. WebAuthn and TLS records are rerun through their run
 
 ## 6. Expectations and baselines
 
-eMRTD suite entries carry their expected outcome (`expect_outcome`), written by `suites/generate_suites.py`. For any
-domain, a run can also be compared with an expectations file:
+Suite entries carry their expected outcome (`expect_outcome`) and its reason: the eMRTD suites are written by
+`suites/generate_suites.py`, the TLS suite by `tls/expectations.py`, and the WebAuthn suite records the source line
+behind each entry. For any domain, a run can also be compared with an expectations file:
 
 ```bash
 hushprobe run webauthn --record-expectations baseline-webauthn.json   # today's outcomes as a baseline

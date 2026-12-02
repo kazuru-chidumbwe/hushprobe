@@ -104,8 +104,8 @@ The [user guide](docs/USER-GUIDE.md) explains each command with examples, and th
 - **GitHub Action.** `action.yml` runs a suite from the published image and writes JUnit XML and SARIF;
   [examples/github-workflow.yml](examples/github-workflow.yml) is a workflow to copy into a library's repository.
 - **Regression baselines.** `hushprobe run SUITE --record-expectations FILE` records today's outcomes, and
-  `--expect FILE` fails a later run on any difference. WebAuthn and TLS carry baselines recorded in the container
-  (`suites/expectations/`).
+  `--expect FILE` fails a later run on any difference. Every suite entry in all three domains already carries its
+  expected outcome and the reason found in the library's source.
 - **A library's own checkout.** `hushprobe run pace --source gmrtd=PATH` runs the passport suites against a local
   gmrtd checkout instead of the pinned release, so a change can be tested before it is merged.
 

@@ -190,7 +190,8 @@ def _output_to(path: Path):
 def build_all() -> None:
     """Build every Linux eMRTD driver once (the container image does this at build time)."""
     from hushprobe import catalogue
-    entries = [e for s in catalogue.suites() if s["suite_id"] != "ios" for e in s["entries"]]
+    entries = [e for s in catalogue.suites() if s["suite_id"] != "ios" and s.get("domain", "emrtd") == "emrtd"
+               for e in s["entries"]]
     build(entries)
 
 
@@ -340,10 +341,17 @@ def run_domain(domain: str, log_dir: Path, only: Optional[str] = None, cases: Op
     return result
 
 
-def apply_expectations(result: RunResult, path: Path) -> None:
-    """Expectations file: {"<library or arm>|<case>": "<outcome>" or [outcomes]} (any domain)."""
-    exp = json.loads(path.read_text(encoding="utf-8"))
-    exp = exp.get("expectations", exp)
+def expectations_of(entries: list[dict]) -> dict[str, list[str]]:
+    """WebAuthn and TLS suite entries -> {"<arm>|<case>": [outcome]} (an entry's variant is its arm)."""
+    out: dict[str, list[str]] = {}
+    for e in entries:
+        v = e.get("expect_outcome")
+        if isinstance(v, (str, list)):
+            out[f"{e['variant']}|{e['test_case']}"] = list(v) if isinstance(v, list) else [v]
+    return out
+
+
+def set_expectations(result: RunResult, exp: dict) -> None:
     for r in result.records:
         for key in (f"{r.arm}|{r.case}", f"{r.library}|{r.case}"):
             if key in exp:
@@ -351,6 +359,17 @@ def apply_expectations(result: RunResult, path: Path) -> None:
                 v = v.get("outcome", v) if isinstance(v, dict) else v
                 r.expected = list(v) if isinstance(v, list) else [v]
                 break
+
+
+def apply_expectations(result: RunResult, path: Path) -> None:
+    """A baseline {"<library or arm>|<case>": "<outcome>" or [outcomes]} (any domain), or a WebAuthn or TLS suite
+    (its entries' expect_outcome)."""
+    exp = json.loads(path.read_text(encoding="utf-8"))
+    if isinstance(exp, dict) and "entries" in exp:
+        exp = expectations_of(exp["entries"])
+    else:
+        exp = exp.get("expectations", exp)
+    set_expectations(result, exp)
 
 
 def write_expectations(result: RunResult, path: Path) -> None:

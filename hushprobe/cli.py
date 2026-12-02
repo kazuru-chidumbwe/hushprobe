@@ -3,7 +3,7 @@
   hushprobe doctor [--fix] [--suite NAME]   check toolchains and pinned sources; --fix runs the bootstraps
   hushprobe list suites|drivers|faults      what can be run
   hushprobe list coverage SUITE             how much of the fault catalogue a suite covers
-  hushprobe run SUITE [options]             run a suite (eMRTD manifest, or webauthn, or tls)
+  hushprobe run SUITE [options]             run a suite (eMRTD, webauthn or tls; by name or manifest path)
   hushprobe explain RECORD|LOGDIR           why each run got its outcome
   hushprobe replay RECORD                   rerun one case from its record and compare
   hushprobe crosscheck [--all]              the two eMRTD fault peers must agree (self-check)
@@ -60,11 +60,11 @@ def cmd_list(a) -> int:
         for s in catalogue.suites():
             arms = {catalogue.arm_of(e) for e in s["entries"]}
             print(f"{s['suite_id']:20} {len(s['entries']):4} runs  {len(arms):3} arms   {s.get('description', '')}")
-        print(f"{'webauthn':20} every case x every relying-party driver in webauthn/drivers.json")
-        print(f"{'tls':20} every case x every client arm in tls/arms.json")
     elif a.what == "drivers":
         arms = {}
         for s in catalogue.suites():
+            if s.get("domain", "emrtd") != "emrtd":
+                continue
             for e in s["entries"]:
                 arms[catalogue.arm_of(e)] = e["driver"]
         for arm, drv in sorted(arms.items()):
@@ -77,7 +77,9 @@ def cmd_list(a) -> int:
         cat = catalogue.catalogue()
         for cell in sorted(cat):
             print(f"{cell.label():48} {cat[cell]}")
-        print(f"{len(cat)} eMRTD cells")
+        per = {d: sum(1 for p in cat.values() if (p.split(":")[0] if ":" in p else "emrtd") == d)
+               for d in ("emrtd", "webauthn", "tls")}
+        print(f"{len(cat)} cells: " + ", ".join(f"{d} {n}" for d, n in per.items()))
     elif a.what == "coverage":
         if not a.suite:
             print("usage: hushprobe list coverage SUITE", file=sys.stderr)
@@ -108,7 +110,7 @@ def _finish(res: runner.RunResult, a) -> int:
         report.junit(res.records, res.suite_id, Path(a.junit), res.errors)
     if a.sarif:
         report.sarif(res.records, res.suite_id, Path(a.sarif), a.suite if a.suite.endswith(".json") else
-                     f"suites/{a.suite}.json" if a.suite not in DOMAINS else f"{a.suite}/")
+                     f"suites/{a.suite}.json")
     for e in res.errors:
         print("error: " + e, file=sys.stderr)
     counts: dict[str, int] = {}
@@ -122,13 +124,52 @@ def _finish(res: runner.RunResult, a) -> int:
     return 0 if res.ok else 1
 
 
+def _run_domain_suite(suite: dict, domain: str, a, show) -> int:
+    """A WebAuthn or TLS suite: run its (arm, case) pairs through the domain runner; each entry's expect_outcome is
+    the expectation unless --expect names another file."""
+    if a.source:
+        print(f"--source supports eMRTD suites only, not {domain}", file=sys.stderr)
+        return 2
+    if a.n:
+        print(f"--n is for eMRTD suites; the {domain} runner makes one run per pair", file=sys.stderr)
+        return 2
+    entries = runner.select(suite["entries"], a.library, a.arm, a.case)
+    if not entries:
+        print("no suite entries match the filters", file=sys.stderr)
+        return 2
+    missing = [c for c, checks in doctor.diagnose(doctor.needed_for_suite({"entries": entries}))
+               if not all(ch.ok for ch in checks)]
+    if missing and not a.skip_doctor:
+        print("not ready: " + ", ".join(c.name for c in missing) + " (run: hushprobe doctor --fix)", file=sys.stderr)
+        return 3
+    arms = sorted({e["variant"] for e in entries})
+    cases = sorted({e["test_case"] for e in entries})
+    log_dir = _log_dir(suite["suite_id"], a.log_dir)
+    res = runner.run_domain(domain, log_dir, only=",".join(arms), cases=",".join(cases), timeout=a.timeout)
+    res.suite_id = suite["suite_id"]
+    wanted = {f"{e['variant']}|{e['test_case']}" for e in entries}
+    res.records = [r for r in res.records if f"{r.arm}|{r.case}" in wanted]
+    got = {f"{r.arm}|{r.case}" for r in res.records}
+    lost = sorted(wanted - got)
+    if lost and not res.errors:
+        res.errors.append(f"{len(lost)} suite pairs produced no record: {', '.join(lost[:10])}"
+                          + (" ..." if len(lost) > 10 else ""))
+    if not a.expect:
+        runner.set_expectations(res, runner.expectations_of(entries))
+    saved = {k: v for k, v in suite.items() if not k.startswith("_")}
+    saved["entries"] = entries
+    (log_dir / "hushprobe-suite.json").write_text(json.dumps(saved, indent=1) + "\n", encoding="utf-8", newline="\n")
+    for r in res.records:
+        show(r)
+    return _finish(res, a)
+
+
 def cmd_run(a) -> int:
     show = (lambda r: None) if a.quiet else (lambda r: print(_line(r), flush=True))
-    if a.suite in DOMAINS:
-        res = runner.run_domain(a.suite, _log_dir(a.suite, a.log_dir), only=a.library or a.arm, cases=a.case,
-                                on_record=show, timeout=a.timeout)
-        return _finish(res, a)
     suite = catalogue.load_suite(a.suite)
+    domain = suite.get("domain", "emrtd")
+    if domain in DOMAINS:
+        return _run_domain_suite(suite, domain, a, show)
     pool = suite["entries"]
     if a.source:
         sources = {}
@@ -252,7 +293,11 @@ def cmd_validate(a) -> int:
 
 def cmd_generate(a) -> int:
     from hushprobe import generate
-    g = generate.generate(a.cells, a.arms or ["*"], a.suite_id)
+    try:
+        g = generate.generate(a.cells, a.arms or ["*"], a.suite_id)
+    except ValueError as exc:
+        print(f"hushprobe: {exc}", file=sys.stderr)
+        return 2
     if not g.suite["entries"]:
         print(f"no entries: {len(g.cells)} cells and {len(g.arms)} arms matched", file=sys.stderr)
         return 2
@@ -291,12 +336,12 @@ def parser() -> argparse.ArgumentParser:
         sp.add_argument("--quiet", action="store_true", help="no line per case")
 
     r = sub.add_parser("run", help="run a suite")
-    r.add_argument("suite", help="suite name (hushprobe list suites), a manifest path, webauthn or tls")
+    r.add_argument("suite", help="suite name (hushprobe list suites: eMRTD suites, webauthn, tls) or a manifest path")
     r.add_argument("--library", help="only this library")
     r.add_argument("--arm", help="only this arm (variant, or library/variant)")
     r.add_argument("--case", help="only this test case")
     r.add_argument("--n", type=int, help="runs per entry (default: the manifest's n)")
-    r.add_argument("--expect", help="expectations file to compare with (any domain)")
+    r.add_argument("--expect", help="compare with this baseline or suite instead of the suite's own expectations")
     r.add_argument("--record-expectations", help="write today's outcomes here as a baseline")
     r.add_argument("--skip-doctor", action="store_true", help="do not check toolchains first")
     r.add_argument("--timeout", type=float, metavar="SECONDS",
