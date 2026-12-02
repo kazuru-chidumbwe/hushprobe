@@ -94,7 +94,7 @@ def client_data(case: str, ceremony: str, issued: bytes) -> CollectedClientData:
 
 
 def flags(case: str, ceremony: str) -> FLAG:
-    f = {"UP": FLAG.UV, "UV": FLAG.UP, "BS": FLAG.UP | FLAG.UV | FLAG.BS, "UPUV": FLAG.UV}.get(case[2:],
+    f = {"UP": FLAG(0), "UV": FLAG.UP, "BS": FLAG.UP | FLAG.UV | FLAG.BS, "UPUV": FLAG.UV}.get(case[2:],
                                                                                          FLAG.UP | FLAG.UV)
     return f | FLAG.AT if ceremony == "registration" else f
 
@@ -122,7 +122,8 @@ def build(case: str) -> tuple[dict, dict]:
     cdata = client_data(case, ceremony, issued)
     adata = authenticator_data(case, ceremony, cred)
     options = {"rpId": RP, "rpName": "Independent peer RP", "origin": ORIGIN, "challenge": websafe_encode(issued),
-               "userId": websafe_encode(cred.user), "userName": "independent-user", "requireUserVerification": True,
+               "userId": websafe_encode(cred.user), "userName": "independent-user",
+               "requireUserVerification": case not in ("R-UP", "A-UP"),
                "pubKeyCredParams": [-257] if case == "R-ALG" else [ES256.ALGORITHM]}
     if ceremony == "registration":
         statement = {}

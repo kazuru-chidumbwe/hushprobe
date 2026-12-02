@@ -10,11 +10,11 @@ The fault peer is a deterministic software authenticator (`webauthn/authenticato
 | R-CHAL | registration | challenge differs from the one the relying party issued | 7.1 step 8 | Verify that C.challenge equals the base64url encoding of the issued challenge |
 | R-ORIG | registration | origin is not the relying party's origin | 7.1 step 9 | Verify that C.origin is an origin expected by the relying party |
 | R-RPID | registration | `rpIdHash` is the hash of another RP ID | 7.1 step 14 | Verify that the rpIdHash in authData is the SHA-256 hash of the expected RP ID |
-| R-UP | registration | UP flag clear | 7.1 step 15 | Unless mediation is conditional, verify that the UP bit is set |
+| R-UP | registration | UP and UV flags clear, while the relying party does not require user verification (so only the UP check can fail) | 7.1 step 15 | Unless mediation is conditional, verify that the UP bit is set |
 | R-UV | registration | UV flag clear while the relying party requires user verification | 7.1 step 16 | If the relying party requires user verification, verify that the UV bit is set |
 | R-BS | registration | BS flag set while BE is clear | 7.1 step 17 | If the BE bit is not set, verify that the BS bit is not set |
 | R-ASIG | registration | packed self-attestation with an invalid attestation signature | 7.1 step 22 | Verify that attStmt is a correct attestation statement, conveying a valid attestation signature |
-| R-UPUV | registration | UV flag set with the UP flag clear | 7.1 step 15 | Unless mediation is conditional, verify that the UP bit is set |
+| R-UPUV | registration | UV flag set with the UP flag clear, while user verification is required (whether the library takes UV to imply UP) | 7.1 step 15 | Unless mediation is conditional, verify that the UP bit is set |
 | R-ORIGPORT | registration | origin is the relying party's origin with a port added (`https://rp.hushprobe.test:8443`) | 7.1 step 9 | Verify that C.origin is an origin expected by the relying party; section 13.4.9: the relying party MUST NOT accept unexpected values of origin |
 | R-XORIG | registration | `crossOrigin` is true and `topOrigin` is another origin, while the relying party expects no iframe | 7.1 steps 10 and 11 | If C.crossOrigin is true, verify that the relying party expects a credential created in a cross-origin iframe; if C.topOrigin is present, verify that the relying party expects that and that C.topOrigin is a page it expects to be framed within |
 | R-NONESTMT | registration | `fmt` is `none` with a non-empty attestation statement (`alg` and `sig`) | 7.1 step 22 | Verify that attStmt is a correct attestation statement by the verification procedure of fmt; section 8.7 defines the none statement as an empty map |
@@ -23,12 +23,12 @@ The fault peer is a deterministic software authenticator (`webauthn/authenticato
 | A-CHAL | authentication | challenge differs | 7.2 step 11 | Verify that C.challenge equals the base64url encoding of the issued challenge |
 | A-ORIG | authentication | origin differs | 7.2 step 12 | Verify that C.origin is an origin expected by the relying party |
 | A-RPID | authentication | `rpIdHash` is the hash of another RP ID | 7.2 step 15 | Verify that the rpIdHash in authData is the SHA-256 hash of the expected RP ID |
-| A-UP | authentication | UP flag clear | 7.2 step 16 | Verify that the UP bit is set |
+| A-UP | authentication | UP and UV flags clear, while user verification is not required (so only the UP check can fail) | 7.2 step 16 | Verify that the UP bit is set |
 | A-UV | authentication | UV flag clear while user verification is required | 7.2 step 17 | If user verification is required, verify that the UV bit is set |
 | A-BS | authentication | BS flag set while BE is clear | 7.2 step 18 | If the BE bit is not set, verify that the BS bit is not set |
 | A-SIG | authentication | assertion signature invalid | 7.2 step 21 | Verify that sig is a valid signature over authData and the client data hash |
 | A-CNT | authentication | `signCount` lower than the stored count (both nonzero) | 7.2 step 22 | A count that does not increase "is a signal, but not proof, that the authenticator may be cloned"; whether to fail the ceremony is relying-party policy |
-| A-UPUV | authentication | UV flag set with the UP flag clear | 7.2 step 16 | Verify that the UP bit is set |
+| A-UPUV | authentication | UV flag set with the UP flag clear, while user verification is required (whether the library takes UV to imply UP) | 7.2 step 16 | Verify that the UP bit is set |
 | A-ORIGPORT | authentication | origin is the relying party's origin with a port added | 7.2 step 12 | Verify that C.origin is an origin expected by the relying party; section 13.4.9 as for R-ORIGPORT |
 | A-XORIG | authentication | `crossOrigin` is true and `topOrigin` is another origin, while the relying party expects no iframe | 7.2 steps 13 and 14 | If C.crossOrigin is true, verify that the relying party expects use in a cross-origin iframe; if C.topOrigin is present, verify that the relying party expects that and that C.topOrigin is a page it expects to be framed within |
 | A-UH | authentication | `userHandle` is another user's handle | 7.2 step 6 | If the user was identified before the ceremony and response.userHandle is present, verify that it equals the user handle of that account; if not, verify that the account it identifies holds a credential record whose id equals credential.rawId |

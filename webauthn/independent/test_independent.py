@@ -2,7 +2,10 @@
 independent peer's bytes): every case differs from its control in exactly its fault, the controls verify, the
 delivery report hashes the response as written, and the two peers write the same cases with the same faults.
 
-    ../_vendor/webauthn-venv/bin/python -m unittest webauthn/independent/test_independent.py
+    ../_vendor/webauthn-venv/bin/python webauthn/independent/test_independent.py
+
+Run it as a script: with ``-m unittest`` the path becomes the module ``webauthn.independent``, and ``webauthn`` is
+the installed py_webauthn package in that venv.
 """
 
 from __future__ import annotations
@@ -28,11 +31,11 @@ PEERS = {"harness": ROOT / "webauthn/authenticator.py", "independent": ROOT / "w
 # what each fault case changes relative to its control (R-ASIG: R-OK-PACKED; other R-: R-OK-NONE; A-: A-OK)
 EXPECTED_DIFF = {
     "R-TYPE": {"type_ok"}, "R-CHAL": {"challenge_ok"}, "R-ORIG": {"origin_ok"}, "R-RPID": {"rp_ok"},
-    "R-UP": {"UP"}, "R-UV": {"UV"}, "R-BS": {"BS"}, "R-ASIG": {"sig_ok"}, "R-UPUV": {"UP"},
+    "R-UP": {"UP", "UV", "uv_required"}, "R-UV": {"UV"}, "R-BS": {"BS"}, "R-ASIG": {"sig_ok"}, "R-UPUV": {"UP"},
     "R-ORIGPORT": {"origin_ok", "origin_port"}, "R-XORIG": {"cross_origin"}, "R-NONESTMT": {"stmt_empty", "sig_ok"},
     "R-ALG": {"alg_ok"},
     "A-TYPE": {"type_ok"}, "A-CHAL": {"challenge_ok"}, "A-ORIG": {"origin_ok"}, "A-RPID": {"rp_ok"},
-    "A-UP": {"UP"}, "A-UV": {"UV"}, "A-BS": {"BS"}, "A-SIG": {"sig_ok"}, "A-CNT": {"counter"}, "A-UPUV": {"UP"},
+    "A-UP": {"UP", "UV", "uv_required"}, "A-UV": {"UV"}, "A-BS": {"BS"}, "A-SIG": {"sig_ok"}, "A-CNT": {"counter"}, "A-UPUV": {"UP"},
     "A-ORIGPORT": {"origin_ok", "origin_port"}, "A-XORIG": {"cross_origin"}, "A-UH": {"user_ok"},
     "A-CRED": {"allowed"}, "A-CNTEQ": {"counter"},
 }
@@ -68,7 +71,8 @@ def properties(d: Path) -> dict:
     cdj = b64d(r["clientDataJSON"])
     cd = json.loads(cdj)
     reg = report["ceremony"] == "registration"
-    p = {"type_ok": cd["type"] == ("webauthn.create" if reg else "webauthn.get"),
+    p = {"uv_required": opts["requireUserVerification"],
+         "type_ok": cd["type"] == ("webauthn.create" if reg else "webauthn.get"),
          "challenge_ok": cd["challenge"] == opts["challenge"],
          "origin_ok": cd["origin"] == opts["origin"],
          "origin_port": urlparse(cd["origin"]).port is not None,
@@ -143,7 +147,7 @@ class PeerTests(unittest.TestCase):
                 p = properties(self.out[peer] / case)
                 with self.subTest(peer=peer, case=case):
                     for k in ("type_ok", "challenge_ok", "origin_ok", "rp_ok", "UP", "UV", "hash_ok", "id_is_raw_id",
-                              "cred_id_ok"):
+                              "cred_id_ok", "uv_required"):
                         self.assertTrue(p[k], k)
                     for k in ("origin_port", "cross_origin", "BE", "BS", "ED"):
                         self.assertFalse(p[k], k)
@@ -161,6 +165,14 @@ class PeerTests(unittest.TestCase):
                 p, q = properties(self.out[peer] / case), properties(self.out[peer] / control_of(case))
                 with self.subTest(peer=peer, case=case):
                     self.assertEqual({k for k in p if p[k] != q[k]}, want)
+
+    def test_up_and_upuv_are_different_inputs(self):
+        for peer in PEERS:
+            for c in ("R", "A"):
+                up, upuv = properties(self.out[peer] / f"{c}-UP"), properties(self.out[peer] / f"{c}-UPUV")
+                with self.subTest(peer=peer, case=c):
+                    self.assertEqual((up["UP"], up["UV"], up["uv_required"]), (False, False, False))
+                    self.assertEqual((upuv["UP"], upuv["UV"], upuv["uv_required"]), (False, True, True))
 
     def test_counter_faults(self):
         for peer in PEERS:

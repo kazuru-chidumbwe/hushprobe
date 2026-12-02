@@ -125,8 +125,8 @@ def client_data(ceremony: str, challenge: bytes, fault: str | None) -> bytes:
 def auth_data(ceremony: str, fault: str | None) -> bytes:
     rp = OTHER_RP_ID if fault in ("R-RPID", "A-RPID") else RP_ID
     flags = UP | UV
-    if fault in ("R-UP", "A-UP"):
-        flags &= ~UP
+    if fault in ("R-UP", "A-UP"):  # no user present and none verified, with verification not required
+        flags &= ~(UP | UV)
     if fault in ("R-UV", "A-UV"):
         flags &= ~UV
     if fault in ("R-BS", "A-BS"):
@@ -153,7 +153,8 @@ def build(case: str, ceremony: str, fault: str | None, fmt: str | None) -> tuple
         # a well-formed signature by the right key over different bytes
         signed = signed[:-1] + bytes([signed[-1] ^ 0x01])
     options = {"rpId": RP_ID, "rpName": "HushProbe test RP", "origin": ORIGIN, "challenge": b64u(challenge),
-               "userId": b64u(USER_ID), "userName": "hushprobe-user", "requireUserVerification": True,
+               "userId": b64u(USER_ID), "userName": "hushprobe-user",
+               "requireUserVerification": fault not in ("R-UP", "A-UP"),
                "pubKeyCredParams": [RS256] if fault == "R-ALG" else [ES256]}
     if ceremony == "registration":
         stmt = {} if fmt == "none" else {"alg": -7, "sig": sign(signed)}

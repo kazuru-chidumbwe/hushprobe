@@ -55,6 +55,7 @@ def properties(case: str, ceremony: str, fault: str | None, fmt: str | None) -> 
     count = struct.unpack(">I", adata[33:37])[0]
     signed = adata + hashlib.sha256(cdata).digest()
     p = {
+        "uv_required": options["requireUserVerification"],
         "type": c["type"],
         "challenge_issued": c["challenge"] == options["challenge"],
         "origin": c["origin"],
@@ -85,11 +86,11 @@ def properties(case: str, ceremony: str, fault: str | None, fmt: str | None) -> 
 # The properties each fault changes relative to the control of its ceremony (and attestation format).
 EXPECTED = {
     "R-TYPE": {"type"}, "R-CHAL": {"challenge_issued"}, "R-ORIG": {"origin"}, "R-RPID": {"rpIdHash_ok"},
-    "R-UP": {"UP"}, "R-UV": {"UV"}, "R-BS": {"BS"}, "R-ASIG": {"att_sig_valid"}, "R-UPUV": {"UP"},
+    "R-UP": {"UP", "UV", "uv_required"}, "R-UV": {"UV"}, "R-BS": {"BS"}, "R-ASIG": {"att_sig_valid"}, "R-UPUV": {"UP"},
     "R-ORIGPORT": {"origin"}, "R-XORIG": {"crossOrigin", "topOrigin"}, "R-NONESTMT": {"stmt_empty"},
     "R-ALG": {"params"},
     "A-TYPE": {"type"}, "A-CHAL": {"challenge_issued"}, "A-ORIG": {"origin"}, "A-RPID": {"rpIdHash_ok"},
-    "A-UP": {"UP"}, "A-UV": {"UV"}, "A-BS": {"BS"}, "A-SIG": {"sig_valid"}, "A-CNT": {"count"},
+    "A-UP": {"UP", "UV", "uv_required"}, "A-UV": {"UV"}, "A-BS": {"BS"}, "A-SIG": {"sig_valid"}, "A-CNT": {"count"},
     "A-UPUV": {"UP"}, "A-ORIGPORT": {"origin"}, "A-XORIG": {"crossOrigin", "topOrigin"}, "A-UH": {"userHandle_ok"},
     "A-CRED": {"allowed"}, "A-CNTEQ": {"count"},
 }
