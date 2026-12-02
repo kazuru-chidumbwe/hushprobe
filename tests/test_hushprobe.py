@@ -190,6 +190,28 @@ class ReportTests(unittest.TestCase):
         self.assertEqual((root.get("tests"), root.get("skipped"), root.get("failures")), ("1", "1", "0"))
         self.assertEqual(len(root.findall("testcase/skipped")), 1)
 
+    def test_a_hang_is_marked_in_every_report(self):
+        with tempfile.TemporaryDirectory() as t:
+            h = records.from_emrtd_artifact(artifact(Path(t), "h", library="passauf", hang=True,
+                                                     observation=obs(failed=False)))
+            q = records.from_emrtd_artifact(artifact(Path(t), "q", observation=obs(failed=False)))
+            h.expected = q.expected = ["surfaced"]
+            self.assertEqual((h.outcome, h.hang, h.shown), ("silent", True, "silent (hang)"))
+            self.assertEqual((q.outcome, q.hang, q.shown), ("silent", False, "silent"))
+            self.assertIn(" silent (hang) ", cli._line(h))
+            self.assertNotIn("(hang)", cli._line(q))
+            j, s = Path(t) / "j.xml", Path(t) / "s.sarif"
+            report.junit([h, q], "smoke", j)
+            report.sarif([h, q], "smoke", s)
+            msgs = [f.get("message") for f in ET.parse(j).getroot().findall("testcase/failure")]
+            self.assertEqual(msgs, ["expected surfaced, got silent (hang)", "expected surfaced, got silent"])
+            res = json.loads(s.read_text(encoding="utf-8"))["runs"][0]["results"]
+            self.assertTrue(all("(hang)" in r["message"]["text"] for r in res if r["properties"]["hang"]))
+            self.assertEqual(sum(1 for r in res if r["properties"]["hang"]), 2)   # HP001 and HP003
+        tls = records.from_result_row({"arm": "openssl-strict", "case": "T-EXP", "driver_timeout": True,
+                                       "observation": obs(failed=False), "outcome": "silent"}, "tls", "x")
+        self.assertEqual(tls.shown, "silent (hang)")
+
     def test_sarif(self):
         with tempfile.TemporaryDirectory() as t:
             p = Path(t) / "s.sarif"

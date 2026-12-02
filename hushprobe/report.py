@@ -50,16 +50,16 @@ def junit(records: list[CaseRecord], suite_id: str, path: Path, errors: list[str
                            time=f"{(r.seconds or 0.0):.3f}")
         props = ET.SubElement(tc, "properties")
         for k, v in (("outcome", r.outcome), ("expected", " or ".join(r.expected or []) or "none"),
-                     ("fault", r.fault), ("record", r.source)):
+                     ("fault", r.fault), ("record", r.source), ("hang", str(r.hang).lower())):
             ET.SubElement(props, "property", name=k, value=str(v))
         if r in failures:
             want = " or ".join(r.expected or []) or "surfaced, status_only or silent"
-            f = ET.SubElement(tc, "failure", message=f"expected {want}, got {r.outcome}", type=r.outcome)
+            f = ET.SubElement(tc, "failure", message=f"expected {want}, got {r.shown}", type=r.outcome)
             f.text = _why(r)
         elif r in skipped:
             ET.SubElement(tc, "skipped", message="not_applicable: the peer did not deliver the failure, so the run says nothing about the library")
         out = ET.SubElement(tc, "system-out")
-        out.text = f"{r.outcome}: {_why(r)}"
+        out.text = f"{r.shown}: {_why(r)}"
     for i, e in enumerate(errors):
         tc = ET.SubElement(ts, "testcase", classname="hushprobe.harness", name=f"harness-{i + 1}")
         ET.SubElement(tc, "error", message=e.splitlines()[0][:200]).text = e
@@ -79,9 +79,9 @@ def sarif(records: list[CaseRecord], suite_id: str, path: Path, suite_file: str 
             hits.append("HP003")
         for rule in hits:
             want = " or ".join(r.expected or [])
-            text = f"{r.library} ({r.arm}), case {r.case}, fault {r.fault}: {r.outcome}. {_why(r)}"
+            text = f"{r.library} ({r.arm}), case {r.case}, fault {r.fault}: {r.shown}. {_why(r)}"
             if rule == "HP003":
-                text = f"{r.library} ({r.arm}), case {r.case}: expected {want}, got {r.outcome}."
+                text = f"{r.library} ({r.arm}), case {r.case}: expected {want}, got {r.shown}."
             results.append({
                 "ruleId": rule,
                 "level": SARIF_RULES[rule][1],
@@ -91,7 +91,7 @@ def sarif(records: list[CaseRecord], suite_id: str, path: Path, suite_file: str 
                     "logicalLocations": [{"name": r.case, "fullyQualifiedName": r.key, "kind": "test"}],
                 }],
                 "partialFingerprints": {"hushprobeCase": r.key},
-                "properties": {"outcome": r.outcome, "observation": r.observation, "record": r.source},
+                "properties": {"outcome": r.outcome, "hang": r.hang, "observation": r.observation, "record": r.source},
             })
     doc = {
         "$schema": "https://json.schemastore.org/sarif-2.1.0.json",

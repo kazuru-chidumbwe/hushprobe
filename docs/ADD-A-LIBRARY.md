@@ -59,7 +59,8 @@ passauf reads a passport through `read_document` with a `CallbackSmartcard`, whi
      wraps `read_document` in `catch_unwind` and hands the panic to the application as an error, so the driver does
      the same, and a panic counts as `returned_error`.
   2. A call still running after 120 s is recorded as a hang (`"hang": true`). No error and no status reached the
-     caller, so the oracle classifies the observations as usual, and the record says why.
+     caller, so the oracle classifies the observations as usual, and the record says why. The run line, JUnit and
+     SARIF print the outcome with `(hang)`, so a hang is not read as a quiet return.
 - **Limits.** The trace keeps the first 500 exchanges and the library log the first 2,000 lines, with counts of
   what was dropped, so a retry loop cannot grow a record without bound.
 - **A second build.** `drivers/rust-v0.2.1` is the same driver against passauf v0.2.1;

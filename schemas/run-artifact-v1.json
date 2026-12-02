@@ -19,6 +19,10 @@
     "fault_point"
   ],
   "properties": {
+    "hang": {
+      "type": "boolean",
+      "description": "The library call was still running at the driver's limit (passauf: 120 s); reports print the outcome with (hang)"
+    },
     "run_id": {
       "type": "string",
       "minLength": 1

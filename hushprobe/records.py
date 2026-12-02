@@ -39,10 +39,16 @@ class CaseRecord:
     seconds: Optional[float] = None
     delivery: list[dict] = field(default_factory=list)   # last wire exchanges or the peer's delivery report
     provenance: dict[str, Any] = field(default_factory=dict)
+    hang: bool = False              # the call was still running at the driver's limit (one of the five outcomes still)
 
     @property
     def key(self) -> str:
         return f"{self.domain}/{self.library}/{self.arm}/{self.case}"
+
+    @property
+    def shown(self) -> str:
+        """The outcome as reports print it: a hang is marked, so it is not read as a quiet return."""
+        return f"{self.outcome} (hang)" if self.hang else self.outcome
 
     @property
     def as_expected(self) -> Optional[bool]:
@@ -98,6 +104,7 @@ def from_emrtd_artifact(path: Path) -> CaseRecord:
         raw=_raw_fields(d),
         delivery=_delivery(trace),
         provenance=prov,
+        hang=d.get("hang") is True,
     )
 
 
@@ -112,6 +119,7 @@ def from_result_row(row: dict, domain: str, source: str) -> CaseRecord:
             source=source, raw={**_raw_fields(drv), **({"run_error": row["run_error"]} if "run_error" in row else {})},
             seconds=row.get("elapsed_s"), delivery=[row["peer"]] if row.get("peer") else [],
             provenance={"pass": row.get("pass")},
+            hang=row.get("driver_timeout") is True,
         )
     rec = row.get("record") or {}
     return CaseRecord(

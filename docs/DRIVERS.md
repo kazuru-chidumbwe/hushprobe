@@ -39,7 +39,8 @@ records a failure only in a log, or in an object the application never receives,
 
 - **passauf** (`drivers/README.md`): a panic on a missing or short response is caught at the call boundary and
   counted as an error, as passauf's own application integration does; a call still running after 120 s is recorded
-  as a hang (`"hang": true`), with no error and no status reaching the caller. The trace keeps the first 500
+  as a hang (`"hang": true`), with no error and no status reaching the caller; the run line, JUnit and SARIF print
+  its outcome with `(hang)`. The trace keeps the first 500
   exchanges and the library log the first 2,000 lines, with counts of what was dropped.
 - **iOS patches** ([LIBRARIES.md](LIBRARIES.md#patches-to-third-party-code)): access-level changes only, so the test can set read
   options and call `startReading` without an NFC session.

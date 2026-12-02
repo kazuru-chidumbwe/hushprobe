@@ -30,7 +30,7 @@ def _line(r: records.CaseRecord) -> str:
     mark = {True: "ok      ", False: "DIFFERS ", None: "        "}[r.as_expected]
     exp = f"(expected {' or '.join(r.expected)})" if r.expected else ""
     secs = f"{r.seconds:6.2f}s" if r.seconds is not None else "       "
-    return f"{mark}{r.library:13} {r.arm:24} {r.case:34} {r.outcome:15} {secs} {exp}"
+    return f"{mark}{r.library:13} {r.arm:24} {r.case:34} {r.shown:15} {secs} {exp}"
 
 
 def _log_dir(name: str, given: str | None) -> Path:
