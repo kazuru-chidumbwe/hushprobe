@@ -17,7 +17,7 @@ fetched component with its licence.
 | [NFCPassportReader](https://github.com/AndyQ/NFCPassportReader) | Swift (iOS) | 2.3.3 (6e37f1a) | `PassportReader.startReading`, in the iOS Simulator |
 | [passauf](https://github.com/aveao/passauf) | Rust | v0.2.0 (48b7cc7); v0.2.1 as a second build (`HUSHPROBE_PASSAUF_DRIVER=drivers/rust-v0.2.1`) | `read_document` through `CallbackSmartcard` |
 
-All three gmrtd versions build from one source tree (`internal/gmrtdcompat`, build tags and `gomod/`).
+All three gmrtd versions, and v1.11.4 for the trusted-chip tests, build from one source tree (`internal/gmrtdcompat`, build tags and `gomod/`).
 
 **WebAuthn relying parties** (`webauthn/drivers/`): py_webauthn 3.0.1, `@simplewebauthn/server` 14.0.3,
 go-webauthn v0.18.2, java-webauthn-server 2.10.0, webauthn4j 0.31.11 (strict and non-strict manager) and

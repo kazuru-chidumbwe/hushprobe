@@ -1,7 +1,7 @@
 name: ci
 
 # unit:            the hushprobe command and the oracle in Python, with line coverage and its floor
-# go:              Go packages (oracle, harness chip, guard, drivers) at the three gmrtd pins, and the TLS fault
+# go:              Go packages (oracle, harness chip, guard, drivers) at the four gmrtd pins, and the TLS fault
 #                  peer, each with coverage and floor
 # emrtd:           every Linux eMRTD driver; oracle vectors in six languages; smoke suite and the two-peer
 #                  crosscheck gate through the hushprobe command, with JUnit and SARIF artifacts
@@ -66,14 +66,17 @@ jobs:
           echo '### Go coverage' >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
           go vet ./...
-          go test -coverprofile=cover-default.out ./...
-          go test -modfile=gomod/gmrtd-8fea245.mod -tags gmrtd_8fea245 -coverprofile=cover-8fea245.out ./...
-          go test -modfile=gomod/gmrtd-b861835.mod -tags gmrtd_b861835 -coverprofile=cover-b861835.out ./...
+          # -coverpkg counts each test against every package it exercises, not only its own
+          go test -coverpkg=./... -coverprofile=cover-default.out ./...
+          go test -modfile=gomod/gmrtd-8fea245.mod -tags gmrtd_8fea245 -coverpkg=./... -coverprofile=cover-8fea245.out ./...
+          go test -modfile=gomod/gmrtd-b861835.mod -tags gmrtd_b861835 -coverpkg=./... -coverprofile=cover-b861835.out ./...
+          go vet -modfile=gomod/gmrtd-8d2dc5e.mod -tags gmrtd_sweep_authentic ./...
+          go test -modfile=gomod/gmrtd-8d2dc5e.mod -tags gmrtd_sweep_authentic -coverpkg=./... -coverprofile=cover-8d2dc5e.out ./...
           for f in cover-*.out; do echo "$f: $(go tool cover -func="$f" | tail -1)"; done | tee -a "$GITHUB_STEP_SUMMARY"
           go tool cover -func=cover-default.out | grep -E "simulator/|guard/|classifier/" | tee -a "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
-      # Floor: the statement coverage measured at 1.0.0 (15.2% of ./... at each gmrtd pin). A change may raise it;
-      # lowering it needs a reason in the commit.
+      # Floor: the statement coverage of ./... measured with -coverpkg at 1.0.0 (42.0% to 42.2% at the three older
+      # pins, 49.4% at v1.11.4 with the trusted-chip tests). A change may raise it; lowering it needs a reason in the commit.
       - name: Coverage floor at each gmrtd pin
         working-directory: harness
         env:
@@ -81,10 +84,10 @@ jobs:
         run: |
           for f in cover-*.out; do
             total=$(go tool cover -func="$f" | awk '/^total:/ { sub("%", "", $NF); print $NF }')
-            if awk -v t="$total" 'BEGIN { exit !(t >= 15) }'; then
-              echo "$f: $total% (floor 15%)"
+            if awk -v t="$total" 'BEGIN { exit !(t >= 42) }'; then
+              echo "$f: $total% (floor 42%)"
             else
-              echo "::error::$f: Go coverage $total% is below the floor of 15%"
+              echo "::error::$f: Go coverage $total% is below the floor of 42%"
               exit 1
             fi
           done

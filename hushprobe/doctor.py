@@ -19,7 +19,7 @@ from hushprobe.paths import ROOT, VENDOR
 GO_MIN = (1, 26, 0)          # go.mod "go 1.26.0"; GOTOOLCHAIN=local, so the installed Go must be at least this
 JAVA_MIN = 17
 PYTHON_MIN = (3, 10)
-GMRTD_PINS = ("8fea245", "64bd6ab", "b861835")
+GMRTD_PINS = ("8fea245", "64bd6ab", "b861835", "8d2dc5e")
 
 
 @dataclass
@@ -169,7 +169,7 @@ def check_tls() -> list[Check]:
 COMPONENTS: list[Component] = [
     Component("core", "the oracle, suites and the eMRTD harness chip", lambda: check_python() + check_go(), []),
     Component("verify", "schema checks of run records", check_verify, []),
-    Component("gmrtd", "Go driver for gmrtd at its three pins", check_gmrtd, ["scripts/bootstrap-vendor.sh"]),
+    Component("gmrtd", "Go driver for gmrtd at its three measured pins and v1.11.4", check_gmrtd, ["scripts/bootstrap-vendor.sh"]),
     Component("jmrtd", "Java driver for JMRTD", check_java, ["scripts/install-jmrtd-local.sh"]),
     Component("dotnet", "C# driver for emrtd-dotnet", check_dotnet, ["scripts/bootstrap-dotnet.sh"]),
     Component("dart", "Dart driver for dmrtd", check_dart, ["scripts/bootstrap-dart.sh"]),

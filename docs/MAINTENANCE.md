@@ -7,7 +7,7 @@ is set, how a newer release of a library is added, and when a recorded baseline 
 
 | Component | Pinned at | Set in | Checked by |
 | --- | --- | --- | --- |
-| gmrtd | three commits: v0.45.0 (8fea245), v1.1.3 (64bd6ab), v1.3.2 (b861835) | `scripts/gmrtd-pin.sh`; `gomod/gmrtd-*.mod` for the two older pins | `make verify-gmrtd-pin` (`scripts/verify_gmrtd_pin.sh`); `make test-go` builds and tests against all three |
+| gmrtd | three measured commits: v0.45.0 (8fea245), v1.1.3 (64bd6ab), v1.3.2 (b861835); v1.11.4 (8d2dc5e) for the trusted-chip tests | `scripts/gmrtd-pin.sh`; `gomod/gmrtd-*.mod` for every pin but 64bd6ab | `make verify-gmrtd-pin` (`scripts/verify_gmrtd_pin.sh`); `make test-go` builds and tests against all four |
 | JMRTD | 0.8.9 from Maven Central | `drivers/jmrtd/pom.xml` | SHA-256 at the image build (Dockerfile) |
 | emrtd-dotnet, .NET SDK | commit 0433b3a, SDK 10.0.401 | `scripts/bootstrap-dotnet.sh` | the bootstrap script |
 | dmrtd, Dart SDK | commit 3b6c091, Dart 3.13.5 | `scripts/bootstrap-dart.sh` | the bootstrap script, which also checks the stub imports ([LIBRARIES.md](LIBRARIES.md#patches-to-third-party-code)) |

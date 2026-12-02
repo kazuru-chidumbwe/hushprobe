@@ -219,7 +219,7 @@ a defect in a peer or a driver, not a property of the library. CI runs it on eve
 compares records that already exist instead of running.
 
 The oracle has six implementations (Python, Go, Java, C#, Dart, Rust). `make test` checks each against the shared vectors
-in `testdata/observability-vectors.json`, with the Go tests at all three gmrtd pins.
+in `testdata/observability-vectors.json`, with the Go tests at all four gmrtd pins.
 
 ```bash
 hushprobe validate logs/suite-smoke-20261201T120000Z   # records from any earlier run, or someone else's

@@ -6,6 +6,7 @@ PY := $(VENV)/bin/python3
 VENV_STAMP := $(VENV)/.deps-installed
 GO8 := -modfile=gomod/gmrtd-8fea245.mod -tags gmrtd_8fea245
 GO132 := -modfile=gomod/gmrtd-b861835.mod -tags gmrtd_b861835
+GOAUTH := -modfile=gomod/gmrtd-8d2dc5e.mod -tags gmrtd_sweep_authentic
 export GOTOOLCHAIN ?= local
 
 $(VENV_STAMP): classifier/requirements-verify.txt pyproject.toml
@@ -31,7 +32,7 @@ dart:
 verify-gmrtd-pin:
 	bash scripts/verify_gmrtd_pin.sh
 
-# Go tests run against all three gmrtd pins.
+# Go tests run against all four gmrtd pins (v1.11.4 adds the trusted-chip tests).
 test-go:
 	go vet ./...
 	go test ./...
@@ -39,6 +40,8 @@ test-go:
 	go test $(GO8) ./...
 	go vet $(GO132) ./...
 	go test $(GO132) ./...
+	go vet $(GOAUTH) ./...
+	go test $(GOAUTH) ./...
 
 test-python: $(VENV_STAMP)
 	cd classifier && ../$(PY) -m unittest test_schemas test_observability_vectors -v
