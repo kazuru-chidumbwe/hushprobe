@@ -1,5 +1,8 @@
 # HushProbe
 
+[![CI](https://github.com/kazuru-chidumbwe/hushprobe/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kazuru-chidumbwe/hushprobe/actions/workflows/ci.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24725975.svg)](https://doi.org/10.5281/zenodo.24725975)
+
 HushProbe tests whether a security library tells the application that called it when an authentication step
 fails. It makes a peer below the library fail exactly one step, drives the library through the API an application
 would use, and classifies what reached the caller: an error, a status field the caller must read, or nothing.
@@ -282,8 +285,23 @@ they are described here.
 
 ## Citation
 
-Please cite the archived release: Seke Kazuru, HushProbe, version 1.0.0, https://doi.org/10.5281/zenodo.24725975.
-[CITATION.cff](CITATION.cff) carries the metadata.
+If you use HushProbe, please cite the archived release:
+
+> Seke Kazuru. HushProbe, version 1.0.0. Zenodo, 2026. https://doi.org/10.5281/zenodo.24725975
+
+```bibtex
+@software{kazuru_hushprobe_2026,
+  author    = {Kazuru, Seke},
+  title     = {{HushProbe}},
+  version   = {1.0.0},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.24725975},
+  url       = {https://doi.org/10.5281/zenodo.24725975}
+}
+```
+
+[CITATION.cff](CITATION.cff) carries the same metadata; GitHub shows it as "Cite this repository".
 
 ## Licence
 
