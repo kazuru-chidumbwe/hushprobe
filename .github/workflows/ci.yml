@@ -113,8 +113,10 @@ jobs:
           path: harness/out/
           retention-days: 30
 
+  # The image holds the WebAuthn and TLS toolchains, so those domains are checked here against their baselines
+  # (suites/expectations/). Runs on a version tag (then publishes) and on manual dispatch (no publishing).
   container:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
     needs: [unit, go, emrtd]
     runs-on: ubuntu-24.04
     permissions:
@@ -122,17 +124,34 @@ jobs:
       packages: write
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      - name: Build, test and publish the image
+      - name: Build the image
+        run: |
+          docker build --build-arg HARNESS_COMMIT="$GITHUB_SHA" \
+            --label org.opencontainers.image.source=https://github.com/kazuru-chidumbwe/hushprobe \
+            --label org.opencontainers.image.revision="$GITHUB_SHA" \
+            --label org.opencontainers.image.licenses=MIT \
+            -t hushprobe:ci .
+      - name: Smoke, WebAuthn and TLS in the image
+        run: |
+          mkdir -p out
+          docker run --rm hushprobe:ci
+          docker run --rm -v "$PWD/out:/out" hushprobe:ci hushprobe run webauthn --quiet \
+            --expect suites/expectations/webauthn.json --log-dir /out/webauthn --junit /out/webauthn.xml
+          docker run --rm -v "$PWD/out:/out" hushprobe:ci hushprobe run tls --quiet \
+            --expect suites/expectations/tls.json --log-dir /out/tls --junit /out/tls.xml
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: hushprobe-container-results
+          path: out/
+          retention-days: 30
+      - name: Publish the image
+        if: startsWith(github.ref, 'refs/tags/v')
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           IMAGE=ghcr.io/kazuru-chidumbwe/hushprobe
           VERSION="${GITHUB_REF_NAME#v}"
-          docker build --build-arg HARNESS_COMMIT="$GITHUB_SHA" \
-            --label org.opencontainers.image.source=https://github.com/kazuru-chidumbwe/hushprobe \
-            --label org.opencontainers.image.revision="$GITHUB_SHA" \
-            --label org.opencontainers.image.licenses=MIT \
-            -t "$IMAGE:$VERSION" .
-          docker run --rm "$IMAGE:$VERSION"
+          docker tag hushprobe:ci "$IMAGE:$VERSION"
           echo "$TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
           docker push "$IMAGE:$VERSION"
