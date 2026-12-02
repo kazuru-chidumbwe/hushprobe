@@ -11,6 +11,25 @@ It covers three domains with one oracle: electronic passport (eMRTD) reader libr
 libraries and TLS client libraries. Everything runs against emulated peers; no passport, NFC reader or
 authenticator hardware is needed.
 
+## What problem it solves
+
+When a security step inside a library fails (a passport chip fails PACE, a server certificate fails a check, a
+WebAuthn assertion breaks a verification rule), the application that called the library has to learn about it.
+Some libraries raise an error. Some return normally and record the failure only in a field the caller must read.
+Some record it nowhere the caller can see. Tests that only check whether a library accepts or rejects an input do
+not tell these apart, and a new version or a caller option can move a failure from one channel to another without
+any change to the API. HushProbe makes one step fail on purpose, proves that the failure was delivered, and
+reports which of the three reached the caller.
+
+## Who it is for
+
+- **Library maintainers:** run a suite in CI (GitHub Action, JUnit XML, SARIF) against a recorded baseline, so a
+  change in how a failure reaches the caller fails the build.
+- **Application developers:** see, for the library version and options you use, whether a failed step reaches
+  your code as an error, as a status field you must read, or not at all.
+- **Testers and researchers:** reproducible fault cases with recorded delivery evidence, a documented oracle, and
+  run records that `explain`, `replay` and `validate` can check.
+
 ## Quick start
 
 With Docker (every toolchain and pinned library source is in the image):
@@ -60,7 +79,7 @@ make venv                              # Python environment with the hushprobe c
 For a clone: Go 1.26, Java 21 and Maven (the eMRTD Java driver builds for 17, the WebAuthn Java driver for 21), Python 3.10 or later, Rust (1.92.0 used) with cargo, and the build tools
 for OpenPACE (Debian: `autoconf automake libtool pkg-config libssl-dev swig python3-dev gengetopt help2man`). The
 .NET SDK and the Dart SDK are installed into `../_vendor` by their bootstrap scripts. `hushprobe doctor` lists what
-is missing and the command that installs it. The iOS driver needs macOS with Xcode (see [iOS](#ios)).
+is missing and the command that installs it. The iOS driver needs macOS with Xcode (see [iOS](docs/LIBRARIES.md#ios)).
 
 ## Commands
 
@@ -122,77 +141,20 @@ otherwise. It is an ordinal key for sorting runs by the channel that reached the
 the steps between the values mean nothing, values are not added or averaged across runs, and a higher value
 says how the failure reached the caller, not that a library is safer.
 
-## Supported libraries
+## What it covers
 
-**eMRTD readers** (`drivers/`, `cmd/gmrtd-read`):
+- **eMRTD readers:** gmrtd (three pins), JMRTD, emrtd-dotnet, dmrtd, passauf (Linux) and NFCPassportReader (iOS
+  Simulator), against two independent emulated chips with failures at PACE, Chip Authentication and Active
+  Authentication ([peers and fault space](docs/EMRTD.md)).
+- **WebAuthn relying parties:** six libraries in five languages, against a software authenticator that violates one
+  verification step per case.
+- **TLS clients:** nine libraries in 23 caller configurations, against a server with 17 certificate and handshake
+  faults and two positive controls.
 
-| Library | Language | Pinned at | Driven through |
-| --- | --- | --- | --- |
-| [gmrtd](https://github.com/gmrtd/gmrtd) | Go | v0.45.0 (8fea245), v1.1.3 (64bd6ab), v1.3.2 (b861835) | `reader.ReadDocument`: default, opt-in BAC fallback, and with the caller guard in `guard/` |
-| [JMRTD](https://jmrtd.org) | Java | 0.8.9 | `PassportService`, with two caller patterns: propagate, and catch-and-continue |
-| [emrtd-dotnet](https://github.com/chamnan/emrtd-dotnet) | C# | 0433b3a | `DocumentReader.Read` |
-| [dmrtd](https://github.com/ZeroPass/dmrtd) | Dart | 3b6c091 | `Passport.startSessionPACE` / `startSession`, `activeAuthenticate` |
-| [NFCPassportReader](https://github.com/AndyQ/NFCPassportReader) | Swift (iOS) | 2.3.3 (6e37f1a) | `PassportReader.startReading`, in the iOS Simulator |
-| [passauf](https://github.com/aveao/passauf) | Rust | v0.2.0 (48b7cc7); v0.2.1 as a second build (`HUSHPROBE_PASSAUF_DRIVER=drivers/rust-v0.2.1`) | `read_document` through `CallbackSmartcard` |
-
-All three gmrtd versions build from one source tree (`internal/gmrtdcompat`, build tags and `gomod/`).
-
-**WebAuthn relying parties** (`webauthn/drivers/`): py_webauthn 3.0.1, `@simplewebauthn/server` 14.0.3,
-go-webauthn v0.18.2, java-webauthn-server 2.10.0, webauthn4j 0.31.11 (strict and non-strict manager) and
-fido2-net-lib 4.2.0. The fault peer is a software authenticator (`webauthn/authenticator.py`) that violates one
-verification step per case ([fault list](webauthn/FAULTS.md)).
-
-**TLS clients** (`tls/drivers/`): nine client libraries in 23 caller configurations (`tls/arms.json`), in C, C#,
-Go, Java, Node.js, Python and Rust. The fault peer is a Go server (`tls/`) with 17 certificate and handshake faults
-and two positive controls ([design](tls/DESIGN.md)).
-
-## eMRTD peers
-
-Two independent chips answer the libraries.
-
-1. **Harness chip** (`simulator/`, served over a socket by `cmd/chip-serve`). Deterministic; fails exactly the
-   configured step with the configured status word or channel fault; reports whether the failure was delivered.
-2. **Independent chip** (`tools/vsmartcard/emrtd_card.py`). The [vsmartcard](https://github.com/frankmorgner/vsmartcard)
-   nPA card with [OpenPACE](https://github.com/frankmorgner/openpace) for PACE, plus an eMRTD application, BAC,
-   Active Authentication, and secure messaging that follows ICAO Doc 9303 Part 11. It shares no code with the
-   harness chip or the libraries. It provides the PACE positive controls, fails PACE at MSE:Set AT and at each
-   General Authenticate step, and rejects Active Authentication under secure messaging.
-
-Both chips write the same delivered-fault report, so every driver decides `fired` the same way, and
-`hushprobe crosscheck` compares their outcomes.
-
-## eMRTD fault space
-
-- **PACE:** failure at MSE:Set AT and at General Authenticate steps 1 to 4 (steps 2 to 4 need real PACE, so they
-  run on the independent chip).
-- **Chip Authentication:** rejected at MSE:Set AT. **Active Authentication:** rejected at INTERNAL AUTHENTICATE.
-- **Status words:** 6300, 6700, 6800, 6900, 6982, 6A00, 6A80, 6A88, 6B00, 6C00, 6E00, 6F00, 6FFF. **Channel
-  faults:** no response, timeout, transport abort.
-- The status-word sets include every PACE and Chip Authentication status-word case of the ICAO inspection-system
-  conformity tests (ICAO TR RF and Protocol Testing Part 4, cases C_08, C_10, C_12, C_18, C_24 and G_15). Profiles
-  that reproduce one carry its case ID in `icao_p4`. Those tests have no status-word case for Active
-  Authentication; the Active Authentication cells here do.
-- **Controls:** a chip without PACE (BAC only), PACE with proprietary domain parameters, and PACE positive controls
-  on the independent chip.
-
-`hushprobe list faults` prints the catalogue and `hushprobe list coverage SUITE` shows which cells a suite covers.
-
-## Suites
-
-Every suite entry states its expected outcome (`suites/generate_suites.py` writes them; the reasons are in the
-comments there). `classifier/verify_manifest.py` fails a run if any outcome or pinned observation differs.
-
-| Suite | Entries | Contents |
-| --- | --- | --- |
-| `smoke` | 13 | One PACE profile across every Linux arm |
-| `pace` | 416 | PACE failures on the harness chip, every arm |
-| `ca-aa` | 273 | Chip and Active Authentication rejections |
-| `controls` | 26 | No-injection and interoperability controls |
-| `independent` | 325 | Independent chip: PACE positive controls, PACE failures at every step, Active Authentication under secure messaging |
-| `crosscheck` | 74 | The same failure at the same step from both chips, for every arm |
-| `ios` | 87 | NFCPassportReader, every profile (macOS) |
-| `webauthn` | 217 | Every WebAuthn case against every relying-party driver; baseline `suites/expectations/webauthn.json` |
-| `tls` | 437 | Every TLS case against every client arm; baseline `suites/expectations/tls.json` |
+[docs/LIBRARIES.md](docs/LIBRARIES.md) lists every library with its pin and the interface its driver calls, and
+the small patches applied to third-party code. The built-in suites are listed in
+[docs/SUITE-FORMAT.md](docs/SUITE-FORMAT.md#built-in-suites), the repository layout in
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#7-repository-map).
 
 ## Extending HushProbe
 
@@ -201,25 +163,6 @@ comments there). `classifier/verify_manifest.py` fails a run if any outcome or p
 - [Add a domain](docs/ADD-A-DOMAIN.md): a fault peer with a delivery report, the `observe()` step and a runner, with
   WebAuthn and TLS as the worked examples.
 - [Architecture](docs/ARCHITECTURE.md): peers, drivers, oracle, runner, records and gates.
-
-## iOS
-
-NFCPassportReader runs in the iOS Simulator under XCTest with a socket-backed tag (`drivers/ios/`). The Simulator
-has no NFC, so `tools/chip_broker.py` on the macOS host connects each run to either chip.
-`.github/workflows/ios.yml` builds everything, runs `suites/ios.json`, and verifies it with the same manifest check
-as Linux.
-
-## Patches to third-party code
-
-Kept small and listed so their effect can be checked.
-
-| Patch | What it changes | Why it cannot change the measured behaviour |
-| --- | --- | --- |
-| `drivers/ios/nfcpassportreader-test-visibility.patch` | Eight `private var` properties of `PassportReader` become internal | Access level only, so the test can set read options and call `startReading` without an NFC session |
-| `drivers/ios/nfcpassportreader-test-visibility-3.0.0.patch`, `-3.0.1.patch` | The same access change for 3.0.0 and 3.0.1 | As above |
-| `drivers/ios/nfcpr-optin-4b0d6f6.patch` | The opt-ins proposed upstream in NFCPassportReader #285, on top of 3.0.1 | Applied only when `scripts/bootstrap-ios.sh` runs with `NFCPR_VERSION=3.0.1-optin`, to try the proposal; the default build runs the released code |
-| `drivers/dart/` stubs | Stand-ins for `flutter_nfc_kit`, `expandable` and `diffie_hellman` | dmrtd declares them but its reader code does not use them; `scripts/bootstrap-dart.sh` checks these import facts against the pinned dmrtd. No dmrtd code is changed |
-| `tools/vsmartcard/vsmartcard-python3.patch` | Four str/bytes fixes in vsmartcard | Affects the independent chip only, not a library under test |
 
 ## Run records and provenance
 
@@ -235,54 +178,11 @@ regenerates the architecture figure, the table of driven libraries, the run-time
 paper describing HushProbe, through the `hushprobe` command, in about 10 minutes. Output goes to `reproduce/out/`
 with a summary of every step and its exit code.
 
-## Layout
-
-```
-hushprobe/    the hushprobe command: run, list, explain, replay, crosscheck, report, doctor
-classifier/   oracle (Python), suite runner, aggregation, manifest verification
-cmd/          gmrtd driver (gmrtd-read) and the socket chip server (chip-serve)
-drivers/      eMRTD drivers: JMRTD (Java), emrtd-dotnet (C#), dmrtd (Dart), NFCPassportReader (Swift), passauf (Rust)
-guard/        opt-in caller guard for gmrtd (require PACE, Chip or Active Authentication)
-internal/     gmrtd version shims, run logic, profiles, provenance, output
-simulator/    harness chip
-profiles/     chip profiles and their generators
-suites/       suite manifests with expected outcomes, and their generator
-schemas/      JSON Schemas for run records, provenance and manifests
-testdata/     shared oracle vectors, DG14 and DG15 samples
-webauthn/     WebAuthn fault peer, relying-party drivers and runner
-tls/          TLS fault peer, client drivers and runner
-tools/        independent chip card script, iOS broker
-scripts/      bootstrap and run scripts
-tests/        tests of the hushprobe command
-docs/         user guide, architecture, suite format, drivers, extension guides, troubleshooting, command reference
-examples/     GitHub workflow that uses the HushProbe Action (action.yml)
-gomod/        go.mod and go.sum for the older gmrtd pins
-```
-
 ## Defects reported upstream
 
-Every defect found with HushProbe was reported to the library's maintainers first. Fixes that have landed:
-
-| Project | Report | Fix |
-| --- | --- | --- |
-| gmrtd | PACE advertised but unsupported, no BAC fallback | [#523](https://github.com/gmrtd/gmrtd/pull/523), merged |
-| gmrtd | ECDH shared secret not encoded at field size | [#524](https://github.com/gmrtd/gmrtd/pull/524), merged |
-| gmrtd | No way to fail a read when Chip or Active Authentication fails ([#525](https://github.com/gmrtd/gmrtd/issues/525)) | `RequireAuthenticDocument` option ([#537](https://github.com/gmrtd/gmrtd/pull/537)), v1.4.0 |
-| gmrtd | `ReadDocument` returns no error when BAC fails ([#572](https://github.com/gmrtd/gmrtd/issues/572)) | [#582](https://github.com/gmrtd/gmrtd/pull/582), merged, v1.10.0 |
-| JMRTD | Active Authentication rejection reported as success; PACE step 4 failure (SourceForge bugs 90 and 91) | Fixed in 0.8.10 |
-| vsmartcard | Secure messaging send sequence counter MACed at variable length ([#341](https://github.com/frankmorgner/vsmartcard/issues/341)) | [#344](https://github.com/frankmorgner/vsmartcard/pull/344), merged |
-| vsmartcard | Responses omit the protected status word DO'99' ([#342](https://github.com/frankmorgner/vsmartcard/issues/342)) | [#343](https://github.com/frankmorgner/vsmartcard/pull/343), merged |
-| passauf | 6CXX status word retried without a limit ([#16](https://github.com/aveao/passauf/issues/16)); short response panics ([#17](https://github.com/aveao/passauf/issues/17)) | Fixed in v0.2.1 |
-| NFCPassportReader | `TagReader.send()` checks success and error the wrong way round (third-party [#272](https://github.com/AndyQ/NFCPassportReader/pull/272), confirmed with HushProbe) | Applied by the maintainer, 3.0.0 |
-| fido2-net-lib | WebAuthn Level 3 cross-origin and backup-state checks ([#689](https://github.com/passwordless-lib/fido2-net-lib/issues/689)) | [#690](https://github.com/passwordless-lib/fido2-net-lib/pull/690), merged, 4.3.1 |
-
-Open: dmrtd [#51](https://github.com/ZeroPass/dmrtd/issues/51) and [#52](https://github.com/ZeroPass/dmrtd/issues/52)
-(fix proposed in [#54](https://github.com/ZeroPass/dmrtd/pull/54)), emrtd-dotnet
-[#3](https://github.com/chamnan/emrtd-dotnet/issues/3) (fix proposed in [#4](https://github.com/chamnan/emrtd-dotnet/pull/4)), passauf [#18](https://github.com/aveao/passauf/pull/18)
-and [#19](https://github.com/aveao/passauf/pull/19), NFCPassportReader [#285](https://github.com/AndyQ/NFCPassportReader/pull/285)
-(opt-ins to fail a read on Chip or Active Authentication failure; `NFCPR_VERSION=3.0.1-optin` builds it),
-py_webauthn [#289](https://github.com/duo-labs/py_webauthn/issues/289) and [#294](https://github.com/duo-labs/py_webauthn/issues/294), and java-webauthn-server
-[#526](https://github.com/Yubico/java-webauthn-server/issues/526).
+Every defect found with HushProbe was reported to the library's maintainers first. Fixes have landed in gmrtd,
+JMRTD, vsmartcard, passauf, NFCPassportReader and fido2-net-lib; [docs/UPSTREAM.md](docs/UPSTREAM.md) lists each
+report, its fix, and the reports still open.
 
 ## Security
 

@@ -41,9 +41,9 @@ records a failure only in a log, or in an object the application never receives,
   counted as an error, as passauf's own application integration does; a call still running after 120 s is recorded
   as a hang (`"hang": true`), with no error and no status reaching the caller. The trace keeps the first 500
   exchanges and the library log the first 2,000 lines, with counts of what was dropped.
-- **iOS patches** (README, "Patches to third-party code"): access-level changes only, so the test can set read
+- **iOS patches** ([LIBRARIES.md](LIBRARIES.md#patches-to-third-party-code)): access-level changes only, so the test can set read
   options and call `startReading` without an NFC session.
-- **dmrtd stubs** (README, same section): stand-ins for packages dmrtd declares but its reader code does not use;
+- **dmrtd stubs** ([LIBRARIES.md](LIBRARIES.md#patches-to-third-party-code)): stand-ins for packages dmrtd declares but its reader code does not use;
   `scripts/bootstrap-dart.sh` checks this against the pinned dmrtd.
 
 To add a library, see [Add a library](ADD-A-LIBRARY.md).

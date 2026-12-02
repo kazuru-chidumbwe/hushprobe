@@ -5,6 +5,23 @@ and a **suite entry**, which names the profile, the arm that reads it, and the e
 generated (`profiles/generate_profiles.py`, `suites/generate_suites.py`), never edited by hand. WebAuthn and TLS
 need no suite files; their cases live with their peers (see the end of this page).
 
+## Built-in suites
+
+Every suite entry states its expected outcome (`suites/generate_suites.py` writes them; the reasons are in the
+comments there). `classifier/verify_manifest.py` fails a run if any outcome or pinned observation differs.
+
+| Suite | Entries | Contents |
+| --- | --- | --- |
+| `smoke` | 13 | One PACE profile across every Linux arm |
+| `pace` | 416 | PACE failures on the harness chip, every arm |
+| `ca-aa` | 273 | Chip and Active Authentication rejections |
+| `controls` | 26 | No-injection and interoperability controls |
+| `independent` | 325 | Independent chip: PACE positive controls, PACE failures at every step, Active Authentication under secure messaging |
+| `crosscheck` | 74 | The same failure at the same step from both chips, for every arm |
+| `ios` | 87 | NFCPassportReader, every profile (macOS) |
+| `webauthn` | 217 | Every WebAuthn case against every relying-party driver; baseline `suites/expectations/webauthn.json` |
+| `tls` | 437 | Every TLS case against every client arm; baseline `suites/expectations/tls.json` |
+
 ## 1. Profiles (`profiles/`)
 
 | Directory | Peer | Contents |

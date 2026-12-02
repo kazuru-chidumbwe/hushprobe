@@ -107,10 +107,11 @@ delivery evidence, provenance), which `explain`, `replay`, `report` and `crossch
 
 | Path | Part |
 | --- | --- |
-| `hushprobe/` | The `hushprobe` command: `doctor`, `list`, `generate`, `run`, `explain`, `replay`, `crosscheck`, `report` |
+| `hushprobe/` | The `hushprobe` command: `doctor`, `list`, `generate`, `run`, `explain`, `replay`, `crosscheck`, `report`, `validate` |
 | `classifier/` | Oracle (Python), eMRTD suite runner, aggregation, manifest verification |
 | `simulator/`, `cmd/chip-serve` | Harness chip |
 | `tools/vsmartcard/` | Independent chip |
+| `tools/chip_broker.py`, `drivers/ios/` | iOS Simulator connection to either chip |
 | `cmd/gmrtd-read`, `drivers/` | eMRTD drivers |
 | `guard/` | Opt-in caller guard for gmrtd |
 | `internal/`, `gomod/` | gmrtd version shims and shared Go run logic |
@@ -118,3 +119,6 @@ delivery evidence, provenance), which `explain`, `replay`, `report` and `crossch
 | `webauthn/`, `tls/` | The two further domains: peer, drivers, runner |
 | `schemas/`, `testdata/` | JSON Schemas; oracle vectors and chip data samples |
 | `action.yml`, `examples/` | GitHub Action and an example workflow |
+| `scripts/` | Bootstrap scripts for the pinned sources, run scripts, `reproduce.py` |
+| `tests/` | Tests of the `hushprobe` command |
+| `docs/` | User guide, command reference, architecture, suite format, drivers, libraries, extension guides, troubleshooting |
