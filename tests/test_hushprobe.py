@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from hushprobe import catalogue, cli, crosscheck, explain, records, report, runner  # noqa: E402
-from hushprobe.oracle import FIELDS, RULES, Observation, Outcome, classify, decide  # noqa: E402
+from hushprobe.oracle import RULES, Observation, Outcome, classify, decide  # noqa: E402
 
 VECTORS = json.loads((ROOT / "testdata/observability-vectors.json").read_text(encoding="utf-8"))
 

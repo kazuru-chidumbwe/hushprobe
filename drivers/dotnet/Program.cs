@@ -88,7 +88,10 @@ var result = new JsonObject
     ["library_log"] = new JsonArray(log.Select(l => (JsonNode)JsonValue.Create(l)!).ToArray()),
     ["trace"] = new JsonArray(transport.Trace.Select(t => (JsonNode)new JsonObject
     {
-        ["label"] = t.Label, ["capdu"] = t.Capdu, ["rapdu"] = t.Rapdu, ["success"] = t.Success,
+        ["label"] = t.Label,
+        ["capdu"] = t.Capdu,
+        ["rapdu"] = t.Rapdu,
+        ["success"] = t.Success,
     }).ToArray()),
 };
 Directory.CreateDirectory(a.LogDir);

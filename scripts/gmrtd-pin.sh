@@ -1,3 +1,5 @@
+# shellcheck shell=bash
+# shellcheck disable=SC2034  # GMRTD_PINS and GMRTD_REPO_URL are used by the scripts that source this file
 # gmrtd pins measured by the harness. Source from bootstrap / verify / evaluate scripts.
 # 8fea245 = v0.45.0 (records a PACE error and continues to BAC)
 # 64bd6ab = v1.1.3  (fails closed on a PACE error unless the caller opts in)

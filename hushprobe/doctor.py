@@ -140,10 +140,10 @@ def check_independent_chip() -> list[Check]:
 
 
 def check_verify() -> list[Check]:
-    try:
-        import jsonschema  # noqa: F401
+    import importlib.util
+    if importlib.util.find_spec("jsonschema") is not None:
         return [Check("jsonschema", True, "importable")]
-    except ImportError:
+    else:
         return [Check("jsonschema", False, "not importable by this Python",
                       "run: make venv, then use .venv/bin/python3 -m hushprobe (or pip install jsonschema)")]
 

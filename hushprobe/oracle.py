@@ -10,7 +10,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Callable
 
-from hushprobe import paths  # noqa: F401  (puts the repository root on sys.path)
+import importlib
+
+importlib.import_module("hushprobe.paths")  # puts the repository root on sys.path for classifier/
 from classifier.observability import FIELDS, Observation, Outcome, classify  # noqa: E402
 
 __all__ = ["FIELDS", "Observation", "Outcome", "classify", "decide", "Rule", "RULES"]

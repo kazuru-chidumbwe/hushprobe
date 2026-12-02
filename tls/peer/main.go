@@ -330,25 +330,25 @@ func (c *countingConn) Write(p []byte) (int, error) {
 }
 
 type Report struct {
-	Fault             string   `json:"fault"`
-	ChainSHA256       []string `json:"chain_sha256"`
-	ChainBytes        int      `json:"chain_bytes"`
-	WrongSigner       bool     `json:"wrong_signer"`
-	ClientSNI         string   `json:"client_sni"`
-	ClientExtensions  []uint16 `json:"client_extensions"`
-	StatusRequest     bool     `json:"status_request"`
-	CertSelected      bool     `json:"cert_selected"`
-	BytesAfterSelect  int      `json:"bytes_after_select"`
-	Signatures        int      `json:"signatures"`
-	StapleSent        bool     `json:"staple_sent"`
-	Version           string   `json:"version"`
-	HandshakeError    string   `json:"handshake_error"`
-	AppReceived       string   `json:"app_received"`
-	AppOK             bool     `json:"app_ok"`
-	Fired             bool     `json:"fired"`
-	AcceptTimeout     bool     `json:"accept_timeout"`
-	StartedUTC        string   `json:"started_utc"`
-	FinishedUTC       string   `json:"finished_utc"`
+	Fault            string   `json:"fault"`
+	ChainSHA256      []string `json:"chain_sha256"`
+	ChainBytes       int      `json:"chain_bytes"`
+	WrongSigner      bool     `json:"wrong_signer"`
+	ClientSNI        string   `json:"client_sni"`
+	ClientExtensions []uint16 `json:"client_extensions"`
+	StatusRequest    bool     `json:"status_request"`
+	CertSelected     bool     `json:"cert_selected"`
+	BytesAfterSelect int      `json:"bytes_after_select"`
+	Signatures       int      `json:"signatures"`
+	StapleSent       bool     `json:"staple_sent"`
+	Version          string   `json:"version"`
+	HandshakeError   string   `json:"handshake_error"`
+	AppReceived      string   `json:"app_received"`
+	AppOK            bool     `json:"app_ok"`
+	Fired            bool     `json:"fired"`
+	AcceptTimeout    bool     `json:"accept_timeout"`
+	StartedUTC       string   `json:"started_utc"`
+	FinishedUTC      string   `json:"finished_utc"`
 }
 
 func serve(pki, fault string, port int, reportPath string, wait time.Duration) error {
