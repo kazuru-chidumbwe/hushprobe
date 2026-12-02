@@ -55,7 +55,8 @@ def table4() -> str:
             version = sh(d["probe"]) or "not found"
         calls = ", ".join(f"`{c.strip()}`" for c in d["interface"].split(","))
         note = f" ({d['note']})" if d.get("note") else ""
-        rows.append(f"| {d['domain']} | {d['library']} | {d['language']} | {version} | {calls}{note} |")
+        lib = f"`{d['library']}`" if d["library"].startswith("@") else d["library"]   # an @name is a citation in pandoc
+        rows.append(f"| {d['domain']} | {lib} | {d['language']} | {version} | {calls}{note} |")
     return "\n".join(rows) + "\n"
 
 
