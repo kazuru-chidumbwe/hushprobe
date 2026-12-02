@@ -6,8 +6,22 @@ VERSION="${JMRTD_VERSION:-0.8.9}"
 # Override JMRTD_JAR_SHA256 only together with JMRTD_VERSION for an intentional version bump.
 EXPECTED_SHA256="${JMRTD_JAR_SHA256:-89959D0C8CB8CF7B93699B18D135675A7B8760489BDDD924EE3174C447FA5409}"
 
+# The plugin is named by its full coordinates, so Maven does not look up the newest release first; each attempt
+# has a time limit and connection timeouts, so a stalled download is retried instead of hanging the build.
+PLUGIN="org.apache.maven.plugins:maven-dependency-plugin:3.7.0"
 echo "==> Resolving org.jmrtd:jmrtd:${VERSION} from Maven Central"
-mvn -q dependency:get -Dartifact="org.jmrtd:jmrtd:${VERSION}"
+for attempt in 1 2 3; do
+  if timeout 600 mvn -q -B "${PLUGIN}:get" -Dartifact="org.jmrtd:jmrtd:${VERSION}" \
+      -Daether.connector.connectTimeout=30000 -Daether.connector.requestTimeout=120000; then
+    break
+  fi
+  if [[ $attempt -eq 3 ]]; then
+    echo "error: could not resolve org.jmrtd:jmrtd:${VERSION} after 3 attempts" >&2
+    exit 4
+  fi
+  echo "attempt $attempt failed; retrying in $((attempt * 20)) s" >&2
+  sleep $((attempt * 20))
+done
 
 JAR="$HOME/.m2/repository/org/jmrtd/jmrtd/${VERSION}/jmrtd-${VERSION}.jar"
 if [[ ! -f "$JAR" ]]; then

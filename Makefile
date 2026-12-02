@@ -1,4 +1,4 @@
-.PHONY: venv vsmartcard dotnet dart test test-dotnet test-dart test-go test-python test-java smoke suite repro reproduce verify-gmrtd-pin verify-manifest
+.PHONY: venv vsmartcard dotnet dart test test-dotnet test-dart test-go test-python test-java test-rust test-peers smoke suite repro reproduce verify-gmrtd-pin verify-manifest
 
 # Python deps live in a project venv so system interpreters (PEP 668) stay untouched.
 VENV ?= .venv
@@ -58,7 +58,19 @@ test-dart:
 	  && dart compile exe bin/dmrtd_read.dart -o build/dmrtd_read > /dev/null \
 	  && cd ../.. && drivers/dart/build/dmrtd_read -check-vectors testdata/observability-vectors.json
 
-test: test-go test-python test-java test-dotnet test-dart
+# The Rust oracle (passauf driver) against the shared vectors (needs scripts/bootstrap-passauf.sh).
+test-rust:
+	cd drivers/rust && cargo build --release --locked -q
+	drivers/rust/target/release/passauf_read -check-vectors testdata/observability-vectors.json
+
+# The WebAuthn and TLS fault peers: every case carries exactly its one fault, and the delivery report says
+# fired only when it reached the library (needs the venv from scripts/bootstrap-webauthn.sh).
+WEBAUTHN_PY ?= ../_vendor/webauthn-venv/bin/python
+test-peers:
+	cd tls/peer && go vet ./... && go test ./...
+	$(WEBAUTHN_PY) webauthn/test_authenticator.py
+
+test: test-go test-python test-java test-dotnet test-dart test-rust test-peers
 
 smoke: verify-gmrtd-pin $(VENV_STAMP)
 	bash scripts/quick_test.sh

@@ -1,13 +1,16 @@
 name: ci
 
 # unit:            the hushprobe command and the oracle in Python, with line coverage and its floor
-# go:              Go packages (oracle, harness chip, guard, drivers) at the three gmrtd pins, coverage and floor
-# emrtd:           every Linux eMRTD driver; oracle vectors in five languages; smoke suite and the two-peer
+# go:              Go packages (oracle, harness chip, guard, drivers) at the three gmrtd pins, and the TLS fault
+#                  peer, each with coverage and floor
+# emrtd:           every Linux eMRTD driver; oracle vectors in six languages; smoke suite and the two-peer
 #                  crosscheck gate through the hushprobe command, with JUnit and SARIF artifacts
 # lint:            ruff (rules in pyproject.toml) and gofmt
 # vulnerabilities: govulncheck on every Go module (gmrtd at each pin) and pip-audit on the Python requirements
-# container:       on a version tag or manual dispatch, build the image, check the WebAuthn and TLS baselines,
-#                  write its SBOM; on a version tag, publish it to ghcr.io with provenance and SBOM attestations
+# container:       on every push and pull request, build the image, run make test in it (fault peer tests
+#                  included), and run the WebAuthn and TLS suites against their expectations; on a version tag or
+#                  manual dispatch also write its SBOM; on a version tag, publish it to ghcr.io with provenance and
+#                  SBOM attestations
 on:
   push:
   pull_request:
@@ -84,6 +87,18 @@ jobs:
               exit 1
             fi
           done
+      # The TLS fault peer is a module of its own: every case carries exactly its one fault (tls/peer/main_test.go).
+      # Floor: its statement coverage when the tests were added (85.2%).
+      - name: TLS fault peer
+        working-directory: harness/tls/peer
+        env:
+          GOTOOLCHAIN: local
+        run: |
+          go vet ./...
+          go test -coverprofile=cover.out ./...
+          total=$(go tool cover -func=cover.out | awk '/^total:/ { sub("%", "", $NF); print $NF }')
+          echo "tls/peer: $total% (floor 85%)" | tee -a "$GITHUB_STEP_SUMMARY"
+          awk -v t="$total" 'BEGIN { exit !(t >= 85) }' || { echo "::error::tls/peer coverage $total% is below 85%"; exit 1; }
 
   emrtd:
     runs-on: ubuntu-24.04
@@ -112,9 +127,10 @@ jobs:
           bash scripts/bootstrap-vsmartcard.sh
           bash scripts/bootstrap-dotnet.sh
           bash scripts/bootstrap-dart.sh
-      - name: Tests in every language (oracle vectors in Go, Python, Java, C# and Dart)
+      # make test also runs the WebAuthn and TLS peer tests; those run in the image (job container).
+      - name: Tests in every language (oracle vectors in Go, Python, Java, C#, Dart and Rust)
         working-directory: harness
-        run: make test
+        run: make test-go test-python test-java test-dotnet test-dart test-rust
       - name: Toolchain check
         working-directory: harness
         run: .venv/bin/hushprobe doctor --suite crosscheck
@@ -198,12 +214,14 @@ jobs:
           python3 -m pip_audit -r classifier/requirements-verify.txt
           python3 -m pip_audit .
 
-  # The image holds the WebAuthn and TLS toolchains, so those domains are checked here against their baselines
-  # (suites/expectations/). Runs on a version tag (then publishes) and on manual dispatch (no publishing).
+  # The image holds the WebAuthn and TLS toolchains at their pinned versions (Debian 13), so those domains are
+  # checked here, on every push and pull request, against the expected outcomes in suites/webauthn.json and
+  # suites/tls.json. Publishing happens on a version tag only.
   container:
-    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
     needs: [unit, go, emrtd, lint, vulnerabilities]
     runs-on: ubuntu-24.04
+    # A clean image build takes about 16 minutes; a stalled download ends the job instead of holding the runner.
+    timeout-minutes: 75
     permissions:
       contents: read
       packages: write
@@ -218,14 +236,16 @@ jobs:
             --label org.opencontainers.image.revision="$GITHUB_SHA" \
             --label org.opencontainers.image.licenses=MIT \
             -t hushprobe:ci .
+      - name: make test in the image (oracle vectors in six languages, fault peer tests)
+        run: docker run --rm hushprobe:ci make test
       - name: Smoke, WebAuthn and TLS in the image
         run: |
           mkdir -p out
           docker run --rm hushprobe:ci
           docker run --rm -v "$PWD/out:/out" hushprobe:ci hushprobe run webauthn --quiet \
-            --expect suites/expectations/webauthn.json --log-dir /out/webauthn --junit /out/webauthn.xml
+            --log-dir /out/webauthn --junit /out/webauthn.xml
           docker run --rm -v "$PWD/out:/out" hushprobe:ci hushprobe run tls --quiet \
-            --expect suites/expectations/tls.json --log-dir /out/tls --junit /out/tls.xml
+            --log-dir /out/tls --junit /out/tls.xml
           docker run --rm -v "$PWD/out:/out" hushprobe:ci hushprobe validate /out/webauthn
           docker run --rm -v "$PWD/out:/out" hushprobe:ci hushprobe validate /out/tls
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -235,6 +255,7 @@ jobs:
           path: out/
           retention-days: 30
       - name: SBOM of the image
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
         uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           image: hushprobe:ci
@@ -243,6 +264,7 @@ jobs:
           artifact-name: hushprobe-sbom.spdx.json
           upload-release-assets: false
       - name: Provenance of the SBOM
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-path: hushprobe-sbom.spdx.json

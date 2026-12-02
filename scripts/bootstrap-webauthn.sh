@@ -37,7 +37,19 @@ echo "==> go-webauthn"
 (cd "$ROOT/webauthn/drivers/go" && GOFLAGS=-mod=readonly go build -trimpath -o "$ROOT/bin/webauthn-go-driver" .)
 
 echo "==> java-webauthn-server and webauthn4j"
-(cd "$ROOT/webauthn/drivers/java" && mvn -q -B package -DskipTests)
+# Plugins are pinned in the pom; each attempt has a time limit, so a stalled download is retried.
+for attempt in 1 2 3; do
+  if (cd "$ROOT/webauthn/drivers/java" && timeout 900 mvn -q -B package -DskipTests \
+        -Daether.connector.connectTimeout=30000 -Daether.connector.requestTimeout=120000); then
+    break
+  fi
+  if [[ $attempt -eq 3 ]]; then
+    echo "error: the WebAuthn Java drivers did not build after 3 attempts" >&2
+    exit 4
+  fi
+  echo "attempt $attempt failed; retrying in $((attempt * 20)) s" >&2
+  sleep $((attempt * 20))
+done
 
 echo "==> Fido2"
 # shellcheck disable=SC1091
