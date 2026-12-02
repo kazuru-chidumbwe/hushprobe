@@ -60,7 +60,7 @@ STATUS_FIELDS: dict[str, list[tuple[str, object, set[str]]]] = {
 
 def run_driver(cmd: str, case_dir: Path) -> dict:
     p = subprocess.run(shlex.split(cmd) + [str(case_dir)], capture_output=True, text=True, timeout=300)
-    lines = [l for l in p.stdout.splitlines() if l.startswith("{")]
+    lines = [line for line in p.stdout.splitlines() if line.startswith("{")]
     if p.returncode != 0 or not lines:
         return {"driver_failed": True, "rc": p.returncode, "stderr": p.stderr[-500:]}
     return json.loads(lines[-1])
@@ -101,7 +101,9 @@ def main() -> None:
     only = set(a.only.split(",")) if a.only else None
     case_ids = set(a.case.split(",")) if a.case else None
     oracle_sha = hashlib.sha256((ROOT / "classifier" / "observability.py").read_bytes()).hexdigest()
-    git = lambda *c: subprocess.run(["git", "-C", str(ROOT), *c], capture_output=True, text=True).stdout.strip()
+    def git(*c: str) -> str:
+        return subprocess.run(["git", "-C", str(ROOT), *c], capture_output=True, text=True).stdout.strip()
+
     (out / "RUN.json").write_text(json.dumps({
         "harness_commit": git("rev-parse", "HEAD"), "harness_dirty": bool(git("status", "--porcelain")),
         "oracle_sha256": oracle_sha, "drivers": drivers}, indent=2) + "\n", encoding="utf-8")
@@ -141,7 +143,7 @@ def main() -> None:
             if r["case"].endswith("OK") or "-OK-" in r["case"]:
                 if not r.get("ceremony_accepted"):
                     bad.append((r["library"], r["case"], "positive control accepted", "refused"))
-        (out / "VERIFY.txt").write_text("\n".join(f"{l} {c}: expected {e}, got {g}" for l, c, e, g in bad) + "\n"
+        (out / "VERIFY.txt").write_text("\n".join(f"{lib} {c}: expected {e}, got {g}" for lib, c, e, g in bad) + "\n"
                                         if bad else "all outcomes as expected\n", encoding="utf-8")
         print(f"verify: {len(bad)} mismatches")
         if bad:

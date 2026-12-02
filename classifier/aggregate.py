@@ -17,7 +17,7 @@ from manifest import (  # noqa: E402
     markdown_table_from_manifest,
     write_canonical_manifest,
 )
-from provenance import tool_versions
+from provenance import tool_versions  # noqa: E402
 
 
 def load_runs(log_dir: Path) -> list[dict]:

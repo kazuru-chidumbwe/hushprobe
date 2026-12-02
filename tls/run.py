@@ -141,7 +141,7 @@ def main() -> None:
 
 def score(out: Path, exp_path: Path) -> None:
     exp = json.loads(exp_path.read_text())["expectations"]
-    rows = [json.loads(l) for l in (out / "results.jsonl").read_text().splitlines()]
+    rows = [json.loads(line) for line in (out / "results.jsonl").read_text().splitlines()]
     match, mism, invalid = 0, [], []
     for r in rows:
         key = f"{r['arm']}|{r['case']}"
