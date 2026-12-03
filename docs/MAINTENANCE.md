@@ -62,8 +62,11 @@ difference.
   test, which change only as described in [Adding a newer release](#adding-a-newer-release-of-a-library). An update
   that touches a fault peer or a driver is merged only after the image job's WebAuthn and TLS baselines pass.
 - **Image.** The base image is pinned by digest in the `Dockerfile`, and the Go toolchain by version and SHA-256.
-  The image job writes an SPDX SBOM of the image, and on a version tag publishes provenance and SBOM attestations
-  with the image (`gh attestation verify oci://ghcr.io/kazuru-chidumbwe/hushprobe:VERSION --repo kazuru-chidumbwe/hushprobe`).
+  The image job writes an SPDX SBOM of the image with a provenance attestation, and on a version tag publishes the
+  image with a provenance attestation
+  (`gh attestation verify oci://ghcr.io/kazuru-chidumbwe/hushprobe:VERSION --repo kazuru-chidumbwe/hushprobe`).
+  The SBOM is larger than the 16 MiB that an attestation may carry, so it is attached to the GitHub release
+  instead (`gh attestation verify hushprobe-sbom.spdx.json --repo kazuru-chidumbwe/hushprobe`).
 - **Lint.** The `lint` job runs ruff with the rules set in `pyproject.toml` and gofmt.
 
 ## Supported environments

@@ -11,8 +11,9 @@ name: ci
 #                  included), run the WebAuthn and TLS suites against their expectations, the TLS and WebAuthn
 #                  two-peer crosscheck gates (each against an independent second peer), and run the repository's
 #                  own action (action.yml) on the image; on a version tag or
-#                  manual dispatch also write its SBOM; on a version tag, publish it to ghcr.io with provenance and
-#                  SBOM attestations
+#                  manual dispatch also write its SBOM with a provenance attestation; on a version tag, publish
+#                  the image to ghcr.io with a provenance attestation (the SBOM, over the attestation size
+#                  limit, is attached to the GitHub release)
 on:
   push:
   pull_request:
@@ -318,14 +319,5 @@ jobs:
         with:
           subject-name: ghcr.io/kazuru-chidumbwe/hushprobe
           subject-digest: ${{ steps.publish.outputs.digest }}
-          push-to-registry: true
-          create-storage-record: false
-      - name: SBOM attestation of the image
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
-        with:
-          subject-name: ghcr.io/kazuru-chidumbwe/hushprobe
-          subject-digest: ${{ steps.publish.outputs.digest }}
-          sbom-path: hushprobe-sbom.spdx.json
           push-to-registry: true
           create-storage-record: false
