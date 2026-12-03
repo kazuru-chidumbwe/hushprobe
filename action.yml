@@ -61,7 +61,11 @@ runs:
         if [ -n "$HP_EXPECT" ]; then args+=(--expect "/caller/$HP_EXPECT"); fi
         echo "junit=$HP_OUT/hushprobe.xml" >> "$GITHUB_OUTPUT"
         echo "sarif=$HP_OUT/hushprobe.sarif" >> "$GITHUB_OUTPUT"
+        status=0
         docker run --rm \
           -v "$GITHUB_WORKSPACE/$HP_OUT:/out" \
           -v "$GITHUB_WORKSPACE:/caller:ro" \
-          "$HP_IMAGE" "${args[@]}"
+          "$HP_IMAGE" "${args[@]}" || status=$?
+        # The container writes as root; give the output to the runner user so later steps can read it.
+        docker run --rm -v "$GITHUB_WORKSPACE/$HP_OUT:/out" "$HP_IMAGE" chown -R "$(id -u):$(id -g)" /out
+        exit "$status"

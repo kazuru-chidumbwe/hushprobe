@@ -274,6 +274,9 @@ jobs:
           output-dir: out/action
       - name: The action wrote JUnit XML and SARIF
         run: test -s out/action/hushprobe.xml && test -s out/action/hushprobe.sarif
+      - name: Output owned by the runner user (the containers write as root)
+        if: always()
+        run: if [ -d out ]; then sudo chown -R "$(id -u):$(id -g)" out; fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
