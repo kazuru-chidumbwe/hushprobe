@@ -10,6 +10,7 @@ authors:
     email: kazuruuni@gmail.com
     affiliation: Independent Researcher
 repository-code: "https://github.com/kazuru-chidumbwe/hushprobe"
+doi: "10.5281/zenodo.24784034"
 version: "1.0.0"
 date-released: "2026-12-03"
 license: MIT
