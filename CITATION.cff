@@ -12,6 +12,7 @@ authors:
 repository-code: "https://github.com/kazuru-chidumbwe/hushprobe"
 doi: "10.5281/zenodo.24725975"
 version: "1.0.0"
+date-released: "2026-12-03"
 license: MIT
 abstract: >-
   HushProbe tests whether a security library tells the application that called it
