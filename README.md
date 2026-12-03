@@ -1,7 +1,6 @@
 # HushProbe
 
 [![CI](https://github.com/kazuru-chidumbwe/hushprobe/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kazuru-chidumbwe/hushprobe/actions/workflows/ci.yml)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24725975.svg)](https://doi.org/10.5281/zenodo.24725975)
 
 HushProbe tests whether a security library tells the application that called it when an authentication step
 fails. It makes a peer below the library fail exactly one step, drives the library through the API an application
@@ -194,9 +193,9 @@ they are described here.
 
 ## Citation
 
-If you use HushProbe, please cite the archived release:
+If you use HushProbe, please cite the release:
 
-> Seke Kazuru. HushProbe, version 1.0.0. Zenodo, 2026. https://doi.org/10.5281/zenodo.24725975
+> Seke Kazuru. HushProbe, version 1.0.0. 2026. https://github.com/kazuru-chidumbwe/hushprobe
 
 ```bibtex
 @software{kazuru_hushprobe_2026,
@@ -204,9 +203,7 @@ If you use HushProbe, please cite the archived release:
   title     = {{HushProbe}},
   version   = {1.0.0},
   year      = {2026},
-  publisher = {Zenodo},
-  doi       = {10.5281/zenodo.24725975},
-  url       = {https://doi.org/10.5281/zenodo.24725975}
+  url       = {https://github.com/kazuru-chidumbwe/hushprobe}
 }
 ```
 
