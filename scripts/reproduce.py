@@ -116,7 +116,7 @@ def main() -> int:
             "| --- | ---: | ---: | ---: | ---: | ---: |"]
     if a.image_build_seconds is not None:
         rows.append(f"| container image build | | | {a.image_build_seconds:.0f} | | |")
-    rows.append(f"| make test (oracle vectors in five languages, unit tests) | | | {test_secs:.0f} | | |")
+    rows.append(f"| make test (oracle vectors in six languages, unit and peer tests) | | | {test_secs:.0f} | | |")
     for s in ["smoke"] + suites:
         f = logs / s / "hushprobe-timing.json"
         if f.is_file():

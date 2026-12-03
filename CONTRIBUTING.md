@@ -7,7 +7,7 @@ Thank you for helping. Issues and pull requests are welcome on GitHub.
 ```bash
 make venv
 .venv/bin/hushprobe doctor          # toolchains and pinned sources
-make test                           # oracle vectors in five languages, Go and Python tests
+make test                           # oracle vectors in six languages, unit and peer tests
 .venv/bin/hushprobe run smoke       # one case per eMRTD arm
 .venv/bin/hushprobe crosscheck      # the two eMRTD fault peers must agree
 ```
