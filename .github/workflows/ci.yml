@@ -120,6 +120,13 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '21'  # as in the image (openjdk-21); the eMRTD Java driver builds for 17 with it
+      # The local Maven repository is kept between runs, so a run fetches nothing from Maven Central once the
+      # pinned artifacts are cached; the jmrtd jar is still checked against its SHA-256 on every run.
+      - uses: actions/cache@668228422ae6a00e4ad889ee87cd7109ec5666a7 # v5.0.4
+        with:
+          path: ~/.m2/repository
+          key: m2-${{ runner.os }}-${{ hashFiles('harness/scripts/install-jmrtd-local.sh', 'harness/**/pom.xml') }}
+          restore-keys: m2-${{ runner.os }}-
       - name: Build dependencies for the independent chip
         run: |
           sudo apt-get update -qq
@@ -155,6 +162,7 @@ jobs:
         if: always()
         working-directory: harness
         run: |
+          shopt -s nullglob
           echo '### Run time' >> "$GITHUB_STEP_SUMMARY"
           for f in out/*/hushprobe-timing.json; do echo '```' >> "$GITHUB_STEP_SUMMARY"; cat "$f" >> "$GITHUB_STEP_SUMMARY"; echo '```' >> "$GITHUB_STEP_SUMMARY"; done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

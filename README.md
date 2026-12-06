@@ -1,7 +1,7 @@
 # HushProbe
 
 [![CI](https://github.com/kazuru-chidumbwe/hushprobe/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kazuru-chidumbwe/hushprobe/actions/workflows/ci.yml)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24784034.svg)](https://doi.org/10.5281/zenodo.24784034)
+[![Software DOI](https://img.shields.io/badge/software-10.5281%2Fzenodo.24784034-blue)](https://doi.org/10.5281/zenodo.24784034)
 
 HushProbe tests whether a security library tells the application that called it when an authentication step
 fails. It makes a peer below the library fail exactly one step, drives the library through the API an application

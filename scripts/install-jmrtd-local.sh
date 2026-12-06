@@ -7,20 +7,23 @@ VERSION="${JMRTD_VERSION:-0.8.9}"
 EXPECTED_SHA256="${JMRTD_JAR_SHA256:-89959D0C8CB8CF7B93699B18D135675A7B8760489BDDD924EE3174C447FA5409}"
 
 # The plugin is named by its full coordinates, so Maven does not look up the newest release first; each attempt
-# has a time limit and connection timeouts, so a stalled download is retried instead of hanging the build.
+# has a time limit and connection timeouts, so a stalled download is retried instead of hanging the build. Maven
+# Central answers HTTP 429 to busy shared CI addresses, so the waits between attempts grow to several minutes.
 PLUGIN="org.apache.maven.plugins:maven-dependency-plugin:3.7.0"
+ATTEMPTS=5
 echo "==> Resolving org.jmrtd:jmrtd:${VERSION} from Maven Central"
-for attempt in 1 2 3; do
+for attempt in $(seq 1 "$ATTEMPTS"); do
   if timeout 600 mvn -q -B "${PLUGIN}:get" -Dartifact="org.jmrtd:jmrtd:${VERSION}" \
       -Daether.connector.connectTimeout=30000 -Daether.connector.requestTimeout=120000; then
     break
   fi
-  if [[ $attempt -eq 3 ]]; then
-    echo "error: could not resolve org.jmrtd:jmrtd:${VERSION} after 3 attempts" >&2
+  if [[ $attempt -eq $ATTEMPTS ]]; then
+    echo "error: could not resolve org.jmrtd:jmrtd:${VERSION} after $ATTEMPTS attempts" >&2
     exit 4
   fi
-  echo "attempt $attempt failed; retrying in $((attempt * 20)) s" >&2
-  sleep $((attempt * 20))
+  wait_s=$((30 * 2 ** (attempt - 1)))
+  echo "attempt $attempt failed; retrying in ${wait_s} s" >&2
+  sleep "$wait_s"
 done
 
 JAR="$HOME/.m2/repository/org/jmrtd/jmrtd/${VERSION}/jmrtd-${VERSION}.jar"
