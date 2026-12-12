@@ -66,7 +66,7 @@ fi
 # vsmartcard's DES/3DES (BAC secure messaging) comes from PyCryptodome; PACE runs in OpenPACE.
 PYDEPS="$VENDOR_DIR/vsmartcard-pydeps"
 if [[ ! -d "$PYDEPS/Cryptodome" ]]; then
-  python3 -m pip install -q --target "$PYDEPS" "pycryptodomex==$PYCRYPTODOMEX_VERSION"
+  python3 -m pip install -q --require-hashes --target "$PYDEPS" -r "$ROOT/scripts/pycryptodomex-requirements.txt"
 fi
 cat > "$VENDOR_DIR/vsmartcard.env" <<ENV
 export PYTHONPATH="$EGG:$VENDOR_DIR/vsmartcard/virtualsmartcard/src/vpicc:$PYDEPS\${PYTHONPATH:+:\$PYTHONPATH}"

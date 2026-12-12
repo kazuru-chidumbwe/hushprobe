@@ -226,6 +226,8 @@ jobs:
           python3 -m pip install --user -q pip-audit==2.10.1
           python3 -m pip_audit --disable-pip --require-hashes -r webauthn/requirements.txt
           python3 -m pip_audit -r classifier/requirements-verify.txt
+          python3 -m pip_audit --disable-pip --require-hashes -r classifier/requirements-lock.txt
+          python3 -m pip_audit --disable-pip --require-hashes -r scripts/pycryptodomex-requirements.txt
           python3 -m pip_audit .
 
   # The image holds the WebAuthn and TLS toolchains at their pinned versions (Debian 13), so those domains are

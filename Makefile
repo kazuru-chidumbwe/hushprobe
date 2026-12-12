@@ -9,10 +9,10 @@ GO132 := -modfile=gomod/gmrtd-b861835.mod -tags gmrtd_b861835
 GOAUTH := -modfile=gomod/gmrtd-8d2dc5e.mod -tags gmrtd_sweep_authentic
 export GOTOOLCHAIN ?= local
 
-$(VENV_STAMP): classifier/requirements-verify.txt pyproject.toml
+$(VENV_STAMP): classifier/requirements-lock.txt pyproject.toml
 	python3 -m venv $(VENV)
-	$(PY) -m pip install -q -r classifier/requirements-verify.txt
-	$(PY) -m pip install -q -e .
+	$(PY) -m pip install -q --require-hashes -r classifier/requirements-lock.txt
+	$(PY) -m pip install -q --no-deps --no-build-isolation -e .
 	touch $(VENV_STAMP)
 
 venv: $(VENV_STAMP)

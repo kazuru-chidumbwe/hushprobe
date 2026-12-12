@@ -30,8 +30,14 @@ RUN curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors --connect-timeout 3
     && tar -C /usr/local -xzf /tmp/go.tgz && rm /tmp/go.tgz
 
 ARG RUST_VERSION=1.92.0
-RUN curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors --connect-timeout 30 https://sh.rustup.rs -o /tmp/rustup.sh \
-    && sh /tmp/rustup.sh -y --profile minimal --default-toolchain "${RUST_VERSION}" && rm /tmp/rustup.sh
+# rustup-init at a pinned release, checked against the SHA-256 that static.rust-lang.org publishes for it.
+ARG RUSTUP_VERSION=1.29.3
+ARG RUSTUP_SHA256=b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55
+RUN curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors --connect-timeout 30 -o /tmp/rustup-init \
+        "https://static.rust-lang.org/rustup/archive/${RUSTUP_VERSION}/x86_64-unknown-linux-gnu/rustup-init" \
+    && echo "${RUSTUP_SHA256}  /tmp/rustup-init" | sha256sum -c - \
+    && chmod +x /tmp/rustup-init \
+    && /tmp/rustup-init -y --profile minimal --default-toolchain "${RUST_VERSION}" && rm /tmp/rustup-init
 
 ENV PATH="/usr/local/go/bin:/root/go/bin:/root/.cargo/bin:${PATH}"
 ENV GOTOOLCHAIN=local
