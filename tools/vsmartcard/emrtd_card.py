@@ -61,7 +61,6 @@ import argparse
 import hashlib
 import json
 import logging
-import time
 from pathlib import Path
 
 import virtualsmartcard.CryptoUtils as vsCrypto
@@ -115,22 +114,46 @@ class InjectedSwError(SwError):
         self.message = f"injected status word {sw:04X}"
 
 
+def _is_pace_command(msg: bytes) -> bool:
+    """A plain PACE command: MSE:Set AT for PACE (P1P2 C1A4) or General Authenticate, without secure
+    messaging (Chip Authentication's commands come under secure messaging)."""
+    if len(msg) < 4 or (msg[0] & 0x0C):
+        return False
+    return (msg[1] == 0x22 and msg[2] == 0xC1 and msg[3] == 0xA4) or msg[1] == 0x86
+
+
 class Report:
-    """Writes which injected failures were delivered to the reader."""
+    """Writes which injected failures were delivered to the reader.
+
+    A failure counts as delivered only if it was the last answer the reader got for that mechanism.
+    Commands of the mechanism that follow it (a resend, or the step started again) are counted in
+    after_fault, and the run is reported apart; recovered_by_resend says that PACE then completed."""
 
     def __init__(self, path: str):
         self.path = Path(path) if path else None
         self.delivered = {"PACE": False, "BAC": False, "AA": False}
+        self.after: dict[str, int] = {}
+        self.recovered: dict[str, bool] = {}
         self.write()
 
     def mark(self, mechanism: str) -> None:
         self.delivered[mechanism] = True
         self.write()
 
+    def note_after(self, mechanism: str) -> None:
+        self.after[mechanism] = self.after.get(mechanism, 0) + 1
+        self.write()
+
+    def recover(self, mechanism: str) -> None:
+        self.recovered[mechanism] = True
+        self.write()
+
     def write(self) -> None:
         if self.path is not None:
+            delivered = {m: d and not self.after.get(m) for m, d in self.delivered.items()}
             tmp = self.path.with_suffix(".tmp")
-            tmp.write_text(json.dumps({"fault_delivered": self.delivered}), encoding="utf-8")
+            tmp.write_text(json.dumps({"fault_delivered": delivered, "after_fault": self.after,
+                                       "recovered_by_resend": self.recovered}), encoding="utf-8")
             tmp.replace(self.path)
 
 
@@ -342,8 +365,10 @@ def main() -> None:
         raise SystemExit(f"unknown pace_channel {pace_channel!r}")
     if pace_channel and not pace_step:
         raise SystemExit("pace_channel needs pace_step")
-    access_control = vs.get("access_control", "")
-    if access_control not in ("", "enforce"):
+    # By default the card refuses plain reads of LDS files before access control (6982), as Doc 9303
+    # requires; "serve" keeps serving them, as a chip that does not enforce access control would.
+    access_control = vs.get("access_control", "") or "enforce"
+    if access_control not in ("enforce", "serve"):
         raise SystemExit(f"unknown access_control {access_control!r}")
     report = Report(args.report)
 
@@ -367,6 +392,10 @@ def main() -> None:
         aa_sw = int(vs["aa_sw"], 16)
 
         def failing_internal_authenticate(p1, p2, data):
+            # The failure is delivered once; a later INTERNAL AUTHENTICATE is answered 6985 and counted.
+            if report.delivered["AA"]:
+                report.note_after("AA")
+                raise InjectedSwError(0x6985)
             report.mark("AA")
             raise InjectedSwError(aa_sw)
 
@@ -384,28 +413,35 @@ def main() -> None:
 
         def failing_ca_mse(p1, p2, data):
             if p1 == 0x41 and p2 in (0xA4, 0xA6):
+                if report.delivered["CA"]:
+                    report.note_after("CA")
+                    raise InjectedSwError(0x6985)
                 report.mark("CA")
                 raise InjectedSwError(ca_sw)
             return real_mse_ca(p1, p2, data)
 
         os_.ins2handler[0x22] = failing_ca_mse
 
+    hold = {"answer": True, "abort": False}
     if pace_channel:
         # The channel faults of the harness chip (simulator/pace_bac_transceiver.go deliverPaceFailure), at
-        # the same PACE step pace_sw would fail: the card answers that command with an empty frame, after 50 ms
-        # for "timeout". The card's own PACE code never sees the command.
+        # the same PACE step pace_sw would fail. "no_response": an empty frame (a response without a status
+        # word). "timeout": no answer; the reader's own wait runs out. "transport_abort": the card closes the
+        # connection. The card's own PACE code never sees the command.
         target_ins = 0x22 if pace_step == "mse" else 0x86
         target_n = 1 if pace_step == "mse" else int(pace_step[2])
         seen = [0]
         inner_execute = os_.execute
 
         def channel_fault_execute(msg: bytes) -> bytes:
-            if len(msg) >= 4 and msg[1] == target_ins:
+            if len(msg) >= 4 and msg[1] == target_ins and _is_pace_command(msg):
                 seen[0] += 1
                 if seen[0] == target_n:
                     report.mark("PACE")
                     if pace_channel == "timeout":
-                        time.sleep(0.05)
+                        hold["answer"] = False
+                    elif pace_channel == "transport_abort":
+                        hold["abort"] = True
                     return b""
             return inner_execute(msg)
 
@@ -475,6 +511,35 @@ def main() -> None:
             return sw, GA4_BODIES[ga4_body](resp)
 
         os_.ins2handler[0x86] = changed_ga4
+
+    # Outermost: count PACE commands after the injected PACE failure, and note when PACE then completes.
+    pace_inner = os_.execute
+
+    def pace_after_fault_execute(msg: bytes) -> bytes:
+        follows_fault = report.delivered["PACE"] and _is_pace_command(msg)
+        answer = pace_inner(msg)
+        if follows_fault:
+            report.note_after("PACE")
+            if msg[1] == 0x86 and (msg[0] & 0x10) == 0 and answer[-2:] == b"\x90\x00":
+                report.recover("PACE")       # the last General Authenticate of PACE succeeded
+        return answer
+
+    os_.execute = pace_after_fault_execute
+
+    # Channel faults "timeout" and "transport_abort": withhold the answer, or close the connection.
+    send = vicc._VirtualICC__sendToVPICC
+
+    def held_send(msg: bytes) -> None:
+        if hold["abort"]:
+            report.write()
+            vicc.sock.close()
+            raise SystemExit(0)
+        if not hold["answer"]:
+            hold["answer"] = True
+            return
+        send(msg)
+
+    vicc._VirtualICC__sendToVPICC = held_send
 
     try:
         vicc.run()

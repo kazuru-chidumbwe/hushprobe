@@ -72,6 +72,10 @@ type ChipConfig struct {
 	Trusted bool
 	// Dual serves both DG14 and DG15 (trusted chip only).
 	Dual bool
+	// ServeBeforeAccessControl serves LDS files (EF.COM, EF.SOD, the data groups) to plain reads
+	// before BAC, as a chip that does not enforce access control would. By default the chip refuses
+	// them with 6982, as Doc 9303 requires; EF.CardAccess and EF.DIR stay readable.
+	ServeBeforeAccessControl bool
 }
 
 // DocumentChip answers every APDU gmrtd's ReadDocument sends: SELECT/READ of EF.CardAccess,
@@ -88,20 +92,20 @@ type DocumentChip struct {
 	aaSW         []byte
 	caAttempts   int
 	aaAttempts   int
+	caAfter      int // Chip Authentication commands after the injected failure
+	aaAfter      int // INTERNAL AUTHENTICATE commands after the injected failure
 	trusted      bool
 	aaBadSig     bool
 	aaKey        *rsa.PrivateKey
 	caKey        *ecdh.PrivateKey
 	caArmed      bool
+	serveAll     bool // ServeBeforeAccessControl
 }
 
 // NewDocumentChip builds a chip from cfg. At most one of Dg14Hex and Dg15Hex may be set,
 // so the run exercises a single authentication mechanism.
 func NewDocumentChip(cfg ChipConfig, pass *password.Password) *DocumentChip {
 	paceSW := cfg.PaceSW
-	if paceSW == "" {
-		paceSW = "6FFF"
-	}
 	// EF.COM and EF.SOD list exactly the data groups served: DG1 and DG2 (mandatory in
 	// Doc 9303), plus DG14 or DG15.
 	sod := sodDg1Dg2Hex
@@ -127,8 +131,9 @@ func NewDocumentChip(cfg ChipConfig, pass *password.Password) *DocumentChip {
 	files[fileIDEFCOM] = efCom(comTags...)
 	files[fileIDEFSOD] = utils.HexToBytes(strings.TrimSpace(sod))
 	chip := &DocumentChip{
-		bac:   NewPaceBacTransceiverWithChannel(paceSW, cfg.PaceFailOn, cfg.PaceChannel, pass),
-		files: files,
+		bac:      NewPaceBacTransceiverWithChannel(paceSW, cfg.PaceFailOn, cfg.PaceChannel, pass),
+		files:    files,
+		serveAll: cfg.ServeBeforeAccessControl,
 	}
 	if cfg.Trusted {
 		withDg14, withDg15 := cfg.Dual || cfg.Dg14Hex != "", cfg.Dual || cfg.Dg15Hex != ""
@@ -194,7 +199,30 @@ func (t *DocumentChip) Transceive(cla, ins, p1, p2 int, data []byte, le int, enc
 		return rsp
 	}
 
+	if t.sm == nil && !t.serveAll && t.plainLDSAccess(insB, p1B, data) {
+		return []byte{0x69, 0x82}
+	}
 	return t.dispatchPlain(claB, insB, p1B, p2B, data, le, encodedData)
+}
+
+// isLDSFile reports whether fid is an LDS file that needs access control: EF.COM, EF.SOD or a
+// data group (EF.CardAccess and EF.DIR do not).
+func isLDSFile(fid uint16) bool {
+	return fid == fileIDEFCOM || fid == fileIDEFSOD || (fid >= 0x0101 && fid <= 0x0110)
+}
+
+// plainLDSAccess reports whether a command without secure messaging selects or reads an LDS file.
+func (t *DocumentChip) plainLDSAccess(ins, p1 byte, data []byte) bool {
+	switch ins {
+	case iso7816.INS_SELECT:
+		return p1 == 0x02 && len(data) == 2 && isLDSFile(binary.BigEndian.Uint16(data))
+	case iso7816.INS_READ_BINARY:
+		if p1&0x80 != 0 {
+			return isLDSFile(uint16(0x0100) | uint16(p1&0x1F))
+		}
+		return t.haveFile && isLDSFile(t.selectedFile)
+	}
+	return false
 }
 
 func (t *DocumentChip) dispatchSM(cmd *PlainCommand) []byte {
@@ -210,7 +238,7 @@ func (t *DocumentChip) dispatchSM(cmd *PlainCommand) []byte {
 			// ephemeral key is in tag 91; answer under the old keys, then switch.
 			return t.caSetKAT(cmd)
 		} else {
-			rsp = t.failOr(t.caSW)
+			rsp = t.failOnce(t.caSW, t.caAttempts, &t.caAfter)
 		}
 	case cmd.INS == iso7816.INS_GENERAL_AUTHENTICATE && t.caArmed:
 		return t.caGeneralAuthenticate(cmd)
@@ -223,7 +251,7 @@ func (t *DocumentChip) dispatchSM(cmd *PlainCommand) []byte {
 			}
 			rsp = append(sig, 0x90, 0x00)
 		} else {
-			rsp = t.failOr(t.aaSW)
+			rsp = t.failOnce(t.aaSW, t.aaAttempts, &t.aaAfter)
 		}
 	default:
 		rsp = t.dispatchPlain(0x00, cmd.INS, cmd.P1, cmd.P2, cmd.Data, cmd.Le, nil)
@@ -286,6 +314,16 @@ func (t *DocumentChip) failOr(sw []byte) []byte {
 		return bytesClone(sw)
 	}
 	return []byte{0x6D, 0x00}
+}
+
+// failOnce delivers the configured failure at the first attempt only. A later attempt is
+// answered 6985 and counted in after, so the run is reported apart (see PaceBacTransceiver).
+func (t *DocumentChip) failOnce(sw []byte, attempt int, after *int) []byte {
+	if len(sw) == 2 && attempt > 1 {
+		*after++
+		return []byte{0x69, 0x85}
+	}
+	return t.failOr(sw)
 }
 
 func (t *DocumentChip) dispatchPlain(cla, ins, p1, p2 byte, data []byte, le int, encodedData []byte) []byte {
@@ -358,18 +396,49 @@ func (t *DocumentChip) readBinary(p1, p2 byte, le int) []byte {
 // SecureMessagingEstablished reports whether BAC completed and chip SM is active.
 func (t *DocumentChip) SecureMessagingEstablished() bool { return t.sm != nil }
 
-// FaultDelivered reports whether the chip sent the injected failure for mechanism
-// ("PACE", "CA" or "AA") to the reader during this session.
+// FaultDelivered reports whether the chip sent the injected failure for mechanism ("PACE",
+// "CA" or "AA") to the reader, and no command of that mechanism followed it (AfterFault).
 func (t *DocumentChip) FaultDelivered(mechanism string) bool {
 	switch mechanism {
 	case "PACE":
 		return t.bac.PaceFailureDelivered()
 	case "CA":
-		return len(t.caSW) == 2 && t.caAttempts > 0
+		return len(t.caSW) == 2 && t.caAttempts > 0 && t.caAfter == 0
 	case "AA":
-		return (len(t.aaSW) == 2 || (t.aaBadSig && t.trusted && t.aaKey != nil)) && t.aaAttempts > 0
+		return (len(t.aaSW) == 2 || (t.aaBadSig && t.trusted && t.aaKey != nil)) && t.aaAttempts > 0 && t.aaAfter == 0
 	}
 	return false
+}
+
+// AfterFault counts the commands of mechanism the reader sent after the injected failure. A run
+// with a count above zero tested a second failure the profile did not configure: it is not
+// counted as delivered and is reported apart.
+func (t *DocumentChip) AfterFault(mechanism string) int {
+	switch mechanism {
+	case "PACE":
+		return t.bac.PaceAfterFault()
+	case "CA":
+		return t.caAfter
+	case "AA":
+		return t.aaAfter
+	}
+	return 0
+}
+
+// TakeChannelHold returns "timeout" or "transport_abort" once, right after the command that
+// carries that PACE channel fault: the transport then withholds the answer or closes the
+// connection.
+func (t *DocumentChip) TakeChannelHold() string { return t.bac.TakeChannelHold() }
+
+// InheritFaults carries the fault state of the previous session into this one, so a reset or
+// a new power-on does not deliver the injected failure a second time.
+func (t *DocumentChip) InheritFaults(prev *DocumentChip) {
+	if prev == nil {
+		return
+	}
+	t.bac.paceFailed, t.bac.afterFault = prev.bac.paceFailed, prev.bac.afterFault
+	t.caAttempts, t.caAfter = prev.caAttempts, prev.caAfter
+	t.aaAttempts, t.aaAfter = prev.aaAttempts, prev.aaAfter
 }
 
 // CaAttempts and AaAttempts count how often the library tried each mechanism.

@@ -3,7 +3,6 @@ package simulator
 import (
 	"bytes"
 	"fmt"
-	"time"
 
 	"github.com/gmrtd/gmrtd/cryptoutils"
 	"github.com/gmrtd/gmrtd/iso7816"
@@ -11,31 +10,33 @@ import (
 	"github.com/gmrtd/gmrtd/utils"
 )
 
-// PaceBacTransceiver: PACE APDUs fail (SW or synthetic channel abort); BAC uses dynamic chip-side mutual auth.
+// PaceBacTransceiver answers PACE and BAC for the harness chip. The chip implements BAC with
+// real secure messaging but not the cryptography of PACE: PACE only ever fails here.
 //
-// paceFailOn selects which PACE negotiation step fails:
-//   - "mse_set_at" (default): MSE:Set AT itself fails immediately — PACE never begins key
-//     agreement.
-//   - "general_authenticate": MSE:Set AT succeeds (returns 9000), but the first General
-//     Authenticate call (PACE step 1, encrypted-nonce exchange) fails instead. This models
-//     a chip that accepts the PACE mechanism selection but fails partway through the
-//     key-agreement handshake, rather than rejecting PACE outright.
+// paceFailOn selects the PACE command that carries the injected failure:
+//   - "mse_set_at" (default): the MSE:Set AT that starts PACE (P1P2 C1A4).
+//   - "general_authenticate": MSE:Set AT is accepted (9000) and the first General
+//     Authenticate carries the failure.
 //
-// paceChannel selects how that failure is delivered at the APDU boundary:
-//   - "" / "sw": return configured paceSW (honest synthetic chip).
-//   - "timeout": brief delay then empty response (timed-exchange abstraction; not wall-clock RF).
-//   - "no_response": empty frame (jammed / incomplete exchange abstraction).
-//   - "transport_abort": empty response (hard transport failure abstraction).
+// paceChannel selects how the failure is delivered:
+//   - "sw": the configured status word.
+//   - "no_response": an empty frame, a response without a status word.
+//   - "timeout": no answer at all; the reader's own wait runs out (chip-serve does not answer;
+//     in process the command returns nil, as gmrtd's transceiver interface has no other way).
+//   - "transport_abort": the connection to the reader is closed (chip-serve closes it; in
+//     process the command returns nil).
 //
-// Channel modes keep BAC capable afterward so E = PACE-fail ∧ BAC-ok remains well-defined.
-// They are deliberately distinct from returning a configured status word.
-//
-// This is a deliberate two-point simplification of the real four-exchange PACE state
-// machine (MSE:Set AT, then General Authenticate steps 1-4). We do not simulate failure at
-// each of the four GA sub-steps individually; "general_authenticate" fails at the first GA
-// call encountered.
+// The failure is delivered once per run. A later PACE command (a resend, or PACE started again)
+// is answered 6985 and counted in AfterFault: such a run tests a second failure the profile did
+// not configure, so it does not count as delivered and is reported apart. A chip whose profile
+// configures no PACE failure refuses MSE:Set AT with 6A80 (it cannot run the offered
+// parameters) without counting a delivered failure. Only MSE:Set AT for PACE is a PACE command;
+// any other plain MSE is answered 6A86.
 type PaceBacTransceiver struct {
+	configured  bool // the profile configures a PACE failure
 	paceFailed  bool
+	afterFault  int
+	channelHold string // "timeout" or "transport_abort" until the transport takes it
 	paceSW      []byte
 	paceFailOn  string
 	paceChannel string
@@ -55,22 +56,18 @@ func NewPaceBacTransceiverWithInjection(paceStatusWord string, paceFailOn string
 	return NewPaceBacTransceiverWithChannel(paceStatusWord, paceFailOn, "", pass)
 }
 
+// NewPaceBacTransceiverWithChannel builds the transceiver. Profiles are validated when loaded
+// (internal/profile), so paceFailOn and paceChannel are known values here; "" selects the
+// defaults (mse_set_at, sw). An empty status word with the "sw" channel configures no failure.
 func NewPaceBacTransceiverWithChannel(paceStatusWord, paceFailOn, paceChannel string, pass *password.Password) *PaceBacTransceiver {
-	// Only "general_authenticate" selects the second injection point. Every other value,
-	// including the empty string and "first_pace_apdu", maps to the first point (fail at
-	// MSE:Set AT), so older profiles keep their behaviour.
-	if paceFailOn != "general_authenticate" {
+	if paceFailOn == "" {
 		paceFailOn = "mse_set_at"
-	}
-	switch paceChannel {
-	case "", "sw", "timeout", "no_response", "transport_abort":
-	default:
-		paceChannel = "sw"
 	}
 	if paceChannel == "" {
 		paceChannel = "sw"
 	}
 	return &PaceBacTransceiver{
+		configured:  paceChannel != "sw" || paceStatusWord != "",
 		paceSW:      utils.HexToBytes(paceStatusWord),
 		paceFailOn:  paceFailOn,
 		paceChannel: paceChannel,
@@ -82,38 +79,47 @@ func NewPaceBacTransceiverWithChannel(paceStatusWord, paceFailOn, paceChannel st
 var _ iso7816.Transceiver = (*PaceBacTransceiver)(nil)
 
 func (t *PaceBacTransceiver) deliverPaceFailure() []byte {
+	t.paceFailed = true
 	switch t.paceChannel {
-	case "timeout":
-		// Symbolic delay: in-process APDU boundary has no real NFC deadline; documents
-		// timed-exchange class without RF fidelity.
-		time.Sleep(50 * time.Millisecond)
+	case "no_response":
 		return []byte{}
-	case "no_response", "transport_abort":
-		return []byte{}
+	case "timeout", "transport_abort":
+		t.channelHold = t.paceChannel
+		return nil
 	default:
 		return append([]byte(nil), t.paceSW...)
 	}
 }
 
+// afterTheFault answers a PACE command that follows the delivered failure.
+func (t *PaceBacTransceiver) afterTheFault() []byte {
+	t.afterFault++
+	return []byte{0x69, 0x85}
+}
+
 func (t *PaceBacTransceiver) Transceive(cla, ins, p1, p2 int, data []byte, le int, encodedData []byte) []byte {
 	switch byte(ins) {
 	case iso7816.INS_MANAGE_SE:
-		if t.paceFailOn == "mse_set_at" && !t.paceFailed {
-			t.paceFailed = true
+		if p1 != 0xC1 || p2 != 0xA4 {
+			return []byte{0x6A, 0x86}
+		}
+		switch {
+		case !t.configured:
+			return []byte{0x6A, 0x80}
+		case t.paceFailed:
+			return t.afterTheFault()
+		case t.paceFailOn == "mse_set_at":
 			return t.deliverPaceFailure()
 		}
-		// paceFailOn == "general_authenticate": MSE:Set AT is accepted.
-		return []byte{0x90, 0x00}
+		return []byte{0x90, 0x00} // general_authenticate: MSE:Set AT is accepted
 	case iso7816.INS_GENERAL_AUTHENTICATE:
-		if t.paceFailOn == "general_authenticate" && !t.paceFailed {
-			t.paceFailed = true
+		switch {
+		case t.paceFailed:
+			return t.afterTheFault()
+		case t.configured && t.paceFailOn == "general_authenticate":
 			return t.deliverPaceFailure()
 		}
-		if t.paceFailOn == "mse_set_at" {
-			// MSE:Set AT already failed; PACE should not reach GA in a correct client,
-			// but return the same rejection defensively if it does.
-			return t.deliverPaceFailure()
-		}
+		return []byte{0x69, 0x85} // no PACE started, or PACE not configured to fail
 	case iso7816.INS_GET_CHALLENGE:
 		return append(bytes.Clone(t.rndIcc), 0x90, 0x00)
 	case iso7816.INS_EXTERNAL_AUTHENTICATE:
@@ -183,9 +189,22 @@ func (t *PaceBacTransceiver) bacMutualAuthResponse(cApdu []byte) ([]byte, error)
 	return append(eIcc, mIcc...), nil
 }
 
+// PaceFailureDelivered reports whether the injected PACE failure was sent to the reader and was
+// the last PACE answer of the run (no PACE command followed it).
+func (t *PaceBacTransceiver) PaceFailureDelivered() bool { return t.paceFailed && t.afterFault == 0 }
+
+// PaceAfterFault counts the PACE commands the reader sent after the injected failure.
+func (t *PaceBacTransceiver) PaceAfterFault() int { return t.afterFault }
+
+// TakeChannelHold returns "timeout" or "transport_abort" once, right after the command that
+// carries that channel fault, so the transport can withhold the answer or close the connection.
+func (t *PaceBacTransceiver) TakeChannelHold() string {
+	h := t.channelHold
+	t.channelHold = ""
+	return h
+}
+
 // BacSessionMaterial returns K.IFD / RND.IFD after a successful EXTERNAL AUTHENTICATE.
-// PaceFailureDelivered reports whether the injected PACE failure was sent to the reader.
-func (t *PaceBacTransceiver) PaceFailureDelivered() bool { return t.paceFailed }
 
 func (t *PaceBacTransceiver) BacSessionMaterial() (kIfd, rndIfd, rndIcc, kIcc []byte, ok bool) {
 	if !t.bacSession || len(t.lastKIfd) != 16 || len(t.lastRndIfd) != 8 {

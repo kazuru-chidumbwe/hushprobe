@@ -18,11 +18,11 @@ type Injection struct {
 	PaceFailOn string `json:"pace_fail_on"`
 	PaceSW     string `json:"pace_sw"`
 	// PaceChannel selects how PACE fails at the APDU boundary:
-	//   "" / "sw" (default): return configured pace_sw (honest synthetic chip).
-	//   "timeout": brief delay then empty response (timed exchange abstraction).
-	//   "no_response": empty frame / incomplete exchange (jammed mid-handshake).
-	//   "transport_abort": empty response treated as hard transport failure.
-	// Channel modes are lab-only synthetic abstractions — not RF/NFC fidelity.
+	//   "" / "sw" (default): answer with the configured pace_sw.
+	//   "no_response": answer with an empty frame (a response without a status word).
+	//   "timeout": do not answer the command; the reader's own wait runs out.
+	//   "transport_abort": close the connection to the reader.
+	// Channel faults model the transport, not radio-level behaviour.
 	PaceChannel string `json:"pace_channel,omitempty"`
 	Notes       string `json:"notes"`
 }
@@ -40,12 +40,6 @@ type AAInjection struct {
 	// that does not verify (the real signature with one byte changed).
 	AaBadSignature bool   `json:"aa_bad_signature,omitempty"`
 	Notes          string `json:"notes"`
-}
-
-type TAInjection struct {
-	TaFailOn string `json:"ta_fail_on"`
-	TaSW     string `json:"ta_sw"`
-	Notes    string `json:"notes"`
 }
 
 // Vsmartcard configures the independent vsmartcard chip (tools/vsmartcard/emrtd_card.py).
@@ -75,10 +69,13 @@ type Profile struct {
 	Injection     Injection   `json:"injection,omitempty"`
 	CAInjection   CAInjection `json:"ca_injection,omitempty"`
 	AAInjection   AAInjection `json:"aa_injection,omitempty"`
-	TAInjection   TAInjection `json:"ta_injection,omitempty"`
 	// Dual serves both DG14 and DG15 on the trusted chip (one mechanism fails, the other may
 	// succeed). Only meaningful with the trusted chain; the harness chip serves one group.
 	Dual bool `json:"dual,omitempty"`
+	// AccessControl is "" or "enforce" (default: LDS files are refused to plain reads before BAC
+	// or PACE, with 6982) or "serve" (they are served, as by a chip that does not enforce access
+	// control). It applies to the harness chip; the independent chip reads vsmartcard.access_control.
+	AccessControl string `json:"access_control,omitempty"`
 	// TrustedChain asks tools/chip_broker.py to start chip-serve with -trusted-chain.
 	TrustedChain bool `json:"trusted_chain,omitempty"`
 	// PeerSupport documents asymmetric mechanisms (e.g. TA: gmrtd unsupported).
@@ -97,7 +94,51 @@ func Load(path string) (*Profile, error) {
 	if p.ID == "" || p.MRZ.DocumentNumber == "" {
 		return nil, fmt.Errorf("profile missing required fields (id, mrz)")
 	}
+	var keys map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &keys); err == nil {
+		if _, ok := keys["ta_injection"]; ok {
+			return nil, fmt.Errorf("profile %s: ta_injection is not implemented by the harness chip", p.ID)
+		}
+	}
+	if err := p.validate(); err != nil {
+		return nil, fmt.Errorf("profile %s: %w", p.ID, err)
+	}
 	return &p, nil
+}
+
+// validate refuses injection values the chips do not implement, so a mistyped value never
+// changes the fault silently.
+func (p *Profile) validate() error {
+	oneOf := func(field, v string, allowed ...string) error {
+		for _, a := range allowed {
+			if v == a {
+				return nil
+			}
+		}
+		return fmt.Errorf("unknown %s %q (allowed: %s)", field, v, strings.Join(allowed, ", "))
+	}
+	if err := oneOf("pace_fail_on", p.Injection.PaceFailOn, "", "mse_set_at", "general_authenticate"); err != nil {
+		return err
+	}
+	if err := oneOf("pace_channel", p.Injection.PaceChannel, "", "sw", "no_response", "timeout", "transport_abort"); err != nil {
+		return err
+	}
+	if err := oneOf("access_control", p.AccessControl, "", "enforce", "serve"); err != nil {
+		return err
+	}
+	if err := oneOf("ca_fail_on", p.CAInjection.CaFailOn, "", "mse_set_at"); err != nil {
+		return err
+	}
+	if err := oneOf("aa_fail_on", p.AAInjection.AaFailOn, "", "internal_authenticate"); err != nil {
+		return err
+	}
+	for field, sw := range map[string]string{"pace_sw": p.Injection.PaceSW, "ca_sw": p.CAInjection.CaSW,
+		"aa_sw": p.AAInjection.AaSW} {
+		if b, err := hex.DecodeString(sw); sw != "" && (err != nil || len(b) != 2) {
+			return fmt.Errorf("%s %q is not a two-byte status word", field, sw)
+		}
+	}
+	return nil
 }
 
 func LoadHexFile(path string) ([]byte, error) {

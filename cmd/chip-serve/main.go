@@ -4,7 +4,10 @@
 // talk to this chip or to the independent vsmartcard chip through the same small transport.
 //
 // The process connects to the reader at -host:-port, serves one connection and, on exit,
-// writes a JSON report of the faults it delivered to -report.
+// writes a JSON report of the faults it delivered to -report. The injected failure is delivered
+// once per run: a reset or a new power-on starts a new chip session that keeps the fault state.
+// A PACE channel fault "timeout" leaves the command unanswered; "transport_abort" closes the
+// connection.
 package main
 
 import (
@@ -34,8 +37,14 @@ var atr = []byte{0x3B, 0x80, 0x80, 0x01, 0x01}
 
 type report struct {
 	FaultDelivered map[string]bool `json:"fault_delivered"`
-	Sessions       int             `json:"sessions"`
+	// AfterFault counts, per mechanism, the commands that followed the injected failure; a run
+	// with a count is not counted as delivered and is reported apart.
+	AfterFault map[string]int `json:"after_fault"`
+	Sessions   int            `json:"sessions"`
 }
+
+// errAbort ends the connection on purpose (channel fault transport_abort).
+var errAbort = errors.New("transport_abort")
 
 func main() {
 	profilePath := flag.String("profile", "", "chip profile JSON")
@@ -67,59 +76,73 @@ func main() {
 	}
 	defer conn.Close()
 
-	rep := report{FaultDelivered: map[string]bool{}}
+	rep := report{FaultDelivered: map[string]bool{}, AfterFault: map[string]int{}}
 	var chip *simulator.DocumentChip
-	// A reset starts a new chip session with the same fault injection: the injected fault is
-	// a property of the chip or channel, not of one session.
+	// A reset starts a new chip session (new secure messaging, nothing selected) that keeps the
+	// fault state, so the injected failure is delivered once per run, as on the independent chip.
 	newSession := func() {
-		record(chip, rep.FaultDelivered)
-		chip = simulator.NewDocumentChip(cfg, pass)
+		next := simulator.NewDocumentChip(cfg, pass)
+		next.InheritFaults(chip)
+		chip = next
 		rep.Sessions++
 	}
 	newSession()
 
-	err = serve(conn, func(msg []byte) ([]byte, bool) {
+	err = serve(conn, func(msg []byte) ([]byte, bool, error) {
 		if len(msg) == 1 {
 			switch msg[0] {
 			case ctrlPowerOn, ctrlReset:
 				newSession()
 			case ctrlPowerOff:
 			case ctrlGetATR:
-				return atr, true
+				return atr, true, nil
 			}
-			return nil, false
+			return nil, false, nil
 		}
 		cla, ins, p1, p2, data, le, ok := parseCommand(msg)
 		if !ok {
-			return []byte{0x67, 0x00}, true
+			return []byte{0x67, 0x00}, true, nil
 		}
-		return chip.Transceive(int(cla), int(ins), int(p1), int(p2), data, le, msg), true
+		rsp := chip.Transceive(int(cla), int(ins), int(p1), int(p2), data, le, msg)
+		switch chip.TakeChannelHold() {
+		case "timeout":
+			return nil, false, nil
+		case "transport_abort":
+			return nil, false, errAbort
+		}
+		return rsp, true, nil
 	})
-	record(chip, rep.FaultDelivered)
+	record(chip, &rep)
 	if *reportPath != "" {
 		raw, _ := json.Marshal(rep)
 		if werr := os.WriteFile(*reportPath, raw, 0o644); werr != nil {
 			fatal("report", werr)
 		}
 	}
-	if err != nil && !errors.Is(err, io.EOF) {
+	if err != nil && !errors.Is(err, io.EOF) && !errors.Is(err, errAbort) {
 		fatal("serve", err)
 	}
 }
 
-func record(chip *simulator.DocumentChip, into map[string]bool) {
+// record writes the chip's fault state into the report. The chip of the last session holds the
+// state of the whole run (InheritFaults).
+func record(chip *simulator.DocumentChip, rep *report) {
 	if chip == nil {
 		return
 	}
 	for _, m := range []string{"PACE", "CA", "AA"} {
 		if chip.FaultDelivered(m) {
-			into[m] = true
+			rep.FaultDelivered[m] = true
+		}
+		if n := chip.AfterFault(m); n > 0 {
+			rep.AfterFault[m] = n
 		}
 	}
 }
 
-// serve reads length-prefixed messages and writes the handler's answer when it has one.
-func serve(conn net.Conn, handle func([]byte) ([]byte, bool)) error {
+// serve reads length-prefixed messages and writes the handler's answer when it has one. A
+// handler error ends the connection.
+func serve(conn net.Conn, handle func([]byte) ([]byte, bool, error)) error {
 	var hdr [2]byte
 	for {
 		if _, err := io.ReadFull(conn, hdr[:]); err != nil {
@@ -129,7 +152,10 @@ func serve(conn net.Conn, handle func([]byte) ([]byte, bool)) error {
 		if _, err := io.ReadFull(conn, msg); err != nil {
 			return err
 		}
-		rsp, answer := handle(msg)
+		rsp, answer, herr := handle(msg)
+		if herr != nil {
+			return herr
+		}
 		if !answer {
 			continue
 		}
@@ -178,6 +204,9 @@ func parseCommand(b []byte) (cla, ins, p1, p2 byte, data []byte, le int, ok bool
 			le = 65536
 		}
 		return cla, ins, p1, p2, nil, le, true
+	case len(body) < 3:
+		// An extended length needs three bytes; anything shorter is malformed.
+		return
 	default:
 		lc := int(binary.BigEndian.Uint16(body[1:3]))
 		if len(body) < 3+lc {
