@@ -89,13 +89,21 @@ def cmd_list(a) -> int:
     return 0
 
 
+def _narrowed(a) -> bool:
+    """True when a filter selected part of the suite, so a baseline may name cases this run did not make."""
+    return bool(getattr(a, "library", None) or getattr(a, "arm", None) or getattr(a, "case", None))
+
+
 def _finish(res: runner.RunResult, a) -> int:
     if a.expect:
-        runner.apply_expectations(res, Path(a.expect))
+        for note in runner.apply_expectations(res, Path(a.expect), complete=not _narrowed(a)):
+            print("note: " + note, file=sys.stderr)
     # --quiet drops the line per case, not the cases that differ; with --expect the live lines could not mark them
     if a.expect or a.quiet:
         for r in res.mismatches:
             print(_line(r))
+    for r in res.unexpected:
+        print(_line(r) + " NO EXPECTATION")
     if a.record_expectations:
         bad = [r for r in res.records if r.outcome in report.BAD_OUTCOMES]
         if not res.records or res.errors or bad:
@@ -118,7 +126,8 @@ def _finish(res: runner.RunResult, a) -> int:
     for r in res.records:
         counts[r.outcome] = counts.get(r.outcome, 0) + 1
     print(f"{res.suite_id}: {len(res.records)} runs ({', '.join(f'{k} {v}' for k, v in sorted(counts.items()))}); "
-          f"{len(res.mismatches)} differ from expectation; {len(res.errors)} errors; "
+          f"{len(res.mismatches)} differ from expectation; {len(res.unexpected)} without expectation; "
+          f"{len(res.errors)} errors; "
           f"{t['suite_seconds']} s (build {t['build_seconds']} s, median {t['per_case_median']} s per case)")
     print(f"records in {res.log_dir}")
     print("RESULT " + ("PASS" if res.ok else "FAIL"))
@@ -302,11 +311,17 @@ def cmd_report(a) -> int:
             e = by_key.get((r.case, r.library, r.arm))
             if e:
                 r.expected = records.expected_outcomes(e, r.provenance)
+                r.expected_accepted = records.expected_accepted(e)
+    errors: list[str] = []
     if a.expect:
         res = runner.RunResult(suite_id, Path(a.log_dir_in), recs)
-        runner.apply_expectations(res, Path(a.expect))
+        for note in runner.apply_expectations(res, Path(a.expect), complete=True):
+            print("note: " + note, file=sys.stderr)
+        errors = res.errors
+        for e in errors:
+            print("error: " + e, file=sys.stderr)
     if a.junit:
-        report.junit(recs, suite_id, Path(a.junit))
+        report.junit(recs, suite_id, Path(a.junit), errors)
     if a.sarif:
         report.sarif(recs, suite_id, Path(a.sarif))
     print(f"{len(recs)} records; " + ", ".join(p for p in (a.junit, a.sarif) if p))

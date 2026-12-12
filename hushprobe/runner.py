@@ -45,9 +45,16 @@ class RunResult:
         return [r for r in self.records if r.as_expected is False]
 
     @property
+    def unexpected(self) -> list[records.CaseRecord]:
+        """Records that no expectation covers: a run cannot pass on them."""
+        return [r for r in self.records if r.as_expected is None]
+
+    @property
     def ok(self) -> bool:
-        """A run passes only with at least one record, no harness error, no difference and no invalid run."""
-        return bool(self.records) and not self.errors and not self.mismatches             and all(r.outcome != "invalid" for r in self.records)
+        """A run passes only with at least one record, no harness error, every record covered by an expectation
+        and matching it, and no invalid run."""
+        return bool(self.records) and not self.errors and not self.mismatches and not self.unexpected \
+            and all(r.outcome != "invalid" for r in self.records)
 
 
 def _source_env() -> None:
@@ -267,6 +274,7 @@ def run_emrtd(suite: dict, entries: list[dict], log_dir: Path, n: Optional[int] 
                 continue
             rec.seconds = round(dt, 3)
             rec.expected = records.expected_outcomes(entry, rec.provenance)
+            rec.expected_accepted = records.expected_accepted(entry)
             rec.provenance["scenario_id"] = entry["scenario_id"]
             result.records.append(rec)
             on_record(rec)
@@ -346,41 +354,74 @@ def run_domain(domain: str, log_dir: Path, only: Optional[str] = None, cases: Op
     return result
 
 
-def expectations_of(entries: list[dict]) -> dict[str, list[str]]:
-    """WebAuthn and TLS suite entries -> {"<arm>|<case>": [outcome]} (an entry's variant is its arm)."""
-    out: dict[str, list[str]] = {}
+def expectations_of(entries: list[dict]) -> dict[str, dict]:
+    """WebAuthn and TLS suite entries -> {"<arm>|<case>": {"outcome": [outcome], "accepted": bool}} (an entry's
+    variant is its arm; "accepted" only where the entry requires it, as for every positive control)."""
+    out: dict[str, dict] = {}
     for e in entries:
         v = e.get("expect_outcome")
         if isinstance(v, (str, list)):
-            out[f"{e['variant']}|{e['test_case']}"] = list(v) if isinstance(v, list) else [v]
+            want: dict = {"outcome": list(v) if isinstance(v, list) else [v]}
+            acc = records.expected_accepted(e)
+            if acc is not None:
+                want["accepted"] = acc
+            out[f"{e['variant']}|{e['test_case']}"] = want
     return out
 
 
-def set_expectations(result: RunResult, exp: dict) -> None:
+def set_expectations(result: RunResult, exp: dict) -> set[str]:
+    """Give each record the expectation of its key; return the keys of exp that some record used."""
+    used: set[str] = set()
     for r in result.records:
         for key in (f"{r.arm}|{r.case}", f"{r.library}|{r.case}"):
             if key in exp:
                 v = exp[key]
-                v = v.get("outcome", v) if isinstance(v, dict) else v
+                acc = v.get("accepted") if isinstance(v, dict) else None
+                v = v.get("outcome") if isinstance(v, dict) else v
                 r.expected = list(v) if isinstance(v, list) else [v]
+                r.expected_accepted = acc if isinstance(acc, bool) else None
+                used.add(key)
                 break
+    return used
 
 
-def apply_expectations(result: RunResult, path: Path) -> None:
-    """A baseline {"<library or arm>|<case>": "<outcome>" or [outcomes]} (any domain), or a WebAuthn or TLS suite
-    (its entries' expect_outcome)."""
+def apply_expectations(result: RunResult, path: Path, complete: bool = True) -> list[str]:
+    """Compare with a baseline {"<library or arm>|<case>": "<outcome>", [outcomes] or {"outcome", "accepted"}}
+    (any domain), or with a WebAuthn or TLS suite (its entries' expect_outcome), in place of the suite's own
+    expectations. A run that has a case the baseline does not name fails. A case the baseline names that the run
+    did not produce fails the run when ``complete`` (no filter narrowed the run); otherwise it is returned as a
+    note."""
     exp = json.loads(path.read_text(encoding="utf-8"))
     if isinstance(exp, dict) and "entries" in exp:
         exp = expectations_of(exp["entries"])
     else:
         exp = exp.get("expectations", exp)
-    set_expectations(result, exp)
+    for r in result.records:
+        r.expected = None
+        r.expected_accepted = None
+    used = set_expectations(result, exp)
+    outside = [r.key for r in result.records if r.expected is None]
+    if outside:
+        result.errors.append(f"{len(outside)} runs have no expectation in {path}: {', '.join(outside[:10])}"
+                             + (" ..." if len(outside) > 10 else ""))
+    unseen = sorted(set(exp) - used)
+    if unseen:
+        msg = (f"{len(unseen)} cases in {path} were not run: {', '.join(unseen[:10])}"
+               + (" ..." if len(unseen) > 10 else ""))
+        if complete:
+            result.errors.append(msg)
+        else:
+            return [msg]
+    return []
 
 
 def write_expectations(result: RunResult, path: Path) -> None:
-    """Record today's outcomes as the baseline a later run must match (a regression test)."""
+    """Record today's outcomes, and whether each call was accepted, as the baseline a later run must match (a
+    regression test)."""
+    def want(r: records.CaseRecord):
+        return r.outcome if r.accepted is None else {"outcome": r.outcome, "accepted": r.accepted}
     data = {"recorded_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "suite": result.suite_id,
-            "expectations": {f"{r.arm}|{r.case}": r.outcome for r in result.records}}
+            "expectations": {f"{r.arm}|{r.case}": want(r) for r in result.records}}
     path.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
 
 

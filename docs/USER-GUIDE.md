@@ -163,9 +163,11 @@ hushprobe run webauthn --record-expectations baseline-webauthn.json   # today's 
 hushprobe run webauthn --expect baseline-webauthn.json                # later: fail on any change
 ```
 
-An expectations file maps `"<arm>|<case>"` (or `"<library>|<case>"`) to an outcome or a list of allowed outcomes.
-A baseline recorded today turns a library's current reporting behaviour into a regression test: after a library
-upgrade, any case whose outcome changes is reported as `DIFFERS`.
+An expectations file maps `"<arm>|<case>"` (or `"<library>|<case>"`) to an outcome, a list of allowed outcomes, or
+an object with the outcome and whether the call was accepted. A baseline recorded today turns a library's current
+reporting behaviour into a regression test: after a library upgrade, any case whose outcome or acceptance changes
+is reported as `DIFFERS`, a run the file does not name is reported with `NO EXPECTATION`, and a case the file names
+that the run did not make fails the run (a note when `--library`, `--arm` or `--case` narrows the run).
 
 ### Test your own gmrtd checkout
 

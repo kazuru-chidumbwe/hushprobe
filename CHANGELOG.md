@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1 (unreleased)
+
+- `--expect` fails a run that has a case the expectations file does not name, and a run that did not make a case the file names (a note instead when `--library`, `--arm` or `--case` narrows the run). The file replaces the suite's own expectations for every case. Before, such cases were skipped and the run could pass.
+- Positive controls of WebAuthn and TLS now require the call to be accepted under `hushprobe run`: a control is not applicable whether the library accepts or refuses, so a library that refused everything passed. Baselines record whether each call was accepted.
+
 ## 1.0.0 (2026-12-03)
 
 First release.

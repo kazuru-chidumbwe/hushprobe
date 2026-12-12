@@ -40,6 +40,8 @@ class CaseRecord:
     delivery: list[dict] = field(default_factory=list)   # last wire exchanges or the peer's delivery report
     provenance: dict[str, Any] = field(default_factory=dict)
     hang: bool = False              # the call was still running at the driver's limit (one of the five outcomes still)
+    accepted: Optional[bool] = None             # the caller got a result without an error (None: not recorded)
+    expected_accepted: Optional[bool] = None    # what a suite or baseline requires of accepted (None: no requirement)
 
     @property
     def key(self) -> str:
@@ -54,7 +56,11 @@ class CaseRecord:
     def as_expected(self) -> Optional[bool]:
         if self.expected is None:
             return None
-        return self.outcome in self.expected
+        if self.outcome not in self.expected:
+            return False
+        if self.expected_accepted is not None and self.accepted != self.expected_accepted:
+            return False
+        return True
 
 
 def _raw_fields(d: dict) -> dict:
@@ -105,6 +111,7 @@ def from_emrtd_artifact(path: Path) -> CaseRecord:
         delivery=_delivery(trace),
         provenance=prov,
         hang=d.get("hang") is True,
+        accepted=not (d.get("observation") or {}).get("returned_error") and d.get("hang") is not True,
     )
 
 
@@ -120,6 +127,7 @@ def from_result_row(row: dict, domain: str, source: str) -> CaseRecord:
             seconds=row.get("elapsed_s"), delivery=[row["peer"]] if row.get("peer") else [],
             provenance={"pass": row.get("pass")},
             hang=row.get("driver_timeout") is True,
+            accepted=row["accepted"] if isinstance(row.get("accepted"), bool) else None,
         )
     rec = row.get("record") or {}
     return CaseRecord(
@@ -130,6 +138,7 @@ def from_result_row(row: dict, domain: str, source: str) -> CaseRecord:
         seconds=row.get("seconds"),
         delivery=[{"peer_sha256": row.get("peer_sha256"), "passed_sha256": rec.get("passed_sha256")}],
         provenance={"version": row.get("version"), "oracle_sha256": row.get("oracle_sha256")},
+        accepted=row["ceremony_accepted"] if isinstance(row.get("ceremony_accepted"), bool) else None,
     )
 
 
@@ -168,3 +177,12 @@ def expected_outcomes(entry: dict, provenance: dict) -> Optional[list[str]]:
             return None
         want = matches[0]
     return list(want) if isinstance(want, list) else [want]
+
+
+def expected_accepted(entry: dict) -> Optional[bool]:
+    """Whether a suite entry requires the caller to get a result without an error (``expect_accepted``, or the TLS
+    suite's ``accepted``); None when the entry does not say."""
+    for key in ("expect_accepted", "accepted"):
+        if isinstance(entry.get(key), bool):
+            return entry[key]
+    return None

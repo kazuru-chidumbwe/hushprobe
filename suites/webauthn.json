@@ -13,7 +13,8 @@
    "driver": "webauthn",
    "profile": "webauthn:R-OK-NONE",
    "expect_outcome": "not_applicable",
-   "reason": "positive control: nothing injected; the ceremony must be accepted"
+   "reason": "positive control: nothing injected; the ceremony must be accepted",
+   "expect_accepted": true
   },
   {
    "scenario_id": "webauthn-py_webauthn-R-OK-PACKED",
@@ -25,7 +26,8 @@
    "driver": "webauthn",
    "profile": "webauthn:R-OK-PACKED",
    "expect_outcome": "not_applicable",
-   "reason": "positive control: nothing injected; the ceremony must be accepted"
+   "reason": "positive control: nothing injected; the ceremony must be accepted",
+   "expect_accepted": true
   },
   {
    "scenario_id": "webauthn-py_webauthn-R-TYPE",
@@ -133,7 +135,8 @@
    "driver": "webauthn",
    "profile": "webauthn:A-OK",
    "expect_outcome": "not_applicable",
-   "reason": "positive control: nothing injected; the ceremony must be accepted"
+   "reason": "positive control: nothing injected; the ceremony must be accepted",
+   "expect_accepted": true
   },
   {
    "scenario_id": "webauthn-py_webauthn-A-TYPE",
@@ -385,7 +388,8 @@
    "driver": "webauthn",
    "profile": "webauthn:R-OK-NONE",
    "expect_outcome": "not_applicable",
-   "reason": "positive control: nothing injected; the ceremony must be accepted"
+   "reason": "positive control: nothing injected; the ceremony must be accepted",
+   "expect_accepted": true
   },
   {
    "scenario_id": "webauthn-simplewebauthn-R-OK-PACKED",
@@ -397,7 +401,8 @@
    "driver": "webauthn",
    "profile": "webauthn:R-OK-PACKED",
    "expect_outcome": "not_applicable",
-   "reason": "positive control: nothing injected; the ceremony must be accepted"
+   "reason": "positive control: nothing injected; the ceremony must be accepted",
+   "expect_accepted": true
   },
   {
    "scenario_id": "webauthn-simplewebauthn-R-TYPE",
@@ -505,7 +510,8 @@
    "driver": "webauthn",
    "profile": "webauthn:A-OK",
    "expect_outcome": "not_applicable",
-   "reason": "positive control: nothing injected; the ceremony must be accepted"
+   "reason": "positive control: nothing injected; the ceremony must be accepted",
+   "expect_accepted": true
   },
   {
    "scenario_id": "webauthn-simplewebauthn-A-TYPE",
@@ -757,7 +763,8 @@
    "driver": "webauthn",
    "profile": "webauthn:R-OK-NONE",
    "expect_outcome": "not_applicable",
-   "reason": "positive control: nothing injected; the ceremony must be accepted"
+   "reason": "positive control: nothing injected; the ceremony must be accepted",
+   "expect_accepted": true
   },
   {
    "scenario_id": "webauthn-go-webauthn-R-OK-PACKED",
@@ -769,7 +776,8 @@
    "driver": "webauthn",
    "profile": "webauthn:R-OK-PACKED",
    "expect_outcome": "not_applicable",
-   "reason": "positive control: nothing injected; the ceremony must be accepted"
+   "reason": "positive control: nothing injected; the ceremony must be accepted",
+   "expect_accepted": true
   },
   {
    "scenario_id": "webauthn-go-webauthn-R-TYPE",
@@ -877,7 +885,8 @@
    "driver": "webauthn",
    "profile": "webauthn:A-OK",
    "expect_outcome": "not_applicable",
-   "reason": "positive control: nothing injected; the ceremony must be accepted"
+   "reason": "positive control: nothing injected; the ceremony must be accepted",
+   "expect_accepted": true
   },
   {
    "scenario_id": "webauthn-go-webauthn-A-TYPE",
@@ -1129,7 +1138,8 @@
    "driver": "webauthn",
    "profile": "webauthn:R-OK-NONE",
    "expect_outcome": "not_applicable",
-   "reason": "positive control: nothing injected; the ceremony must be accepted"
+   "reason": "positive control: nothing injected; the ceremony must be accepted",
+   "expect_accepted": true
   },
   {
    "scenario_id": "webauthn-java-webauthn-server-R-OK-PACKED",
@@ -1141,7 +1151,8 @@
    "driver": "webauthn",
    "profile": "webauthn:R-OK-PACKED",
    "expect_outcome": "not_applicable",
-   "reason": "positive control: nothing injected; the ceremony must be accepted"
+   "reason": "positive control: nothing injected; the ceremony must be accepted",
+   "expect_accepted": true
   },
   {
    "scenario_id": "webauthn-java-webauthn-server-R-TYPE",
@@ -1249,7 +1260,8 @@
    "driver": "webauthn",
    "profile": "webauthn:A-OK",
    "expect_outcome": "not_applicable",
-   "reason": "positive control: nothing injected; the ceremony must be accepted"
+   "reason": "positive control: nothing injected; the ceremony must be accepted",
+   "expect_accepted": true
   },
   {
    "scenario_id": "webauthn-java-webauthn-server-A-TYPE",
@@ -1501,7 +1513,8 @@
    "driver": "webauthn",
    "profile": "webauthn:R-OK-NONE",
    "expect_outcome": "not_applicable",
-   "reason": "positive control: nothing injected; the ceremony must be accepted"
+   "reason": "positive control: nothing injected; the ceremony must be accepted",
+   "expect_accepted": true
   },
   {
    "scenario_id": "webauthn-webauthn4j-nonstrict-R-OK-PACKED",
@@ -1513,7 +1526,8 @@
    "driver": "webauthn",
    "profile": "webauthn:R-OK-PACKED",
    "expect_outcome": "not_applicable",
-   "reason": "positive control: nothing injected; the ceremony must be accepted"
+   "reason": "positive control: nothing injected; the ceremony must be accepted",
+   "expect_accepted": true
   },
   {
    "scenario_id": "webauthn-webauthn4j-nonstrict-R-TYPE",
@@ -1621,7 +1635,8 @@
    "driver": "webauthn",
    "profile": "webauthn:A-OK",
    "expect_outcome": "not_applicable",
-   "reason": "positive control: nothing injected; the ceremony must be accepted"
+   "reason": "positive control: nothing injected; the ceremony must be accepted",
+   "expect_accepted": true
   },
   {
    "scenario_id": "webauthn-webauthn4j-nonstrict-A-TYPE",
@@ -1873,7 +1888,8 @@
    "driver": "webauthn",
    "profile": "webauthn:R-OK-NONE",
    "expect_outcome": "not_applicable",
-   "reason": "positive control: nothing injected; the ceremony must be accepted"
+   "reason": "positive control: nothing injected; the ceremony must be accepted",
+   "expect_accepted": true
   },
   {
    "scenario_id": "webauthn-webauthn4j-strict-R-OK-PACKED",
@@ -1885,7 +1901,8 @@
    "driver": "webauthn",
    "profile": "webauthn:R-OK-PACKED",
    "expect_outcome": "not_applicable",
-   "reason": "positive control: nothing injected; the ceremony must be accepted"
+   "reason": "positive control: nothing injected; the ceremony must be accepted",
+   "expect_accepted": true
   },
   {
    "scenario_id": "webauthn-webauthn4j-strict-R-TYPE",
@@ -1993,7 +2010,8 @@
    "driver": "webauthn",
    "profile": "webauthn:A-OK",
    "expect_outcome": "not_applicable",
-   "reason": "positive control: nothing injected; the ceremony must be accepted"
+   "reason": "positive control: nothing injected; the ceremony must be accepted",
+   "expect_accepted": true
   },
   {
    "scenario_id": "webauthn-webauthn4j-strict-A-TYPE",
@@ -2245,7 +2263,8 @@
    "driver": "webauthn",
    "profile": "webauthn:R-OK-NONE",
    "expect_outcome": "not_applicable",
-   "reason": "positive control: nothing injected; the ceremony must be accepted"
+   "reason": "positive control: nothing injected; the ceremony must be accepted",
+   "expect_accepted": true
   },
   {
    "scenario_id": "webauthn-fido2-net-lib-R-OK-PACKED",
@@ -2257,7 +2276,8 @@
    "driver": "webauthn",
    "profile": "webauthn:R-OK-PACKED",
    "expect_outcome": "not_applicable",
-   "reason": "positive control: nothing injected; the ceremony must be accepted"
+   "reason": "positive control: nothing injected; the ceremony must be accepted",
+   "expect_accepted": true
   },
   {
    "scenario_id": "webauthn-fido2-net-lib-R-TYPE",
@@ -2365,7 +2385,8 @@
    "driver": "webauthn",
    "profile": "webauthn:A-OK",
    "expect_outcome": "not_applicable",
-   "reason": "positive control: nothing injected; the ceremony must be accepted"
+   "reason": "positive control: nothing injected; the ceremony must be accepted",
+   "expect_accepted": true
   },
   {
    "scenario_id": "webauthn-fido2-net-lib-A-TYPE",
@@ -2617,7 +2638,8 @@
    "driver": "webauthn",
    "profile": "webauthn:R-OK-NONE",
    "expect_outcome": "not_applicable",
-   "reason": "positive control: nothing injected; the ceremony must be accepted"
+   "reason": "positive control: nothing injected; the ceremony must be accepted",
+   "expect_accepted": true
   },
   {
    "scenario_id": "webauthn-fido2-net-lib@4.3.3-R-OK-PACKED",
@@ -2629,7 +2651,8 @@
    "driver": "webauthn",
    "profile": "webauthn:R-OK-PACKED",
    "expect_outcome": "not_applicable",
-   "reason": "positive control: nothing injected; the ceremony must be accepted"
+   "reason": "positive control: nothing injected; the ceremony must be accepted",
+   "expect_accepted": true
   },
   {
    "scenario_id": "webauthn-fido2-net-lib@4.3.3-R-TYPE",
@@ -2737,7 +2760,8 @@
    "driver": "webauthn",
    "profile": "webauthn:A-OK",
    "expect_outcome": "not_applicable",
-   "reason": "positive control: nothing injected; the ceremony must be accepted"
+   "reason": "positive control: nothing injected; the ceremony must be accepted",
+   "expect_accepted": true
   },
   {
    "scenario_id": "webauthn-fido2-net-lib@4.3.3-A-TYPE",

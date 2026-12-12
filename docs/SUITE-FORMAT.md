@@ -126,18 +126,27 @@ explain, each pointing to the library's source.
 `suites/webauthn.json` and `suites/tls.json` have `"domain": "webauthn"` or `"tls"` and one entry per (arm, case)
 pair: `variant` is the relying-party library or the TLS client arm, `test_case` the case, `profile` is
 `webauthn:CASE` or `tls:CASE` (a cell of `hushprobe list faults`), and `expect_outcome` and `reason` say what the
-library's source makes us expect and why. There is no `n`: the domain runner makes one run per pair. `hushprobe
-generate` writes suites of the same form from these entries, one domain per suite.
+library's source makes us expect and why. An entry may also require whether the caller's call is accepted, that
+is, returns without an error: `expect_accepted` (WebAuthn positive controls) or `accepted` (every TLS entry). A
+positive control is not applicable whether the library accepts or refuses, so this is what catches a library
+that refuses everything. There is no `n`: the domain runner makes one run per pair. `hushprobe generate` writes
+suites of the same form from these entries, one domain per suite.
 
 `hushprobe run --record-expectations FILE` writes, and `--expect FILE` reads (a suite file is also accepted):
 
 ```json
 {"recorded_utc": "2026-12-01T12:00:00Z", "suite": "webauthn",
- "expectations": {"py_webauthn|R-UV": "status_only", "openssl-nohost|T-HOST": "silent"}}
+ "expectations": {"py_webauthn|R-UV": {"outcome": "status_only", "accepted": true},
+                  "openssl-nohost|T-HOST": "silent"}}
 ```
 
 Keys are `"<arm>|<case>"` or `"<library>|<case>"`; a value is an outcome, a list of outcomes, or an object with an
-`outcome` field. The values in the example only show the format.
+`outcome` field and, optionally, an `accepted` field. `--record-expectations` writes both. The values in the
+example only show the format.
+
+With `--expect`, the file replaces the suite's own expectations, and a run passes only if every run it made has an
+expectation in the file and matches it, and every case the file names was run. When `--library`, `--arm` or
+`--case` narrows the run, the cases of the file that were not run are listed as a note instead.
 
 ## 4. WebAuthn and TLS cases
 

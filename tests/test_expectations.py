@@ -79,24 +79,112 @@ class DomainSuiteTests(unittest.TestCase):
 
 
 class DomainExpectationTests(unittest.TestCase):
-    def rec(self, arm: str, case: str, outcome: str) -> records.CaseRecord:
+    def rec(self, arm: str, case: str, outcome: str, accepted: bool | None = None) -> records.CaseRecord:
+        if accepted is None:
+            accepted = outcome != "surfaced"
         return records.CaseRecord(domain="tls", case=case, library=arm.split("-")[0], arm=arm, fault=case,
-                                  observation={}, outcome=outcome, source="t")
+                                  observation={}, outcome=outcome, source="t", accepted=accepted)
+
+    def baseline(self, t: str, exp: dict) -> Path:
+        p = Path(t) / "b.json"
+        p.write_text(json.dumps({"expectations": exp}), encoding="utf-8")
+        return p
 
     def test_suite_file_as_expect(self) -> None:
         res = runner.RunResult("tls", Path("."), [self.rec("python-none", "T-EXP", "silent"),
                                                   self.rec("openssl-strict", "T-EXP", "silent")])
-        runner.apply_expectations(res, ROOT / "suites/tls.json")
+        runner.apply_expectations(res, ROOT / "suites/tls.json", complete=False)
         self.assertEqual([r.as_expected for r in res.records], [True, False])
         self.assertFalse(res.ok)
 
     def test_baseline_file_still_read(self) -> None:
         with tempfile.TemporaryDirectory() as t:
-            p = Path(t) / "b.json"
-            p.write_text(json.dumps({"expectations": {"openssl-none|T-EXP": "silent"}}), encoding="utf-8")
+            p = self.baseline(t, {"openssl-none|T-EXP": "silent"})
             res = runner.RunResult("tls", Path(t), [self.rec("openssl-none", "T-EXP", "silent")])
             runner.apply_expectations(res, p)
             self.assertTrue(res.records[0].as_expected)
+            self.assertTrue(res.ok)
+
+    def test_baseline_fails_on_a_run_it_does_not_name(self) -> None:
+        with tempfile.TemporaryDirectory() as t:
+            p = self.baseline(t, {"openssl-none|T-EXP": "silent", "openssl-none|T-HOST": "silent"})
+            res = runner.RunResult("tls", Path(t), [self.rec("gnutls-strict", "T-CN", "silent")])
+            runner.apply_expectations(res, p)
+            self.assertIsNone(res.records[0].as_expected)
+            self.assertFalse(res.ok)
+            self.assertTrue(any("no expectation" in e for e in res.errors))
+            self.assertTrue(any("were not run" in e for e in res.errors))
+
+    def test_baseline_fails_on_a_case_not_run(self) -> None:
+        with tempfile.TemporaryDirectory() as t:
+            p = self.baseline(t, {"openssl-none|T-EXP": "silent", "openssl-none|T-HOST": "silent"})
+            res = runner.RunResult("tls", Path(t), [self.rec("openssl-none", "T-EXP", "silent")])
+            runner.apply_expectations(res, p)
+            self.assertTrue(res.records[0].as_expected)
+            self.assertFalse(res.ok)
+
+    def test_baseline_with_a_mistyped_key_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as t:
+            p = self.baseline(t, {"openssl-none|T-EXPP": "silent"})
+            res = runner.RunResult("tls", Path(t), [self.rec("openssl-none", "T-EXP", "silent")])
+            runner.apply_expectations(res, p)
+            self.assertFalse(res.ok)
+
+    def test_narrowed_run_lists_cases_not_run_as_a_note(self) -> None:
+        with tempfile.TemporaryDirectory() as t:
+            p = self.baseline(t, {"openssl-none|T-EXP": "silent", "openssl-none|T-HOST": "silent"})
+            res = runner.RunResult("tls", Path(t), [self.rec("openssl-none", "T-EXP", "silent")])
+            notes = runner.apply_expectations(res, p, complete=False)
+            self.assertEqual(len(notes), 1)
+            self.assertTrue(res.ok)
+
+    def test_baseline_replaces_the_suite_expectation(self) -> None:
+        with tempfile.TemporaryDirectory() as t:
+            p = self.baseline(t, {"openssl-none|T-HOST": "silent"})
+            r = self.rec("openssl-none", "T-EXP", "silent")
+            r.expected = ["silent"]          # from the suite; the baseline does not name this case
+            res = runner.RunResult("tls", Path(t), [r, self.rec("openssl-none", "T-HOST", "silent")])
+            runner.apply_expectations(res, p)
+            self.assertIsNone(r.as_expected)
+            self.assertFalse(res.ok)
+
+    def test_positive_control_refused_fails(self) -> None:
+        # A positive control is not applicable whether the call is accepted or refused; acceptance decides.
+        entries = [e for e in catalogue.load_suite("tls")["entries"]
+                   if e["variant"] == "openssl-strict" and e["test_case"] == "P-OK"]
+        self.assertEqual(len(entries), 1)
+        exp = runner.expectations_of(entries)
+        refused = self.rec("openssl-strict", "P-OK", "not_applicable", accepted=False)
+        accepted = self.rec("openssl-strict", "P-OK", "not_applicable", accepted=True)
+        for r in (refused, accepted):
+            res = runner.RunResult("tls", Path("."), [r])
+            runner.set_expectations(res, exp)
+        self.assertFalse(refused.as_expected)
+        self.assertTrue(accepted.as_expected)
+
+    def test_webauthn_positive_controls_require_acceptance(self) -> None:
+        controls = [e for e in catalogue.load_suite("webauthn")["entries"] if e["cell"] == "control"]
+        self.assertTrue(controls)
+        self.assertTrue(all(records.expected_accepted(e) is True for e in controls))
+        for e in controls:
+            self.assertEqual(runner.expectations_of([e])[f"{e['variant']}|{e['test_case']}"]["accepted"], True)
+
+    def test_tls_positive_controls_require_acceptance_except_the_refusing_arm(self) -> None:
+        for e in catalogue.load_suite("tls")["entries"]:
+            if e["test_case"].startswith("P-") and e["variant"] != "mbedtls368-nohost":
+                self.assertIs(records.expected_accepted(e), True, e["scenario_id"])
+
+    def test_baseline_records_acceptance(self) -> None:
+        with tempfile.TemporaryDirectory() as t:
+            res = runner.RunResult("tls", Path(t), [self.rec("openssl-strict", "P-OK", "not_applicable", True)])
+            f = Path(t) / "base.json"
+            runner.write_expectations(res, f)
+            saved = json.loads(f.read_text(encoding="utf-8"))["expectations"]
+            self.assertEqual(saved["openssl-strict|P-OK"], {"outcome": "not_applicable", "accepted": True})
+            res.records[0].accepted = False
+            runner.apply_expectations(res, f)
+            self.assertFalse(res.records[0].as_expected)
+            self.assertFalse(res.ok)
 
     def test_generate_one_domain_only(self) -> None:
         g = generate.generate(["tlspeer:TLS/identity/*"], ["tls/mbedtls*"], "t")
