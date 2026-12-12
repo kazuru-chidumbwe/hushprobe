@@ -1,7 +1,7 @@
 {
   "title": "HushProbe: a fault-injection harness for failure reporting in security libraries",
   "upload_type": "software",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "creators": [
     {
       "name": "Kazuru, Seke",

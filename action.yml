@@ -28,7 +28,7 @@ inputs:
     default: hushprobe-out
   image:
     description: HushProbe container image.
-    default: ghcr.io/kazuru-chidumbwe/hushprobe:1.0.0
+    default: ghcr.io/kazuru-chidumbwe/hushprobe:1.0.1
 
 outputs:
   junit:

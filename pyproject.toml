@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hushprobe"
-version = "1.0.0"
+version = "1.0.1"
 description = "Fault-injection harness that tests whether security libraries tell their callers about failed authentication steps"
 readme = "README.md"
 requires-python = ">=3.10"
