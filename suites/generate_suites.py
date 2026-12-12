@@ -295,6 +295,14 @@ def ios_expect(prof: dict) -> str:
     if mechanism == "AA":
         sw = prof.get("aa_injection", {}).get("aa_sw") or prof.get("vsmartcard", {}).get("aa_sw")
         return ST if sw.endswith("00") else SU
+    if mechanism == "PACE":
+        inj, vs = prof.get("injection") or {}, prof.get("vsmartcard") or {}
+        channel = inj.get("pace_channel") or vs.get("pace_channel")
+        if channel == "transport_abort":
+            return SU  # the connection is gone: the BAC fallback's first command throws to the caller
+        mse = inj.get("pace_fail_on", "mse_set_at") == "mse_set_at" if inj else vs.get("pace_step") == "mse"
+        if mse and not channel and (inj.get("pace_sw") or vs.get("pace_sw", "")).endswith("00"):
+            return NA  # SW2 00 at MSE:Set AT reads as success, so General Authenticate follows the fault
     return ST  # PACE falls back to BAC; CA is recorded in chipAuthenticationStatus
 
 

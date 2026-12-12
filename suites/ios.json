@@ -164,7 +164,7 @@
       "cell": "PACE",
       "driver": "ios",
       "profile": "profiles/pace/PACE-general-authenticate-transport-abort.json",
-      "expect_outcome": "status_only"
+      "expect_outcome": "surfaced"
     },
     {
       "scenario_id": "PACE-mse-set-at-6300-nfcpassportreader-default",
@@ -174,7 +174,7 @@
       "cell": "PACE",
       "driver": "ios",
       "profile": "profiles/pace/PACE-mse-set-at-6300.json",
-      "expect_outcome": "status_only"
+      "expect_outcome": "not_applicable"
     },
     {
       "scenario_id": "PACE-mse-set-at-6700-nfcpassportreader-default",
@@ -184,7 +184,7 @@
       "cell": "PACE",
       "driver": "ios",
       "profile": "profiles/pace/PACE-mse-set-at-6700.json",
-      "expect_outcome": "status_only"
+      "expect_outcome": "not_applicable"
     },
     {
       "scenario_id": "PACE-mse-set-at-6800-nfcpassportreader-default",
@@ -194,7 +194,7 @@
       "cell": "PACE",
       "driver": "ios",
       "profile": "profiles/pace/PACE-mse-set-at-6800.json",
-      "expect_outcome": "status_only"
+      "expect_outcome": "not_applicable"
     },
     {
       "scenario_id": "PACE-mse-set-at-6900-nfcpassportreader-default",
@@ -204,7 +204,7 @@
       "cell": "PACE",
       "driver": "ios",
       "profile": "profiles/pace/PACE-mse-set-at-6900.json",
-      "expect_outcome": "status_only"
+      "expect_outcome": "not_applicable"
     },
     {
       "scenario_id": "PACE-mse-set-at-6982-nfcpassportreader-default",
@@ -224,7 +224,7 @@
       "cell": "PACE",
       "driver": "ios",
       "profile": "profiles/pace/PACE-mse-set-at-6a00.json",
-      "expect_outcome": "status_only"
+      "expect_outcome": "not_applicable"
     },
     {
       "scenario_id": "PACE-mse-set-at-6a80-nfcpassportreader-default",
@@ -256,7 +256,7 @@
       "cell": "PACE",
       "driver": "ios",
       "profile": "profiles/pace/PACE-mse-set-at-6b00.json",
-      "expect_outcome": "status_only"
+      "expect_outcome": "not_applicable"
     },
     {
       "scenario_id": "PACE-mse-set-at-6c00-nfcpassportreader-default",
@@ -266,7 +266,7 @@
       "cell": "PACE",
       "driver": "ios",
       "profile": "profiles/pace/PACE-mse-set-at-6c00.json",
-      "expect_outcome": "status_only"
+      "expect_outcome": "not_applicable"
     },
     {
       "scenario_id": "PACE-mse-set-at-6e00-nfcpassportreader-default",
@@ -276,7 +276,7 @@
       "cell": "PACE",
       "driver": "ios",
       "profile": "profiles/pace/PACE-mse-set-at-6e00.json",
-      "expect_outcome": "status_only"
+      "expect_outcome": "not_applicable"
     },
     {
       "scenario_id": "PACE-mse-set-at-6f00-nfcpassportreader-default",
@@ -286,7 +286,7 @@
       "cell": "PACE",
       "driver": "ios",
       "profile": "profiles/pace/PACE-mse-set-at-6f00.json",
-      "expect_outcome": "status_only",
+      "expect_outcome": "not_applicable",
       "icao_p4": "ISO7816_C_08c"
     },
     {
@@ -327,7 +327,7 @@
       "cell": "PACE",
       "driver": "ios",
       "profile": "profiles/pace/PACE-mse-set-at-transport-abort.json",
-      "expect_outcome": "status_only"
+      "expect_outcome": "surfaced"
     },
     {
       "scenario_id": "CA-mse-set-at-6300-nfcpassportreader-default",
@@ -877,7 +877,7 @@
       "cell": "VSC-PACE",
       "driver": "ios",
       "profile": "profiles/independent/VSC-pace-mse-6f00.json",
-      "expect_outcome": "status_only",
+      "expect_outcome": "not_applicable",
       "icao_p4": "ISO7816_C_08c"
     },
     {
