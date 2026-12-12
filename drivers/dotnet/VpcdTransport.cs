@@ -60,7 +60,21 @@ public sealed class VpcdTransport : ICardTransport
         return msg;
     }
 
+    // The 6Cxx rule of emrtd-dotnet's own PcscTransport.Transmit (src/Emrtd/Transport.cs at 0433b3a): a
+    // two-byte answer with SW1 6C is resent once, with the last byte of the command set to SW2.
     public byte[] Transmit(byte[] apdu)
+    {
+        var response = TransmitRaw(apdu);
+        if (response.Length == 2 && response[0] == 0x6C)
+        {
+            var retry = (byte[])apdu.Clone();
+            retry[^1] = response[1];
+            response = TransmitRaw(retry);
+        }
+        return response;
+    }
+
+    private byte[] TransmitRaw(byte[] apdu)
     {
         Send(apdu);
         byte[] rsp = Receive();
