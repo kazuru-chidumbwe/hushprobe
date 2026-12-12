@@ -603,7 +603,7 @@
       "source_suite": "controls"
     },
     {
-      "scenario_id": "VSC-pace-success-passauf021-default-repeat",
+      "scenario_id": "VSC-pace-success-passauf021-default",
       "test_case": "VSC-pace-success",
       "library": "passauf",
       "variant": "v0.2.1",

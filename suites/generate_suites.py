@@ -354,9 +354,9 @@ def passauf_v021(suites: dict[str, list[dict]]) -> list[dict]:
                 continue
             # icao_p4 stays with the source suite (docs/ICAO-COVERAGE.md lists the suites that run each case)
             n = {k: v for k, v in e.items() if k not in ("expect_reason", "icao_p4")}
+            # The single run and the repeat series of one profile keep one id, as in their source suites: the
+            # manifest pools them into one cell under that id, and the verifier looks every expected id up there.
             n["scenario_id"] = e["scenario_id"].replace("-passauf-default", "-passauf021-default")
-            if e.get("n"):
-                n["scenario_id"] += "-repeat"
             n["variant"] = "v0.2.1"
             n["source_suite"] = source
             prof = json.loads((ROOT / e["profile"]).read_text(encoding="utf-8"))
