@@ -198,6 +198,19 @@ public final class VpcdCardService extends CardService {
         return trace;
     }
 
+    /**
+     * The chip's delivered-fault report as written (fault_delivered, after_fault and, on the
+     * independent chip, recovered_by_resend), or null when there is none.
+     */
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> peerReport() {
+        try {
+            return new com.google.gson.Gson().fromJson(Files.readString(report), Map.class);
+        } catch (IOException | com.google.gson.JsonParseException e) {
+            return null;
+        }
+    }
+
     /** Whether the chip sent the injected failure for mechanism, per its delivered-fault report. */
     @SuppressWarnings("unchecked")
     public boolean faultDelivered(String mechanism) {

@@ -286,9 +286,11 @@ fn run() -> i32 {
     }
 
     let mut fired = false;
+    let mut peer_report = Value::Null;
     if let Ok(s) = fs::read_to_string(&report) {
         if let Ok(r) = serde_json::from_str::<Value>(&s) {
             fired = r["fault_delivered"][mechanism.as_str()].as_bool() == Some(true);
+            peer_report = r;
         }
         let _ = fs::remove_file(&report);
     }
@@ -335,6 +337,7 @@ fn run() -> i32 {
         "trace_dropped": trace_dropped,
         "library_log": library_log,
         "library_log_dropped": log_dropped,
+        "peer_report": peer_report,
         "trace": trace,
     });
     let log_dir = a.get("-log-dir").cloned().unwrap_or_else(|| "logs".into());

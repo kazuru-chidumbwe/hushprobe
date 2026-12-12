@@ -203,9 +203,11 @@ Future<int> _run(List<String> argv) async {
   }
 
   var fired = false;
+  Map<String, dynamic>? peerReport;
   final reportFile = File(report);
   if (reportFile.existsSync()) {
     final r = jsonDecode(reportFile.readAsStringSync()) as Map<String, dynamic>;
+    peerReport = r;
     fired = ((r['fault_delivered'] as Map<String, dynamic>?) ?? {})[mechanism] == true;
     reportFile.deleteSync();
   }
@@ -236,6 +238,7 @@ Future<int> _run(List<String> argv) async {
     'fault_point': _faultPoint(profile, mechanism, vsc),
     'access_control': accessControl,
     'read_err': readErr,
+    'peer_report': peerReport,
     'trace': provider.trace,
   };
   final logDir = Directory(a['-log-dir'] ?? 'logs')..createSync(recursive: true);

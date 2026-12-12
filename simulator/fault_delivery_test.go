@@ -55,22 +55,85 @@ func TestPaceFailureAtGeneralAuthenticate(t *testing.T) {
 	}
 }
 
-func TestPaceChannelFaultsSendNoStatusWord(t *testing.T) {
-	for _, ch := range []string{"timeout", "no_response", "transport_abort"} {
-		tr := NewPaceBacTransceiverWithChannel("6A80", "mse_set_at", ch, testPassword(t))
-		if got := mse(tr); len(got) != 0 {
-			t.Errorf("%s: answered %X, want an empty response", ch, got)
+func TestPaceChannelFaultsAreDistinct(t *testing.T) {
+	cases := []struct {
+		channel string
+		empty   bool   // an empty frame (a response without a status word)
+		hold    string // what the transport must do instead of answering
+	}{
+		{"no_response", true, ""},
+		{"timeout", false, "timeout"},
+		{"transport_abort", false, "transport_abort"},
+	}
+	for _, c := range cases {
+		tr := NewPaceBacTransceiverWithChannel("", "mse_set_at", c.channel, testPassword(t))
+		got := mse(tr)
+		if c.empty && (got == nil || len(got) != 0) {
+			t.Errorf("%s: answered %X (nil %v), want an empty frame", c.channel, got, got == nil)
+		}
+		if !c.empty && got != nil {
+			t.Errorf("%s: answered %X, want no answer", c.channel, got)
+		}
+		if h := tr.TakeChannelHold(); h != c.hold {
+			t.Errorf("%s: hold %q, want %q", c.channel, h, c.hold)
+		}
+		if h := tr.TakeChannelHold(); h != "" {
+			t.Errorf("%s: hold %q taken twice", c.channel, h)
 		}
 		if !tr.PaceFailureDelivered() {
-			t.Errorf("%s: not reported as delivered", ch)
+			t.Errorf("%s: not reported as delivered", c.channel)
 		}
 	}
 }
 
-func TestUnknownInjectionValuesFallBackToDefaults(t *testing.T) {
-	tr := NewPaceBacTransceiverWithChannel("6A80", "somewhere", "carrier_pigeon", testPassword(t))
-	if tr.paceFailOn != "mse_set_at" || tr.paceChannel != "sw" {
-		t.Fatalf("got point %q channel %q, want mse_set_at and sw", tr.paceFailOn, tr.paceChannel)
+func TestPaceFailsOnceThen6985(t *testing.T) {
+	for _, point := range []string{"mse_set_at", "general_authenticate"} {
+		tr := NewPaceBacTransceiverWithChannel("6C00", point, "", testPassword(t))
+		mse(tr)
+		if point == "general_authenticate" {
+			if got := ga(tr); !bytes.Equal(got, []byte{0x6C, 0x00}) {
+				t.Fatalf("%s: General Authenticate answered %X, want 6C00", point, got)
+			}
+		}
+		if !tr.PaceFailureDelivered() || tr.PaceAfterFault() != 0 {
+			t.Fatalf("%s: want delivered with no command after it", point)
+		}
+		// A resend of the failed command, and PACE started again: both answered 6985 and counted.
+		for _, cmd := range []func(*PaceBacTransceiver) []byte{mse, ga} {
+			if got := cmd(tr); !bytes.Equal(got, []byte{0x69, 0x85}) {
+				t.Fatalf("%s: command after the fault answered %X, want 6985", point, got)
+			}
+		}
+		if tr.PaceFailureDelivered() || tr.PaceAfterFault() != 2 {
+			t.Fatalf("%s: delivered %v after %d, want not delivered and 2", point,
+				tr.PaceFailureDelivered(), tr.PaceAfterFault())
+		}
+	}
+}
+
+func TestUnconfiguredPaceIsRefusedNotInjected(t *testing.T) {
+	tr := NewPaceBacTransceiverWithChannel("", "", "", testPassword(t))
+	if got := mse(tr); !bytes.Equal(got, []byte{0x6A, 0x80}) {
+		t.Fatalf("MSE:Set AT answered %X, want 6A80", got)
+	}
+	if got := ga(tr); !bytes.Equal(got, []byte{0x69, 0x85}) {
+		t.Fatalf("General Authenticate without PACE answered %X, want 6985", got)
+	}
+	if tr.PaceFailureDelivered() || tr.PaceAfterFault() != 0 {
+		t.Fatal("an unconfigured chip reports a PACE fault")
+	}
+}
+
+func TestMseForOtherProtocolsIsNotPace(t *testing.T) {
+	tr := NewPaceBacTransceiverWithChannel("6A80", "mse_set_at", "", testPassword(t))
+	for _, p1p2 := range [][2]int{{0x41, 0xA4}, {0x81, 0xB6}, {0xC1, 0xA6}} {
+		got := tr.Transceive(0x00, int(iso7816.INS_MANAGE_SE), p1p2[0], p1p2[1], nil, 0, nil)
+		if !bytes.Equal(got, []byte{0x6A, 0x86}) {
+			t.Errorf("MSE %02X%02X answered %X, want 6A86", p1p2[0], p1p2[1], got)
+		}
+	}
+	if tr.PaceFailureDelivered() {
+		t.Fatal("a non-PACE MSE delivered the PACE fault")
 	}
 }
 
@@ -104,5 +167,72 @@ func TestFailOrUsesConfiguredWordElse6D00(t *testing.T) {
 	}
 	if got := c.failOr(nil); !bytes.Equal(got, []byte{0x6D, 0x00}) {
 		t.Fatalf("got %X, want 6D00", got)
+	}
+}
+
+const testCardAccess = "31143012060A04007F0007020204020402010202010D"
+
+func plainSelect(c *DocumentChip, fid uint16) []byte {
+	return c.Transceive(0x00, int(iso7816.INS_SELECT), 0x02, 0x0C, []byte{byte(fid >> 8), byte(fid)}, 0, nil)
+}
+
+func TestAccessControlBeforeBac(t *testing.T) {
+	for _, serve := range []bool{false, true} {
+		chip := NewDocumentChip(ChipConfig{CardAccessHex: testCardAccess, ServeBeforeAccessControl: serve}, testPassword(t))
+		want := []byte{0x69, 0x82}
+		if serve {
+			want = []byte{0x90, 0x00}
+		}
+		for _, fid := range []uint16{fileIDEFCOM, fileIDEFSOD, fileIDDG1, fileIDDG2} {
+			if got := plainSelect(chip, fid); !bytes.Equal(got, want) {
+				t.Errorf("serve=%v: plain SELECT %04X answered %X, want %X", serve, fid, got, want)
+			}
+		}
+		// Short EF identifier: READ BINARY of EF.COM (SFI 1E).
+		got := chip.Transceive(0x00, int(iso7816.INS_READ_BINARY), 0x9E, 0x00, nil, 4, nil)
+		if serve != (len(got) > 2) || (!serve && !bytes.Equal(got, want)) {
+			t.Errorf("serve=%v: READ BINARY SFI 1E answered %X", serve, got)
+		}
+		// EF.CardAccess needs no access control.
+		if got := plainSelect(chip, fileIDCardAccess); !bytes.Equal(got, []byte{0x90, 0x00}) {
+			t.Errorf("serve=%v: SELECT EF.CardAccess answered %X, want 9000", serve, got)
+		}
+	}
+}
+
+func TestFaultStateSurvivesANewSession(t *testing.T) {
+	cfg := ChipConfig{CardAccessHex: testCardAccess, PaceSW: "6C00", PaceFailOn: "mse_set_at"}
+	first := NewDocumentChip(cfg, testPassword(t))
+	first.Transceive(0x00, int(iso7816.INS_MANAGE_SE), 0xC1, 0xA4, nil, 0, nil)
+	if !first.FaultDelivered("PACE") {
+		t.Fatal("first session: PACE fault not delivered")
+	}
+	second := NewDocumentChip(cfg, testPassword(t))
+	second.InheritFaults(first)
+	got := second.Transceive(0x00, int(iso7816.INS_MANAGE_SE), 0xC1, 0xA4, nil, 0, nil)
+	if !bytes.Equal(got, []byte{0x69, 0x85}) {
+		t.Fatalf("after a reset, MSE:Set AT answered %X, want 6985 (the fault is delivered once per run)", got)
+	}
+	if second.FaultDelivered("PACE") || second.AfterFault("PACE") != 1 {
+		t.Fatalf("after a reset: delivered %v after %d, want false and 1",
+			second.FaultDelivered("PACE"), second.AfterFault("PACE"))
+	}
+}
+
+func TestCaAndAaFailOnce(t *testing.T) {
+	c := &DocumentChip{caSW: []byte{0x6A, 0x80}}
+	if got := c.failOnce(c.caSW, 1, &c.caAfter); !bytes.Equal(got, []byte{0x6A, 0x80}) {
+		t.Fatalf("first attempt answered %X, want 6A80", got)
+	}
+	if got := c.failOnce(c.caSW, 2, &c.caAfter); !bytes.Equal(got, []byte{0x69, 0x85}) || c.caAfter != 1 {
+		t.Fatalf("second attempt answered %X (after %d), want 6985 and 1", got, c.caAfter)
+	}
+	c.caAttempts = 2
+	if c.FaultDelivered("CA") || c.AfterFault("CA") != 1 {
+		t.Fatal("a retried CA failure is reported as delivered")
+	}
+	// Not configured: no fault, the old 6D00 answer every time.
+	if got := c.failOnce(nil, 3, &c.aaAfter); !bytes.Equal(got, []byte{0x6D, 0x00}) || c.aaAfter != 0 {
+		t.Fatalf("unconfigured answered %X (after %d), want 6D00 and 0", got, c.aaAfter)
 	}
 }

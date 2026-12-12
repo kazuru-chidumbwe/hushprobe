@@ -125,6 +125,11 @@ def _finish(res: runner.RunResult, a) -> int:
     counts: dict[str, int] = {}
     for r in res.records:
         counts[r.outcome] = counts.get(r.outcome, 0) + 1
+    retried = sum(1 for r in res.records if r.after_fault and not r.recovered_by_resend)
+    recovered = sum(1 for r in res.records if r.recovered_by_resend)
+    if retried or recovered:
+        print(f"reported apart: {retried} retried after the fault, {recovered} recovered by resend "
+              "(the fault is not counted as delivered)")
     print(f"{res.suite_id}: {len(res.records)} runs ({', '.join(f'{k} {v}' for k, v in sorted(counts.items()))}); "
           f"{len(res.mismatches)} differ from expectation; {len(res.unexpected)} without expectation; "
           f"{len(res.errors)} errors; "

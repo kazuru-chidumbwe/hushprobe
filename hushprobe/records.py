@@ -15,7 +15,7 @@ from typing import Any, Iterator, Optional
 # Keys whose values are what the library returned to its caller, or what the caller chose.
 _RAW_SUFFIXES = ("_err", "_error", "_success", "_ok")
 _RAW_KEYS = ("caller_options", "fault_point", "normalized_failure", "access_control", "error", "error_type",
-             "status", "fields", "returned_error", "status_signal", "handshake_done", "integrator")
+             "status", "fields", "returned_error", "status_signal", "handshake_done", "integrator", "peer_report")
 _SKIP = {"observation", "observations", "provenance", "trace", "outcome", "observability_score",
          "observability_meaning", "run_id"}
 
@@ -42,6 +42,11 @@ class CaseRecord:
     hang: bool = False              # the call was still running at the driver's limit (one of the five outcomes still)
     accepted: Optional[bool] = None             # the caller got a result without an error (None: not recorded)
     expected_accepted: Optional[bool] = None    # what a suite or baseline requires of accepted (None: no requirement)
+    # The peer delivers the injected failure once per run. Commands of the faulted mechanism that follow it (a resend,
+    # or the step started again) are counted here; the fault then does not count as delivered, so the run is not a
+    # single-fault run and is reported apart. recovered_by_resend: a resend then completed the step.
+    after_fault: int = 0
+    recovered_by_resend: bool = False
 
     @property
     def key(self) -> str:
@@ -50,6 +55,10 @@ class CaseRecord:
     @property
     def shown(self) -> str:
         """The outcome as reports print it: a hang is marked, so it is not read as a quiet return."""
+        if self.recovered_by_resend:
+            return f"{self.outcome} (recovered by resend)"
+        if self.after_fault:
+            return f"{self.outcome} (retried after the fault)"
         return f"{self.outcome} (hang)" if self.hang else self.outcome
 
     @property
@@ -98,6 +107,11 @@ def from_emrtd_artifact(path: Path) -> CaseRecord:
         raise RecordError(f"{path}: not a run record (no outcome or no observation)")
     trace = d.get("trace") or []
     prov = d.get("provenance") or {}
+    # gmrtd records these itself; the other drivers copy the peer's report (peer_report)
+    mech = d.get("mechanism", "")
+    peer = d.get("peer_report") if isinstance(d.get("peer_report"), dict) else {}
+    after = d.get("after_fault") or (peer.get("after_fault") or {}).get(mech) or 0
+    recovered = d.get("recovered_by_resend") or (peer.get("recovered_by_resend") or {}).get(mech) or False
     return CaseRecord(
         domain="emrtd",
         case=d.get("test_case", ""),
@@ -112,6 +126,8 @@ def from_emrtd_artifact(path: Path) -> CaseRecord:
         provenance=prov,
         hang=d.get("hang") is True,
         accepted=not (d.get("observation") or {}).get("returned_error") and d.get("hang") is not True,
+        after_fault=int(after),
+        recovered_by_resend=bool(recovered),
     )
 
 

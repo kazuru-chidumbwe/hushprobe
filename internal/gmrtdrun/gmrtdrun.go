@@ -43,6 +43,22 @@ type Result struct {
 	ChipAuthErr   string                 `json:"chip_auth_err"`
 	ActiveAuthErr string                 `json:"active_auth_err"`
 	Trace         []TraceEntry           `json:"trace"`
+	// AfterFault counts the commands of the targeted mechanism that followed the injected failure
+	// (a resend, or the step started again). Such a run is not a single-fault run: the fault is
+	// not counted as delivered, and the run is reported apart.
+	AfterFault int `json:"after_fault,omitempty"`
+	// RecoveredByResend: after the injected failure, a resend completed the step.
+	RecoveredByResend bool `json:"recovered_by_resend,omitempty"`
+}
+
+// faultHistory is implemented by chips that count what followed the injected failure.
+type faultHistory interface {
+	AfterFault(mechanism string) int
+}
+
+// recoveryReporter is implemented by chips that can tell a resend completed the step.
+type recoveryReporter interface {
+	RecoveredByResend(mechanism string) bool
 }
 
 // Chip is a simulated peer that can report whether it delivered the injected failure.
@@ -90,6 +106,12 @@ func Run(mechanism guard.Mechanism, chip Chip, pass *password.Password, opts Opt
 		apduLog = nfc.ApduLog()
 	}
 	res.Trace = buildTrace(apduLog)
+	if h, ok := chip.(faultHistory); ok {
+		res.AfterFault = h.AfterFault(string(mechanism))
+	}
+	if r, ok := chip.(recoveryReporter); ok {
+		res.RecoveredByResend = r.RecoveredByResend(string(mechanism))
+	}
 	return res, nil
 }
 

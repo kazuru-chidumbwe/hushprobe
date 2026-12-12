@@ -40,6 +40,14 @@ func TestLoadRejects(t *testing.T) {
 		"no id":         `{"mrz": {"document_number": "X"}}`,
 		"no MRZ":        `{"id": "p"}`,
 		"wrong id type": `{"id": 5, "mrz": {"document_number": "X"}}`,
+		"unknown fault point": `{"id": "p", "mrz": {"document_number": "X"}, "injection": {"pace_fail_on": "somewhere"}}`,
+		"unknown channel":     `{"id": "p", "mrz": {"document_number": "X"}, "injection": {"pace_channel": "carrier_pigeon"}}`,
+		"bad status word":     `{"id": "p", "mrz": {"document_number": "X"}, "injection": {"pace_sw": "6A8"}}`,
+		"long status word":    `{"id": "p", "mrz": {"document_number": "X"}, "ca_injection": {"ca_sw": "6A8000"}}`,
+		"unknown CA point":    `{"id": "p", "mrz": {"document_number": "X"}, "ca_injection": {"ca_fail_on": "general_authenticate"}}`,
+		"unknown AA point":    `{"id": "p", "mrz": {"document_number": "X"}, "aa_injection": {"aa_fail_on": "x"}}`,
+		"access control":      `{"id": "p", "mrz": {"document_number": "X"}, "access_control": "sometimes"}`,
+		"ta injection":        `{"id": "p", "mrz": {"document_number": "X"}, "ta_injection": {}}`,
 	}
 	for name, body := range cases {
 		t.Run(name, func(t *testing.T) {

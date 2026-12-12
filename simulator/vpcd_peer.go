@@ -133,17 +133,32 @@ func (p *VsmartcardPeer) Transceive(_, ins, _, _ int, _ []byte, _ int, encodedDa
 // FaultDelivered reports whether the card sent the injected failure for mechanism, as recorded
 // in the card's delivered-fault report.
 func (p *VsmartcardPeer) FaultDelivered(mechanism string) bool {
-	data, err := os.ReadFile(p.report)
-	if err != nil {
-		return false
+	return p.cardReport().FaultDelivered[mechanism]
+}
+
+// AfterFault counts the commands of mechanism the reader sent after the injected failure.
+func (p *VsmartcardPeer) AfterFault(mechanism string) int {
+	return p.cardReport().AfterFault[mechanism]
+}
+
+// RecoveredByResend reports whether a resend completed mechanism after the injected failure.
+func (p *VsmartcardPeer) RecoveredByResend(mechanism string) bool {
+	return p.cardReport().RecoveredByResend[mechanism]
+}
+
+type cardReport struct {
+	FaultDelivered    map[string]bool `json:"fault_delivered"`
+	AfterFault        map[string]int  `json:"after_fault"`
+	RecoveredByResend map[string]bool `json:"recovered_by_resend"`
+}
+
+// cardReport reads the card's delivered-fault report (tools/vsmartcard/emrtd_card.py Report).
+func (p *VsmartcardPeer) cardReport() cardReport {
+	var r cardReport
+	if data, err := os.ReadFile(p.report); err == nil {
+		_ = json.Unmarshal(data, &r)
 	}
-	var r struct {
-		FaultDelivered map[string]bool `json:"fault_delivered"`
-	}
-	if json.Unmarshal(data, &r) != nil {
-		return false
-	}
-	return r.FaultDelivered[mechanism]
+	return r
 }
 
 // TransportError returns the first socket error seen, if any.

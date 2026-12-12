@@ -78,6 +78,7 @@ public final class JmrtdRead {
         List<Map<String, Object>> trace;
         String readErr = "";
         boolean fired;
+        Map<String, Object> peerReport;
         boolean vsc = "vsmartcard".equals(profile.peer);
         switch (mechanism) {
             case "PACE", "CA", "AA" -> {
@@ -101,6 +102,7 @@ public final class JmrtdRead {
                     card.close();
                 }
                 fired = card.faultDelivered(mechanism);
+                peerReport = card.peerReport();
                 trace = trace(card.trace());
             }
             default -> throw new IllegalArgumentException("unsupported mechanism " + profile.mechanism);
@@ -138,6 +140,7 @@ public final class JmrtdRead {
         result.put("step_err", step.err);
         result.put("read_err", readErr);
         result.put("bac_success", step.bacSuccess);
+        result.put("peer_report", peerReport);
         result.put("trace", trace);
         Provenance.writeResult(a.logDir, (String) result.get("run_id"), result);
         System.out.printf("%s %s jmrtd (%s): %s%n", profile.id, a.variant, integratorName, outcome.value);

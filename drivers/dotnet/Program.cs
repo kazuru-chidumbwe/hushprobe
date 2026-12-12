@@ -43,9 +43,11 @@ finally
 }
 
 bool fired = false;
+JsonNode? peerReport = null;
 if (File.Exists(report))
 {
-    fired = JsonNode.Parse(File.ReadAllText(report))!["fault_delivered"]?["PACE"]?.GetValue<bool>() ?? false;
+    peerReport = JsonNode.Parse(File.ReadAllText(report));
+    fired = peerReport?["fault_delivered"]?["PACE"]?.GetValue<bool>() ?? false;
     File.Delete(report);
 }
 // emrtd-dotnet reports a PACE failure only in its log callback; the returned document names the
@@ -86,6 +88,7 @@ var result = new JsonObject
     ["access_control"] = accessControl,
     ["read_err"] = readErr,
     ["library_log"] = new JsonArray(log.Select(l => (JsonNode)JsonValue.Create(l)!).ToArray()),
+    ["peer_report"] = peerReport,
     ["trace"] = new JsonArray(transport.Trace.Select(t => (JsonNode)new JsonObject
     {
         ["label"] = t.Label,
