@@ -36,10 +36,10 @@ func TestLoad(t *testing.T) {
 
 func TestLoadRejects(t *testing.T) {
 	cases := map[string]string{
-		"not JSON":      `{`,
-		"no id":         `{"mrz": {"document_number": "X"}}`,
-		"no MRZ":        `{"id": "p"}`,
-		"wrong id type": `{"id": 5, "mrz": {"document_number": "X"}}`,
+		"not JSON":            `{`,
+		"no id":               `{"mrz": {"document_number": "X"}}`,
+		"no MRZ":              `{"id": "p"}`,
+		"wrong id type":       `{"id": 5, "mrz": {"document_number": "X"}}`,
 		"unknown fault point": `{"id": "p", "mrz": {"document_number": "X"}, "injection": {"pace_fail_on": "somewhere"}}`,
 		"unknown channel":     `{"id": "p", "mrz": {"document_number": "X"}, "injection": {"pace_channel": "carrier_pigeon"}}`,
 		"bad status word":     `{"id": "p", "mrz": {"document_number": "X"}, "injection": {"pace_sw": "6A8"}}`,

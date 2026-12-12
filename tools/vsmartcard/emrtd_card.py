@@ -125,9 +125,11 @@ def _is_pace_command(msg: bytes) -> bool:
 class Report:
     """Writes which injected failures were delivered to the reader.
 
-    A failure counts as delivered only if it was the last answer the reader got for that mechanism.
-    Commands of the mechanism that follow it (a resend, or the step started again) are counted in
-    after_fault, and the run is reported apart; recovered_by_resend says that PACE then completed."""
+    Each injected fault fires once per run (this process; a card reset does not re-arm it). Later
+    commands of the faulted mechanism reach the card as they would without the fault, and are counted
+    in after_fault: the fault then does not count as delivered, and the run is reported apart. When the
+    first of them resends the failed command and the card answers 9000, the resend completed the step:
+    recovered_by_resend. (The harness chip, cmd/chip-serve, answers such commands 6985 instead.)"""
 
     def __init__(self, path: str):
         self.path = Path(path) if path else None
@@ -140,12 +142,13 @@ class Report:
         self.delivered[mechanism] = True
         self.write()
 
-    def note_after(self, mechanism: str) -> None:
+    def note_after(self, mechanism: str, resend_ok: bool = False) -> None:
+        """Count a command of mechanism after its injected fault; resend_ok: it resends the failed command
+        and the card answered 9000 (only the first such command can be a resend)."""
+        first = not self.after.get(mechanism)
         self.after[mechanism] = self.after.get(mechanism, 0) + 1
-        self.write()
-
-    def recover(self, mechanism: str) -> None:
-        self.recovered[mechanism] = True
+        if first and resend_ok:
+            self.recovered[mechanism] = True
         self.write()
 
     def write(self) -> None:
@@ -391,11 +394,18 @@ def main() -> None:
     if vs.get("aa_sw"):
         aa_sw = int(vs["aa_sw"], 16)
 
+        real_ia = os_.ins2handler[0x88]
+
         def failing_internal_authenticate(p1, p2, data):
-            # The failure is delivered once; a later INTERNAL AUTHENTICATE is answered 6985 and counted.
+            # The failure fires once; a later INTERNAL AUTHENTICATE reaches the card and is counted.
             if report.delivered["AA"]:
-                report.note_after("AA")
-                raise InjectedSwError(0x6985)
+                try:
+                    sw, resp = real_ia(p1, p2, data)
+                except SwError:
+                    report.note_after("AA")
+                    raise
+                report.note_after("AA", resend_ok=sw == 0x9000)
+                return sw, resp
             report.mark("AA")
             raise InjectedSwError(aa_sw)
 
@@ -414,8 +424,14 @@ def main() -> None:
         def failing_ca_mse(p1, p2, data):
             if p1 == 0x41 and p2 in (0xA4, 0xA6):
                 if report.delivered["CA"]:
-                    report.note_after("CA")
-                    raise InjectedSwError(0x6985)
+                    # The failure fires once; a later CA command reaches the card and is counted.
+                    try:
+                        sw, resp = real_mse_ca(p1, p2, data)
+                    except SwError:
+                        report.note_after("CA")
+                        raise
+                    report.note_after("CA", resend_ok=sw == 0x9000)
+                    return sw, resp
                 report.mark("CA")
                 raise InjectedSwError(ca_sw)
             return real_mse_ca(p1, p2, data)
@@ -512,16 +528,16 @@ def main() -> None:
 
         os_.ins2handler[0x86] = changed_ga4
 
-    # Outermost: count PACE commands after the injected PACE failure, and note when PACE then completes.
+    # Outermost: count the PACE commands after the injected PACE fault. The first of them is a resend if
+    # it has the failed command's INS; answered 9000, the resend completed the step.
     pace_inner = os_.execute
+    failed_ins = 0x22 if pace_step == "mse" else 0x86
 
     def pace_after_fault_execute(msg: bytes) -> bytes:
         follows_fault = report.delivered["PACE"] and _is_pace_command(msg)
         answer = pace_inner(msg)
         if follows_fault:
-            report.note_after("PACE")
-            if msg[1] == 0x86 and (msg[0] & 0x10) == 0 and answer[-2:] == b"\x90\x00":
-                report.recover("PACE")       # the last General Authenticate of PACE succeeded
+            report.note_after("PACE", resend_ok=msg[1] == failed_ins and answer[-2:] == b"\x90\x00")
         return answer
 
     os_.execute = pace_after_fault_execute
