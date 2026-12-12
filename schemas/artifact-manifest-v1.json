@@ -36,7 +36,7 @@
       "minLength": 1
     },
     "harness_dirty": {
-      "type": "boolean"
+      "type": ["boolean", "null"]
     },
     "suite_seed": {
       "type": "integer"

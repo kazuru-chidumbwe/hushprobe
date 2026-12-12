@@ -50,6 +50,9 @@ fn score(outcome: &str) -> Value {
     }
 }
 
+/// A silent run whose call never returned: the caller got neither a result nor an error.
+const HANG_MEANING: &str = "silent (hang): the call did not return within the limit, failure not reachable by the caller";
+
 fn meaning(outcome: &str) -> &'static str {
     match outcome {
         "silent" => "silent: call succeeded, failure not reachable by the caller",
@@ -324,7 +327,7 @@ fn run() -> i32 {
         "provenance": provenance(&root, &profile_path, &a, &variant),
         "outcome": outcome,
         "observability_score": score(outcome),
-        "observability_meaning": meaning(outcome),
+        "observability_meaning": if hang && outcome == "silent" { HANG_MEANING } else { meaning(outcome) },
         "observation": {
             "fired": obs.fired, "failed": obs.failed, "succeeded": obs.succeeded,
             "returned_error": obs.returned_error, "status_signal": obs.status_signal,
@@ -386,6 +389,20 @@ fn git(dir: &str, args: &[&str]) -> Option<String> {
     if o.status.success() { Some(String::from_utf8_lossy(&o.stdout).trim().to_string()) } else { None }
 }
 
+/// The harness commit, and whether tracked files differ from it. HUSHPROBE_COMMIT names the commit where there is no
+/// work tree (the image); dirty is None (unknown) unless a work tree at that commit was checked.
+fn harness_commit(root: &str) -> (String, Option<bool>) {
+    let env = std::env::var("HUSHPROBE_COMMIT").ok().map(|s| s.trim().to_string()).filter(|s| !s.is_empty());
+    let head = git(root, &["rev-parse", "HEAD"]).filter(|s| !s.is_empty());
+    let dirty = head.as_ref().and_then(|_| git(root, &["status", "--porcelain", "--untracked-files=no"])).map(|s| !s.is_empty());
+    match (env, head) {
+        (Some(e), Some(h)) if h.starts_with(&e) => (e, dirty),
+        (Some(e), _) => (e, None),
+        (None, Some(h)) => (h, dirty),
+        (None, None) => ("unknown".into(), None),
+    }
+}
+
 fn provenance(root: &str, profile_path: &str, a: &HashMap<String, String>, variant: &str) -> Value {
     let full = fs::canonicalize(profile_path).map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|_| profile_path.into());
     let rel = full.strip_prefix(&format!("{}/", root)).map(|s| s.to_string()).unwrap_or_else(|| profile_path.into());
@@ -396,12 +413,12 @@ fn provenance(root: &str, profile_path: &str, a: &HashMap<String, String>, varia
         None => SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_secs(),
     };
     let num = |k: &str, d: u64| a.get(k).and_then(|s| s.parse::<u64>().ok()).unwrap_or(d);
+    let (harness_commit, harness_dirty) = harness_commit(root);
     json!({
-        "harness_commit": std::env::var("HUSHPROBE_COMMIT").ok().map(|s| s.trim().to_string()).filter(|s| !s.is_empty())
-            .or_else(|| git(root, &["rev-parse", "HEAD"])).unwrap_or_else(|| "unknown".into()),
-        "harness_dirty": !git(root, &["status", "--porcelain", "--untracked-files=no"]).unwrap_or_default().is_empty(),
-        // HUSHPROBE_PASSAUF_SRC names the passauf checkout this build links when it is not the default one (e.g. v0.2.1).
-        "passauf_commit": git(&std::env::var("HUSHPROBE_PASSAUF_SRC").unwrap_or_else(|_| format!("{}/../_vendor/passauf", root)), &["rev-parse", "HEAD"]),
+        "harness_commit": harness_commit,
+        "harness_dirty": harness_dirty,
+        // The passauf checkout this build links (drivers/rust: v0.2.0; drivers/rust-v0.2.1: v0.2.1), set by build.rs.
+        "passauf_commit": git(env!("DRIVER_PASSAUF_SRC"), &["rev-parse", "HEAD"]),
         "rust_version": env!("DRIVER_RUSTC_VERSION"),
         "profile_path": rel,
         "profile_sha256": sha,

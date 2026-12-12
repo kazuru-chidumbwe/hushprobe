@@ -16,7 +16,10 @@
   ],
   "properties": {
     "harness_commit": { "type": "string", "minLength": 1 },
-    "harness_dirty": { "type": "boolean" },
+    "harness_dirty": {
+      "type": ["boolean", "null"],
+      "description": "Tracked files differ from harness_commit; null when no work tree at that commit was checked (the image)."
+    },
     "gmrtd_commit": { "type": ["string", "null"] },
     "go_version": { "type": ["string", "null"] },
     "java_version": { "type": ["string", "null"] },

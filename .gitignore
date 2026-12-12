@@ -41,7 +41,6 @@ drivers/dotnet/obj/
 
 # Dart driver
 drivers/dart/.dart_tool/
-drivers/dart/pubspec.lock
 drivers/dart/build/
 
 

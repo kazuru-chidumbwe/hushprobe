@@ -17,7 +17,7 @@
       "minLength": 1
     },
     "harness_dirty": {
-      "type": "boolean"
+      "type": ["boolean", "null"]
     },
     "oracle_sha256": {
       "type": "string",

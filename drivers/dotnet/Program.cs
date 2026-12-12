@@ -46,8 +46,17 @@ bool fired = false;
 JsonNode? peerReport = null;
 if (File.Exists(report))
 {
-    peerReport = JsonNode.Parse(File.ReadAllText(report));
-    fired = peerReport?["fault_delivered"]?["PACE"]?.GetValue<bool>() ?? false;
+    // A report that cannot be read counts as not delivered (docs/DELIVERY-EVIDENCE.md).
+    try
+    {
+        peerReport = JsonNode.Parse(File.ReadAllText(report));
+        fired = peerReport?["fault_delivered"]?["PACE"]?.GetValue<bool>() ?? false;
+    }
+    catch (Exception e) when (e is System.Text.Json.JsonException or InvalidOperationException or FormatException)
+    {
+        peerReport = null;
+        fired = false;
+    }
     File.Delete(report);
 }
 // emrtd-dotnet reports a PACE failure only in its log callback; the returned document names the
@@ -126,10 +135,11 @@ static JsonObject Provenance(string root, Args a)
 {
     string profileFull = Path.GetFullPath(a.Profile);
     string rel = Path.GetRelativePath(root, profileFull).Replace('\\', '/');
+    var (harnessCommit, harnessDirty) = HarnessCommit(root);
     return new JsonObject
     {
-        ["harness_commit"] = Environment.GetEnvironmentVariable("HUSHPROBE_COMMIT") is { Length: > 0 } hc && hc.Trim().Length > 0 ? hc.Trim() : Git(root, "rev-parse", "HEAD") ?? "unknown",
-        ["harness_dirty"] = (Git(root, "status", "--porcelain", "--untracked-files=no") ?? "").Length > 0,
+        ["harness_commit"] = harnessCommit,
+        ["harness_dirty"] = harnessDirty,
         ["emrtd_dotnet_commit"] = Git(Environment.GetEnvironmentVariable("EmrtdDotnetDir") is { Length: > 0 } dir ? dir : Path.Combine(root, "../_vendor/emrtd-dotnet"), "rev-parse", "HEAD"),
         ["dotnet_version"] = Environment.Version.ToString(),
         ["profile_path"] = rel,
@@ -151,6 +161,19 @@ static string CapturedAt()
     return long.TryParse(epoch, out long s)
         ? DateTimeOffset.FromUnixTimeSeconds(s).UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ")
         : DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ");
+}
+
+// The harness commit, and whether tracked files differ from it. HUSHPROBE_COMMIT names the commit where there is no
+// work tree (the image); dirty is null (unknown) unless a work tree at that commit was checked.
+static (string, bool?) HarnessCommit(string root)
+{
+    string env = (Environment.GetEnvironmentVariable("HUSHPROBE_COMMIT") ?? "").Trim();
+    string? head = Git(root, "rev-parse", "HEAD");
+    string? status = string.IsNullOrEmpty(head) ? null : Git(root, "status", "--porcelain", "--untracked-files=no");
+    bool? dirty = status == null ? null : status.Length > 0;
+    if (env.Length > 0)
+        return (env, head != null && head.StartsWith(env, StringComparison.Ordinal) ? dirty : null);
+    return string.IsNullOrEmpty(head) ? ("unknown", null) : (head, dirty);
 }
 
 static string? Git(string dir, params string[] gitArgs)

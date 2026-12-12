@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import socket
 import struct
 import subprocess
@@ -59,9 +60,31 @@ def pump(src: socket.socket, dst: socket.socket) -> None:
                 pass
 
 
+RUN_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,199}")
+
+
+def check_header(header: dict) -> tuple[str, str]:
+    """The run id and profile path of a reader's header. The run id names a file in the output directory and the
+    profile must be a JSON file under profiles/, so a header cannot write or read outside them."""
+    run_id, profile_path = header.get("run_id"), header.get("profile")
+    if not isinstance(run_id, str) or not RUN_ID.fullmatch(run_id):
+        raise ValueError(f"run_id {run_id!r}: letters, digits, '.', '_' and '-' only")
+    if not isinstance(profile_path, str):
+        raise ValueError("profile: not a path")
+    resolved = (ROOT / profile_path).resolve()
+    if resolved.suffix != ".json" or not resolved.is_relative_to((ROOT / "profiles").resolve()):
+        raise ValueError(f"profile {profile_path!r}: not a JSON file under profiles/")
+    return run_id, profile_path
+
+
 def serve_one(reader: socket.socket, chip_serve: str, out: Path) -> None:
     header = json.loads((read_msg(reader) or b"{}").decode("utf-8"))
-    run_id, profile_path = header["run_id"], header["profile"]
+    try:
+        run_id, profile_path = check_header(header)
+    except ValueError as exc:
+        print(f"chip broker: refused: {exc}", file=sys.stderr, flush=True)
+        reader.close()
+        return
     profile = json.loads((ROOT / profile_path).read_text(encoding="utf-8"))
     report = out / f"{run_id}.chip.json"
 

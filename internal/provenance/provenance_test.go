@@ -33,7 +33,7 @@ func TestCollectRecordsTheRun(t *testing.T) {
 	}
 	sum := sha256.Sum256([]byte(body))
 	want := Record{
-		HarnessCommit: "abc123", HarnessDirty: false, GmrtdCommit: "64bd6ab", GoVersion: rec.GoVersion,
+		HarnessCommit: "abc123", HarnessDirty: nil, GmrtdCommit: "64bd6ab", GoVersion: rec.GoVersion,
 		JavaVersion: "21", PythonVersion: "3.13", ProfilePath: rec.ProfilePath,
 		ProfileSHA256: hex.EncodeToString(sum[:]), SuiteID: "smoke", SuiteSeed: 7, SuiteN: 13, RunIndex: 1,
 		Driver: "go/test", Variant: "default", CallerOptions: "guard", CapturedAtUTC: "2023-11-14T22:13:20Z",
@@ -86,11 +86,24 @@ func TestCapturedAtUTC(t *testing.T) {
 	}
 }
 
+func TestDirtyIsUnknownForAnotherCommit(t *testing.T) {
+	// A commit named by HUSHPROBE_COMMIT that is not the work tree's HEAD (the image has no work
+	// tree at all): whether its files were edited cannot be known.
+	t.Setenv("HUSHPROBE_COMMIT", "not-a-commit")
+	commit, dirty := resolveHarnessCommit()
+	if commit != "not-a-commit" || dirty != nil {
+		t.Fatalf("got %q dirty %v, want the named commit and dirty unknown (nil)", commit, dirty)
+	}
+}
+
 func TestHarnessCommitWithoutEnvironment(t *testing.T) {
 	t.Setenv("HUSHPROBE_COMMIT", "")
-	commit, _ := resolveHarnessCommit()
+	commit, dirty := resolveHarnessCommit()
 	if commit == "" {
 		t.Fatal("harness_commit must never be empty (a commit or \"unknown\")")
+	}
+	if (commit == "unknown") != (dirty == nil) {
+		t.Fatalf("commit %q with dirty %v: dirty is known exactly when the commit is", commit, dirty)
 	}
 }
 

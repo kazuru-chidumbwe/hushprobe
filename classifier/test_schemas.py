@@ -63,6 +63,20 @@ class TestSchemas(unittest.TestCase):
     def test_unscored_run_valid(self) -> None:
         self.assertEqual(validate_run_artifact(run(None, "not_applicable", fired=False)), [])
 
+    def test_dirty_unknown_valid(self) -> None:
+        r = run(2, "surfaced")
+        r["provenance"]["harness_dirty"] = None
+        self.assertEqual(validate_run_artifact(r), [])
+
+    def test_after_fault_fields_valid(self) -> None:
+        r = run(None, "not_applicable", fired=False)
+        r["peer_report"] = {"fault_delivered": {"PACE": False}, "after_fault": {"PACE": 2},
+                            "recovered_by_resend": {"PACE": True}}
+        r["after_fault"], r["recovered_by_resend"] = 2, True
+        self.assertEqual(validate_run_artifact(r), [])
+        r["after_fault"] = -1
+        self.assertTrue(validate_run_artifact(r))
+
     def test_run_rejects_bad_score(self) -> None:
         self.assertTrue(validate_run_artifact(run(9, "surfaced")))
 

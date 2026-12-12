@@ -15,7 +15,9 @@ import (
 // Record is embedded in every run artifact, so that each run can be reproduced.
 type Record struct {
 	HarnessCommit string `json:"harness_commit"`
-	HarnessDirty  bool   `json:"harness_dirty"`
+	// HarnessDirty says whether tracked files differed from HarnessCommit; null (unknown) when no
+	// work tree at that commit was checked, as in the image.
+	HarnessDirty  *bool  `json:"harness_dirty"`
 	GmrtdCommit   string `json:"gmrtd_commit,omitempty"`
 	GoVersion     string `json:"go_version,omitempty"`
 	JavaVersion   string `json:"java_version,omitempty"`
@@ -144,15 +146,21 @@ func repoRelativePath(path string) string {
 	return filepath.ToSlash(rel)
 }
 
-func resolveHarnessCommit() (string, bool) {
-	if env := strings.TrimSpace(os.Getenv("HUSHPROBE_COMMIT")); env != "" {
-		return env, false
-	}
+// resolveHarnessCommit returns the harness commit and whether tracked files differ from it.
+// HUSHPROBE_COMMIT names the commit where there is no work tree (the image); dirty is nil
+// (unknown) unless a work tree at that commit was checked.
+func resolveHarnessCommit() (string, *bool) {
+	env := strings.TrimSpace(os.Getenv("HUSHPROBE_COMMIT"))
 	commit, dirty, err := gitHead()
-	if err != nil || commit == "" {
-		return "unknown", false
+	switch {
+	case env != "" && err == nil && strings.HasPrefix(commit, env):
+		return env, &dirty
+	case env != "":
+		return env, nil
+	case err != nil || commit == "":
+		return "unknown", nil
 	}
-	return commit, dirty
+	return commit, &dirty
 }
 
 func gitHead() (string, bool, error) {
@@ -168,7 +176,10 @@ func gitHead() (string, bool, error) {
 	if commit == "" {
 		return "", false, fmt.Errorf("empty git rev-parse HEAD")
 	}
-	status, _ := exec.Command("git", "-C", root, "status", "--porcelain").Output()
+	status, err := exec.Command("git", "-C", root, "status", "--porcelain", "--untracked-files=no").Output()
+	if err != nil {
+		return "", false, err
+	}
 	return commit, len(strings.TrimSpace(string(status))) > 0, nil
 }
 

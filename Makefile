@@ -57,7 +57,7 @@ test-dotnet:
 
 # The Dart oracle against the shared vectors (uses the SDK from scripts/bootstrap-dart.sh).
 test-dart:
-	. ../_vendor/dart.env && cd drivers/dart && dart pub get > /dev/null && mkdir -p build \
+	. ../_vendor/dart.env && cd drivers/dart && dart pub get --enforce-lockfile > /dev/null && mkdir -p build \
 	  && dart compile exe bin/dmrtd_read.dart -o build/dmrtd_read > /dev/null \
 	  && cd ../.. && drivers/dart/build/dmrtd_read -check-vectors testdata/observability-vectors.json
 

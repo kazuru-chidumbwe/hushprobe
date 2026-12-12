@@ -180,6 +180,48 @@
     },
     "fault_point": {
       "type": "string"
+    },
+    "after_fault": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Commands of the faulted mechanism the library sent after the injected fault (gmrtd records it itself; the other drivers carry it in peer_report). A run with a count is not scored as a delivered fault and is reported apart."
+    },
+    "recovered_by_resend": {
+      "type": "boolean",
+      "description": "The library resent the failed command and the resend completed the step (independent chip): the run is not_applicable, recovered by resend."
+    },
+    "peer_report": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "The chip's delivered-fault report as the chip wrote it (cmd/chip-serve or tools/vsmartcard/emrtd_card.py); null when the chip wrote none.",
+      "additionalProperties": true,
+      "properties": {
+        "fault_delivered": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "after_fault": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "recovered_by_resend": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "sessions": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
     }
   }
 }

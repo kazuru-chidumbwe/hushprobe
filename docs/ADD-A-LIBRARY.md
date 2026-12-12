@@ -38,8 +38,11 @@ A driver is one executable. For one run it must:
    `observability_score` (2 surfaced, 1 status_only, 0 silent, otherwise null; an ordinal sort key, not a
    security score), `outcome`, `observation` (the five booleans) and `fault_point`. The provenance block
    (`schemas/provenance-v1.json`) requires `harness_commit`, `harness_dirty`, `profile_path`, `profile_sha256`,
-   `suite_id`, `suite_seed`, `driver` and `variant`. Keep what the library returned (errors, status fields) and the
-   exchange trace in the record too, because `hushprobe explain` shows them.
+   `suite_id`, `suite_seed`, `driver` and `variant`; `harness_dirty` is null when no work tree at the recorded
+   commit could be checked (the image). Copy the peer's report into the record as `peer_report`, so its
+   `after_fault` and `recovered_by_resend` counts reach `hushprobe run` (a run whose library sent the faulted command
+   again is reported apart). Keep what the library returned (errors, status fields) and the exchange trace in the
+   record too, because `hushprobe explain` shows them.
 
 The runner treats a driver that exits with an error, or that leaves no record or more than one, as a failed run.
 
@@ -64,7 +67,8 @@ passauf reads a passport through `read_document` with a `CallbackSmartcard`, whi
 - **Limits.** The trace keeps the first 500 exchanges and the library log the first 2,000 lines, with counts of
   what was dropped, so a retry loop cannot grow a record without bound.
 - **A second build.** `drivers/rust-v0.2.1` is the same driver against passauf v0.2.1;
-  `HUSHPROBE_PASSAUF_DRIVER=drivers/rust-v0.2.1` selects it.
+  `HUSHPROBE_PASSAUF_DRIVER=drivers/rust-v0.2.1` selects it. The build script compiles in the passauf checkout each
+  build links, so every record names the commit it ran (`passauf_commit`).
 
 ## 3. Expected outcomes for the suites
 

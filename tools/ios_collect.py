@@ -23,6 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "classifier"))
 from observability import Observation, classify  # noqa: E402
+from provenance import _git_head  # noqa: E402
 
 MEANING = {
     "silent": "silent: call succeeded, failure not reachable by the caller",
@@ -87,8 +88,7 @@ def main() -> None:
             results[r["run_id"]] = r
 
     plan = json.loads(args.plan.read_text(encoding="utf-8"))
-    commit = git(ROOT, "rev-parse", "HEAD") or "unknown"
-    dirty = bool(git(ROOT, "status", "--porcelain", "--untracked-files=no"))
+    commit, dirty = _git_head(ROOT)
     lib_commit = git(ROOT.parent / "_vendor" / "NFCPassportReader", "rev-parse", "HEAD")
     xcode = (subprocess.run(["xcodebuild", "-version"], capture_output=True, text=True).stdout.split("\n")[0]
              if sys.platform == "darwin" else None)

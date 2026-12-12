@@ -81,7 +81,7 @@ def ensure_dotnet_driver(root: Path) -> Path:
 
 def ensure_dart_driver(root: Path) -> Path:
     dart = shutil.which("dart") or "dart"
-    subprocess.check_call([dart, "pub", "get"], cwd=root / "drivers/dart", stdout=subprocess.DEVNULL)
+    subprocess.check_call([dart, "pub", "get", "--enforce-lockfile"], cwd=root / "drivers/dart", stdout=subprocess.DEVNULL)
     (root / DART_EXE).parent.mkdir(parents=True, exist_ok=True)
     subprocess.check_call([dart, "compile", "exe", "bin/dmrtd_read.dart", "-o", "build/dmrtd_read"],
                           cwd=root / "drivers/dart", stdout=subprocess.DEVNULL)

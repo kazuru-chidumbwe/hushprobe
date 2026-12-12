@@ -23,8 +23,9 @@ reports which of the three reached the caller.
 
 ## Who it is for
 
-- **Library maintainers:** run a suite in CI (GitHub Action, JUnit XML, SARIF) against a recorded baseline, so a
-  change in how a failure reaches the caller fails the build.
+- **Library maintainers:** run a suite against your own checkout before a release (`--source`, gmrtd for now) and
+  compare it with a recorded baseline, so a change in how a failure reaches the caller shows up. The GitHub Action
+  (JUnit XML, SARIF) runs the library releases HushProbe pins, not your checkout.
 - **Application developers:** see, for the library version and options you use, whether a failed step reaches
   your code as an error, as a status field you must read, or not at all.
 - **Testers and researchers:** reproducible fault cases with recorded delivery evidence, a documented oracle, and
@@ -101,7 +102,8 @@ The [user guide](docs/USER-GUIDE.md) explains each command with examples, and th
 
 ## Use in continuous integration
 
-- **GitHub Action.** `action.yml` runs a suite from the published image and writes JUnit XML and SARIF;
+- **GitHub Action.** `action.yml` runs a suite from the published image, against the library releases the image
+  pins, and writes JUnit XML and SARIF;
   [examples/github-workflow.yml](examples/github-workflow.yml) is a workflow to copy into a library's repository.
 - **Regression baselines.** `hushprobe run SUITE --record-expectations FILE` records today's outcomes and whether
   each call was accepted, and `--expect FILE` fails a later run on any difference, on a case the file does not

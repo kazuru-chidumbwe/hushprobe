@@ -9,17 +9,21 @@ every record.
 
 ## eMRTD: harness chip (`simulator/`, `cmd/chip-serve`)
 
-`chip-serve` writes `{"fault_delivered": {...}}` per mechanism (`FaultDelivered` in `simulator/document_chip.go`):
+`chip-serve` writes `{"fault_delivered": {...}, "after_fault": {...}, "sessions": N}` per mechanism
+(`FaultDelivered` and `AfterFault` in `simulator/document_chip.go`). The fault fires once per run: a reset starts a
+new chip session that keeps the fault state. Any later command of the faulted mechanism is answered 6985 and
+counted in `after_fault`, and `fault_delivered` is then false, so the run is `not_applicable` and reported apart.
 
-- **PACE:** true once the chip has answered the targeted command with the injected failure: MSE:Set AT, or the
-  first General Authenticate, depending on the profile (`PaceBacTransceiver` in
-  `simulator/pace_bac_transceiver.go`). The failure is the configured status word or, for channel faults, an empty
-  response (`no_response`, `transport_abort`, and `timeout` after a short delay).
-- **Chip Authentication:** true when a status word is configured and the library has sent the Chip Authentication
-  MSE:Set AT at least once.
-- **Active Authentication:** true when a status word or a wrong signature is configured and the library has sent
-  INTERNAL AUTHENTICATE at least once. The wrong signature needs the trusted chip, which holds an Active
-  Authentication key.
+- **PACE:** true once the chip has answered the targeted command with the injected failure, MSE:Set AT (P1P2 C1A4)
+  or the first General Authenticate depending on the profile (`PaceBacTransceiver` in
+  `simulator/pace_bac_transceiver.go`), and no PACE command followed. The failure is the configured status word, or
+  a channel fault: an empty frame (`no_response`), no answer at all (`timeout`), or the connection closed
+  (`transport_abort`).
+- **Chip Authentication:** true when a status word is configured, the library has sent the Chip Authentication
+  MSE:Set AT, and it sent no second one.
+- **Active Authentication:** true when a status word or a wrong signature is configured, the library has sent
+  INTERNAL AUTHENTICATE, and it sent no second one. The wrong signature needs the trusted chip, which holds an
+  Active Authentication key.
 
 **Proves:** the library issued the command of the targeted step, and the chip answered it with the injected
 failure.
@@ -33,7 +37,10 @@ independent chip.
 
 The card writes the same report (`Report.mark`) as soon as it sends an injected failure: a status word or channel
 fault at MSE:Set AT or at the targeted General Authenticate step, a changed step 4 response body (`ga4_body`), or
-an Active Authentication or Chip Authentication rejection. With `observe_refusals`, the card's own refusals (a
+an Active Authentication or Chip Authentication rejection. The fault fires once per card process, so a reset does
+not re-arm it. A later command of the faulted mechanism reaches the card's own implementation and is counted in
+`after_fault` (`Report.note_after`), which makes `fault_delivered` false; when the first such command resends the
+failed one and the card answers 9000, the report also says `recovered_by_resend`. With `observe_refusals`, the card's own refusals (a
 status word other than 9000 or 61XX to PACE General Authenticate, BAC EXTERNAL AUTHENTICATE or INTERNAL
 AUTHENTICATE) are recorded the same way, so a wrong-key case is classified like an injected one.
 
@@ -108,10 +115,12 @@ peers alike.
 
 - Every peer is emulated. A real chip, server or authenticator may answer differently around the injected step;
   the delivery report covers only what the peer did.
-- `fired` covers one injected failure per run. The rest of the exchange is built to be valid, and the positive
-  and no-injection controls in the suites check that it is.
+- `fired` covers one injected failure per run, delivered once. A run in which the library sent the faulted
+  command again is not counted as delivered (`after_fault`). The rest of the exchange is built to be valid, and
+  the positive and no-injection controls in the suites check that it is.
 - A delivery report that is missing or cannot be read never counts as a pass. TLS records it as `run_error`, and
   the WebAuthn runner stops; both are harness errors. The eMRTD drivers read it as "not delivered", so the run is
-  `not_applicable`: a fault case whose expectation needs delivery then fails its suite, JUnit reports the run as
+  `not_applicable` (every eMRTD driver, including a report that was cut short): a fault case whose expectation
+  needs delivery then fails its suite, JUnit reports the run as
   skipped, and `hushprobe validate` flags any record whose trace shows the targeted command answered with the
   injected status word while `fired` is false.

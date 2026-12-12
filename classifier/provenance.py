@@ -11,22 +11,25 @@ from pathlib import Path
 from typing import Any
 
 
-def _git_head(root: Path) -> tuple[str, bool]:
+def _git_head(root: Path) -> tuple[str, bool | None]:
+    """The harness commit, and whether tracked files differ from it. HUSHPROBE_COMMIT names the commit where there
+    is no work tree (the image). Dirty is None (unknown) unless a work tree at that commit was checked."""
     env = (os.environ.get("HUSHPROBE_COMMIT") or "").strip()
-    if env:
-        return env, False
     try:
         commit = subprocess.check_output(
-            ["git", "-C", str(root), "rev-parse", "HEAD"], text=True
+            ["git", "-C", str(root), "rev-parse", "HEAD"], text=True, stderr=subprocess.DEVNULL
         ).strip()
-        if not commit:
-            return "unknown", False
         status = subprocess.check_output(
-            ["git", "-C", str(root), "status", "--porcelain"], text=True
+            ["git", "-C", str(root), "status", "--porcelain", "--untracked-files=no"], text=True,
+            stderr=subprocess.DEVNULL,
         ).strip()
-        return commit, bool(status)
     except (subprocess.CalledProcessError, FileNotFoundError):
-        return "unknown", False
+        return env or "unknown", None
+    if env:
+        return env, (bool(status) if commit.startswith(env) else None)
+    if not commit:
+        return "unknown", None
+    return commit, bool(status)
 
 
 def file_sha256(path: Path) -> str:

@@ -115,7 +115,9 @@ def build_manifest(
     if len(commits) > 1:
         raise ValueError(f"runs come from several harness commits: {sorted(commits)}")
     commit = commits.pop() if commits else "unknown"
-    harness_dirty = any(r.get("provenance", {}).get("harness_dirty", False) for r in runs)
+    # True if any run's tree was edited; None (unknown) if no run says so but one could not tell; else False.
+    dirty_flags = [r.get("provenance", {}).get("harness_dirty") for r in runs]
+    harness_dirty = True if any(d is True for d in dirty_flags) else (None if None in dirty_flags else False)
 
     entries: dict[str, Any] = {}
     per_run_records: list[dict] = []

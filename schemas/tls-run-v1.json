@@ -24,7 +24,7 @@
       "minLength": 1
     },
     "harness_dirty": {
-      "type": "boolean"
+      "type": ["boolean", "null"]
     },
     "started_utc": {
       "type": "string"

@@ -2,9 +2,10 @@
 //
 // The oracle is domain-neutral: a driver injects a failure into one negotiation or
 // authentication step, calls the library API the way an integrator would, and records
-// four events visible at the API boundary. Classify maps those events to an outcome.
-// The same predicate is implemented in classifier/observability.py and in the JMRTD
-// driver (Observability.java); testdata/observability-vectors.json keeps them aligned.
+// five observations: whether the peer delivered the failure (fired), and four events
+// visible at the API boundary. Classify maps them to an outcome. The same predicate is
+// implemented in classifier/observability.py and in each driver (Java, C#, Dart, Rust);
+// testdata/observability-vectors.json keeps them aligned.
 package classifier
 
 // Outcome is the oracle verdict for one run.

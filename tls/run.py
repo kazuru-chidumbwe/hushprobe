@@ -19,6 +19,7 @@ import shlex
 import socket
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -61,6 +62,9 @@ def observe(drv: dict, report: dict) -> dict:
     }
 
 
+READY_TIMEOUT = 60
+
+
 def peer_command(peer: str) -> list[str]:
     if peer == "independent":
         return [sys.executable, str(ROOT / "tls/independent/serve.py")]
@@ -74,7 +78,12 @@ def run_one(arm: str, tmpl: str, case: str, pki: Path, rundir: Path, vendor: Pat
     peer = subprocess.Popen([*peer_command(peer_name), "--pki", str(pki), "--fault", case,
                              "--port", str(port), "--report", str(rep), "--wait", "90s"],
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-    ready = peer.stdout.readline().strip()
+    # The peer prints READY once it listens; a peer that never does is killed after READY_TIMEOUT seconds.
+    first: list[str] = []
+    waiter = threading.Thread(target=lambda: first.append(peer.stdout.readline()), daemon=True)
+    waiter.start()
+    waiter.join(READY_TIMEOUT)
+    ready = first[0].strip() if first else ""
     if not ready.startswith("READY"):
         peer.kill()
         return {"arm": arm, "case": case, "run_error": "peer not ready: " + (peer.stderr.read() or "")[:400]}

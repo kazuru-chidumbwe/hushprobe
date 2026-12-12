@@ -25,7 +25,7 @@ public final class Provenance {
             String callerOptions) throws Exception {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("harness_commit", resolveHarnessCommit(root));
-        out.put("harness_dirty", gitDirty(root));
+        out.put("harness_dirty", harnessDirty(root));
         out.put("jmrtd_version", jmrtdVersion());
         out.put("profile_path", repoRelativePath(root, profilePath));
         out.put("profile_sha256", sha256(profilePath));
@@ -152,23 +152,32 @@ public final class Provenance {
         }
     }
 
-    private static boolean gitDirty(Path root) {
+    /**
+     * Whether tracked files differ from the recorded harness commit; null (unknown) unless a work tree at that commit
+     * was checked (HUSHPROBE_COMMIT names the commit where there is no work tree, as in the image).
+     */
+    static Boolean harnessDirty(Path root) {
         Path gitRoot = findGitRoot(root);
         if (gitRoot == null) {
-            return false;
+            return null;
+        }
+        String head = gitRevParseHead(gitRoot);
+        if (head == null || !head.startsWith(resolveHarnessCommit(root))) {
+            return null;
         }
         try {
-            Process p = new ProcessBuilder("git", "-C", gitRoot.toString(), "status", "--porcelain")
+            Process p = new ProcessBuilder("git", "-C", gitRoot.toString(), "status", "--porcelain",
+                    "--untracked-files=no")
                     .redirectErrorStream(true)
                     .start();
             boolean dirty = !new String(p.getInputStream().readAllBytes()).trim().isEmpty();
             int code = p.waitFor();
-            return code == 0 && dirty;
+            return code == 0 ? dirty : null;
         } catch (IOException e) {
-            return false;
+            return null;
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            return false;
+            return null;
         }
     }
 

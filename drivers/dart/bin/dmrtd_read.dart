@@ -206,9 +206,16 @@ Future<int> _run(List<String> argv) async {
   Map<String, dynamic>? peerReport;
   final reportFile = File(report);
   if (reportFile.existsSync()) {
-    final r = jsonDecode(reportFile.readAsStringSync()) as Map<String, dynamic>;
-    peerReport = r;
-    fired = ((r['fault_delivered'] as Map<String, dynamic>?) ?? {})[mechanism] == true;
+    // A report that cannot be read counts as not delivered (docs/DELIVERY-EVIDENCE.md).
+    try {
+      final r = jsonDecode(reportFile.readAsStringSync()) as Map<String, dynamic>;
+      peerReport = r;
+      fired = ((r['fault_delivered'] as Map<String, dynamic>?) ?? {})[mechanism] == true;
+    } on FormatException {
+      peerReport = null;
+    } on TypeError {
+      peerReport = null;
+    }
     reportFile.deleteSync();
   }
 
@@ -286,11 +293,27 @@ Future<Map<String, Object?>> _provenance(String root, String profilePath, Map<St
   final rel = full.startsWith('$root/') ? full.substring(root.length + 1) : profilePath;
   final epoch = int.tryParse(Platform.environment['SOURCE_DATE_EPOCH'] ?? '');
   final captured = epoch != null ? DateTime.fromMillisecondsSinceEpoch(epoch * 1000, isUtc: true) : DateTime.now().toUtc();
+  // The harness commit, and whether tracked files differ from it. HUSHPROBE_COMMIT names the commit where there is no
+  // work tree (the image); dirty is null (unknown) unless a work tree at that commit was checked.
+  final env = (Platform.environment['HUSHPROBE_COMMIT'] ?? '').trim();
+  final head = await git(root, ['rev-parse', 'HEAD']);
+  final status = (head == null || head.isEmpty) ? null : await git(root, ['status', '--porcelain', '--untracked-files=no']);
+  final bool? dirty = status == null ? null : status.isNotEmpty;
+  final String harnessCommit;
+  final bool? harnessDirty;
+  if (env.isNotEmpty) {
+    harnessCommit = env;
+    harnessDirty = (head != null && head.startsWith(env)) ? dirty : null;
+  } else if (head == null || head.isEmpty) {
+    harnessCommit = 'unknown';
+    harnessDirty = null;
+  } else {
+    harnessCommit = head;
+    harnessDirty = dirty;
+  }
   return {
-    'harness_commit': (Platform.environment['HUSHPROBE_COMMIT'] ?? '').trim().isNotEmpty
-        ? Platform.environment['HUSHPROBE_COMMIT']!.trim()
-        : (await git(root, ['rev-parse', 'HEAD']) ?? 'unknown'),
-    'harness_dirty': ((await git(root, ['status', '--porcelain', '--untracked-files=no'])) ?? '').isNotEmpty,
+    'harness_commit': harnessCommit,
+    'harness_dirty': harnessDirty,
     // HUSHPROBE_DMRTD_DIR names the dmrtd checkout this build of the driver was compiled against, when it is not the default one.
     'dmrtd_commit': await git(Platform.environment['HUSHPROBE_DMRTD_DIR'] ?? '$root/../_vendor/dmrtd', ['rev-parse', 'HEAD']),
     'dart_version': Platform.version.split(' ').first,
