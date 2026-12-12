@@ -8,7 +8,9 @@ CPython 3.13.5 and the .NET runtime v10.0.12). On 2 December 2026 Go 1.26.10 was
 first derivation was wrong (Go's path building refuses an issuer without keyCertSign, see SRC["go"]), OpenSSL
 3.0.22 for the openssl30 arms, and the cited files again at the versions the image then ran: OpenSSL 3.5.9, Go
 1.26.11 and OpenJDK 21.0.13.1. Their changes since the first reading do not touch the cited checks, and the line
-numbers below are those of these versions. OpenSSL, GnuTLS, Python and OpenJDK are Debian 13 packages and follow
+numbers below are those of these versions. Go 1.26.12, which the image runs from release 1.0.1, changes no
+file of crypto/x509; its crypto/tls changes (default key shares, and the tlskex and tlsauth GODEBUG settings, whose
+default "all" leaves certificate chains as they were) do not touch the cited checks. OpenSSL, GnuTLS, Python and OpenJDK are Debian 13 packages and follow
 its updates when the image is built; each run records the versions it used (`scripts/reproduce.py`, Table 4).
 Versions now pinned are in tls/DESIGN.md; the image job checks every pair against this file on each push.
 

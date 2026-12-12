@@ -4,5 +4,5 @@ MBEDTLS_368_SHA256=bc54b818e87f49c0b3281dd85d24adaede0e63b4e822e3fbd49c005a38b95
 OPENSSL_3022_SHA256=67ebca7e50d17383028045486653492195b83db95f8558709701bb47b5c1ef81
 # System packages come from Debian 13 and follow its updates when the image is built: libssl-dev (OpenSSL 3.5),
 # libgnutls28-dev (GnuTLS 3.8.9), python3 (3.13.5), OpenJDK 21; each run records the versions it used
-# (scripts/reproduce.py, table4-drivers.md). Go 1.26.11 (/usr/local/go); Node.js 24.21.0 and .NET SDK 10.0.401 in
+# (scripts/reproduce.py, table4-drivers.md). Go 1.26.12 (/usr/local/go); Node.js 24.21.0 and .NET SDK 10.0.401 in
 # _vendor.
