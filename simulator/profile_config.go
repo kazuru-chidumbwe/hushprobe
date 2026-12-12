@@ -16,7 +16,7 @@ func ChipConfigFromProfile(p *profile.Profile) (ChipConfig, error) {
 		CaSW:           p.CAInjection.CaSW,
 		AaSW:           p.AAInjection.AaSW,
 		AaBadSignature: p.AAInjection.AaBadSignature,
-		// "serve": LDS files to plain reads before access control (the D11 clone scenario).
+		// "serve": LDS files to plain reads before access control, as a chip that does not enforce it.
 		ServeBeforeAccessControl: p.AccessControl == "serve",
 	}
 	if p.Dg14HexPath != "" {

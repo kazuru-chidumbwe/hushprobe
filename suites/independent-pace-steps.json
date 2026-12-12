@@ -1,8 +1,8 @@
 {
-  "suite_id": "a59b-pace-steps",
+  "suite_id": "independent-pace-steps",
   "seed": 1,
   "n": 1,
-  "description": "The 41 PACE failure kinds the independent chip fails at General Authenticate steps 2 to 4 besides the ICAO cells (status words and channel faults); expectations from the 6A80 cell at the same step (profiles/generate_a59b_profiles.py).",
+  "description": "The 41 PACE failure kinds the independent chip fails at General Authenticate steps 2 to 4 besides the ICAO cells (status words and channel faults); expectations from the 6A80 cell at the same step (profiles/generate_independent_steps_profiles.py).",
   "entries": [
     {
       "scenario_id": "VSC-pace-ga2-6300-gmrtd-8fea245-default",
@@ -15,7 +15,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6300.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6300.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -32,7 +32,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6300.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6300.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -49,7 +49,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6300.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6300.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -66,7 +66,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga2-6300.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6300.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -83,7 +83,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga2-6300.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6300.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -100,7 +100,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6300.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6300.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -117,7 +117,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6300.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6300.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -134,7 +134,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga2-6300.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6300.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -148,7 +148,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59b/VSC-pace-ga2-6300.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6300.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -159,7 +159,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59b/VSC-pace-ga2-6300.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6300.json",
       "expect_outcome": "silent"
     },
     {
@@ -170,7 +170,7 @@
       "arm": "emrtd-dotnet",
       "cell": "VSC-PACE",
       "driver": "dotnet",
-      "profile": "profiles/a59b/VSC-pace-ga2-6300.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6300.json",
       "expect_outcome": "status_only"
     },
     {
@@ -181,7 +181,7 @@
       "arm": "dmrtd",
       "cell": "VSC-PACE",
       "driver": "dart",
-      "profile": "profiles/a59b/VSC-pace-ga2-6300.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6300.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -195,7 +195,7 @@
       "arm": "passauf",
       "cell": "VSC-PACE",
       "driver": "rust",
-      "profile": "profiles/a59b/VSC-pace-ga2-6300.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6300.json",
       "expect_outcome": "status_only"
     },
     {
@@ -209,7 +209,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6700.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6700.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -226,7 +226,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6700.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6700.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -243,7 +243,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6700.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6700.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -260,7 +260,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga2-6700.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6700.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -277,7 +277,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga2-6700.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6700.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -294,7 +294,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6700.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6700.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -311,7 +311,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6700.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6700.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -328,7 +328,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga2-6700.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6700.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -342,7 +342,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59b/VSC-pace-ga2-6700.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6700.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -353,7 +353,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59b/VSC-pace-ga2-6700.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6700.json",
       "expect_outcome": "silent"
     },
     {
@@ -364,7 +364,7 @@
       "arm": "emrtd-dotnet",
       "cell": "VSC-PACE",
       "driver": "dotnet",
-      "profile": "profiles/a59b/VSC-pace-ga2-6700.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6700.json",
       "expect_outcome": "status_only"
     },
     {
@@ -375,7 +375,7 @@
       "arm": "dmrtd",
       "cell": "VSC-PACE",
       "driver": "dart",
-      "profile": "profiles/a59b/VSC-pace-ga2-6700.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6700.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -389,7 +389,7 @@
       "arm": "passauf",
       "cell": "VSC-PACE",
       "driver": "rust",
-      "profile": "profiles/a59b/VSC-pace-ga2-6700.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6700.json",
       "expect_outcome": "status_only"
     },
     {
@@ -403,7 +403,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6800.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6800.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -420,7 +420,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6800.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6800.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -437,7 +437,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6800.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6800.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -454,7 +454,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga2-6800.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6800.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -471,7 +471,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga2-6800.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6800.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -488,7 +488,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6800.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6800.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -505,7 +505,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6800.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6800.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -522,7 +522,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga2-6800.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6800.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -536,7 +536,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59b/VSC-pace-ga2-6800.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6800.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -547,7 +547,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59b/VSC-pace-ga2-6800.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6800.json",
       "expect_outcome": "silent"
     },
     {
@@ -558,7 +558,7 @@
       "arm": "emrtd-dotnet",
       "cell": "VSC-PACE",
       "driver": "dotnet",
-      "profile": "profiles/a59b/VSC-pace-ga2-6800.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6800.json",
       "expect_outcome": "status_only"
     },
     {
@@ -569,7 +569,7 @@
       "arm": "dmrtd",
       "cell": "VSC-PACE",
       "driver": "dart",
-      "profile": "profiles/a59b/VSC-pace-ga2-6800.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6800.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -583,7 +583,7 @@
       "arm": "passauf",
       "cell": "VSC-PACE",
       "driver": "rust",
-      "profile": "profiles/a59b/VSC-pace-ga2-6800.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6800.json",
       "expect_outcome": "status_only"
     },
     {
@@ -597,7 +597,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6900.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6900.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -614,7 +614,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6900.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6900.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -631,7 +631,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6900.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6900.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -648,7 +648,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga2-6900.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6900.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -665,7 +665,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga2-6900.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6900.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -682,7 +682,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6900.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6900.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -699,7 +699,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6900.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6900.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -716,7 +716,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga2-6900.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6900.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -730,7 +730,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59b/VSC-pace-ga2-6900.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6900.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -741,7 +741,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59b/VSC-pace-ga2-6900.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6900.json",
       "expect_outcome": "silent"
     },
     {
@@ -752,7 +752,7 @@
       "arm": "emrtd-dotnet",
       "cell": "VSC-PACE",
       "driver": "dotnet",
-      "profile": "profiles/a59b/VSC-pace-ga2-6900.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6900.json",
       "expect_outcome": "status_only"
     },
     {
@@ -763,7 +763,7 @@
       "arm": "dmrtd",
       "cell": "VSC-PACE",
       "driver": "dart",
-      "profile": "profiles/a59b/VSC-pace-ga2-6900.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6900.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -777,7 +777,7 @@
       "arm": "passauf",
       "cell": "VSC-PACE",
       "driver": "rust",
-      "profile": "profiles/a59b/VSC-pace-ga2-6900.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6900.json",
       "expect_outcome": "status_only"
     },
     {
@@ -791,7 +791,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6982.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6982.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -808,7 +808,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6982.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6982.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -825,7 +825,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6982.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6982.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -842,7 +842,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga2-6982.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6982.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -859,7 +859,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga2-6982.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6982.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -876,7 +876,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6982.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6982.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -893,7 +893,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6982.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6982.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -910,7 +910,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga2-6982.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6982.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -924,7 +924,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59b/VSC-pace-ga2-6982.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6982.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -935,7 +935,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59b/VSC-pace-ga2-6982.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6982.json",
       "expect_outcome": "silent"
     },
     {
@@ -946,7 +946,7 @@
       "arm": "emrtd-dotnet",
       "cell": "VSC-PACE",
       "driver": "dotnet",
-      "profile": "profiles/a59b/VSC-pace-ga2-6982.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6982.json",
       "expect_outcome": "status_only"
     },
     {
@@ -957,7 +957,7 @@
       "arm": "dmrtd",
       "cell": "VSC-PACE",
       "driver": "dart",
-      "profile": "profiles/a59b/VSC-pace-ga2-6982.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6982.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -971,7 +971,7 @@
       "arm": "passauf",
       "cell": "VSC-PACE",
       "driver": "rust",
-      "profile": "profiles/a59b/VSC-pace-ga2-6982.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6982.json",
       "expect_outcome": "status_only"
     },
     {
@@ -985,7 +985,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6a00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6a00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -1002,7 +1002,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6a00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6a00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1019,7 +1019,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6a00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6a00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -1036,7 +1036,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga2-6a00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6a00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1053,7 +1053,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga2-6a00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6a00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1070,7 +1070,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6a00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6a00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1087,7 +1087,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6a00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6a00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -1104,7 +1104,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga2-6a00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6a00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1118,7 +1118,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59b/VSC-pace-ga2-6a00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6a00.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -1129,7 +1129,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59b/VSC-pace-ga2-6a00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6a00.json",
       "expect_outcome": "silent"
     },
     {
@@ -1140,7 +1140,7 @@
       "arm": "emrtd-dotnet",
       "cell": "VSC-PACE",
       "driver": "dotnet",
-      "profile": "profiles/a59b/VSC-pace-ga2-6a00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6a00.json",
       "expect_outcome": "status_only"
     },
     {
@@ -1151,7 +1151,7 @@
       "arm": "dmrtd",
       "cell": "VSC-PACE",
       "driver": "dart",
-      "profile": "profiles/a59b/VSC-pace-ga2-6a00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6a00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1165,7 +1165,7 @@
       "arm": "passauf",
       "cell": "VSC-PACE",
       "driver": "rust",
-      "profile": "profiles/a59b/VSC-pace-ga2-6a00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6a00.json",
       "expect_outcome": "status_only"
     },
     {
@@ -1179,7 +1179,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6a88.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6a88.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -1196,7 +1196,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6a88.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6a88.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1213,7 +1213,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6a88.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6a88.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -1230,7 +1230,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga2-6a88.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6a88.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1247,7 +1247,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga2-6a88.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6a88.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1264,7 +1264,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6a88.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6a88.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1281,7 +1281,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6a88.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6a88.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -1298,7 +1298,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga2-6a88.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6a88.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1312,7 +1312,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59b/VSC-pace-ga2-6a88.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6a88.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -1323,7 +1323,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59b/VSC-pace-ga2-6a88.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6a88.json",
       "expect_outcome": "silent"
     },
     {
@@ -1334,7 +1334,7 @@
       "arm": "emrtd-dotnet",
       "cell": "VSC-PACE",
       "driver": "dotnet",
-      "profile": "profiles/a59b/VSC-pace-ga2-6a88.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6a88.json",
       "expect_outcome": "status_only"
     },
     {
@@ -1345,7 +1345,7 @@
       "arm": "dmrtd",
       "cell": "VSC-PACE",
       "driver": "dart",
-      "profile": "profiles/a59b/VSC-pace-ga2-6a88.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6a88.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1359,7 +1359,7 @@
       "arm": "passauf",
       "cell": "VSC-PACE",
       "driver": "rust",
-      "profile": "profiles/a59b/VSC-pace-ga2-6a88.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6a88.json",
       "expect_outcome": "status_only"
     },
     {
@@ -1373,7 +1373,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6b00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6b00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -1390,7 +1390,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6b00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6b00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1407,7 +1407,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6b00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6b00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -1424,7 +1424,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga2-6b00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6b00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1441,7 +1441,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga2-6b00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6b00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1458,7 +1458,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6b00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6b00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1475,7 +1475,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6b00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6b00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -1492,7 +1492,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga2-6b00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6b00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1506,7 +1506,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59b/VSC-pace-ga2-6b00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6b00.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -1517,7 +1517,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59b/VSC-pace-ga2-6b00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6b00.json",
       "expect_outcome": "silent"
     },
     {
@@ -1528,7 +1528,7 @@
       "arm": "emrtd-dotnet",
       "cell": "VSC-PACE",
       "driver": "dotnet",
-      "profile": "profiles/a59b/VSC-pace-ga2-6b00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6b00.json",
       "expect_outcome": "status_only"
     },
     {
@@ -1539,7 +1539,7 @@
       "arm": "dmrtd",
       "cell": "VSC-PACE",
       "driver": "dart",
-      "profile": "profiles/a59b/VSC-pace-ga2-6b00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6b00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1553,7 +1553,7 @@
       "arm": "passauf",
       "cell": "VSC-PACE",
       "driver": "rust",
-      "profile": "profiles/a59b/VSC-pace-ga2-6b00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6b00.json",
       "expect_outcome": "status_only"
     },
     {
@@ -1567,7 +1567,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6c00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6c00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -1584,7 +1584,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6c00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6c00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1601,7 +1601,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6c00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6c00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -1618,7 +1618,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga2-6c00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6c00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1635,7 +1635,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga2-6c00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6c00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1652,7 +1652,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6c00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6c00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1669,7 +1669,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6c00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6c00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -1686,7 +1686,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga2-6c00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6c00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1700,7 +1700,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59b/VSC-pace-ga2-6c00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6c00.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -1711,7 +1711,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59b/VSC-pace-ga2-6c00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6c00.json",
       "expect_outcome": "silent"
     },
     {
@@ -1722,7 +1722,7 @@
       "arm": "emrtd-dotnet",
       "cell": "VSC-PACE",
       "driver": "dotnet",
-      "profile": "profiles/a59b/VSC-pace-ga2-6c00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6c00.json",
       "expect_outcome": "not_applicable",
       "expect_reason": "6C00: emrtd-dotnet's transport resends the command once with its last byte set to SW2 (PcscTransport.Transmit, src/Emrtd/Transport.cs; the driver's vpcd transport does the same); the fault fires once, so the resend is a command after the fault and the run is not_applicable, reported apart"
     },
@@ -1734,7 +1734,7 @@
       "arm": "dmrtd",
       "cell": "VSC-PACE",
       "driver": "dart",
-      "profile": "profiles/a59b/VSC-pace-ga2-6c00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6c00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1748,7 +1748,7 @@
       "arm": "passauf",
       "cell": "VSC-PACE",
       "driver": "rust",
-      "profile": "profiles/a59b/VSC-pace-ga2-6c00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6c00.json",
       "expect_outcome": "not_applicable",
       "expect_reason": "6C00: the library resends the command; the fault fires once, so the resend is a command after the fault and the run is not_applicable, reported apart"
     },
@@ -1763,7 +1763,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6e00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6e00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -1780,7 +1780,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6e00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6e00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1797,7 +1797,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6e00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6e00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -1814,7 +1814,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga2-6e00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6e00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1831,7 +1831,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga2-6e00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6e00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1848,7 +1848,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6e00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6e00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1865,7 +1865,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6e00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6e00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -1882,7 +1882,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga2-6e00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6e00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1896,7 +1896,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59b/VSC-pace-ga2-6e00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6e00.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -1907,7 +1907,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59b/VSC-pace-ga2-6e00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6e00.json",
       "expect_outcome": "silent"
     },
     {
@@ -1918,7 +1918,7 @@
       "arm": "emrtd-dotnet",
       "cell": "VSC-PACE",
       "driver": "dotnet",
-      "profile": "profiles/a59b/VSC-pace-ga2-6e00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6e00.json",
       "expect_outcome": "status_only"
     },
     {
@@ -1929,7 +1929,7 @@
       "arm": "dmrtd",
       "cell": "VSC-PACE",
       "driver": "dart",
-      "profile": "profiles/a59b/VSC-pace-ga2-6e00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6e00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1943,7 +1943,7 @@
       "arm": "passauf",
       "cell": "VSC-PACE",
       "driver": "rust",
-      "profile": "profiles/a59b/VSC-pace-ga2-6e00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6e00.json",
       "expect_outcome": "status_only"
     },
     {
@@ -1957,7 +1957,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6fff.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6fff.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -1974,7 +1974,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6fff.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6fff.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1991,7 +1991,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6fff.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6fff.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -2008,7 +2008,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga2-6fff.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6fff.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -2025,7 +2025,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga2-6fff.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6fff.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -2042,7 +2042,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6fff.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6fff.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -2059,7 +2059,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-6fff.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6fff.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -2076,7 +2076,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga2-6fff.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6fff.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -2090,7 +2090,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59b/VSC-pace-ga2-6fff.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6fff.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -2101,7 +2101,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59b/VSC-pace-ga2-6fff.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6fff.json",
       "expect_outcome": "silent"
     },
     {
@@ -2112,7 +2112,7 @@
       "arm": "emrtd-dotnet",
       "cell": "VSC-PACE",
       "driver": "dotnet",
-      "profile": "profiles/a59b/VSC-pace-ga2-6fff.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6fff.json",
       "expect_outcome": "status_only"
     },
     {
@@ -2123,7 +2123,7 @@
       "arm": "dmrtd",
       "cell": "VSC-PACE",
       "driver": "dart",
-      "profile": "profiles/a59b/VSC-pace-ga2-6fff.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6fff.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -2137,7 +2137,7 @@
       "arm": "passauf",
       "cell": "VSC-PACE",
       "driver": "rust",
-      "profile": "profiles/a59b/VSC-pace-ga2-6fff.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-6fff.json",
       "expect_outcome": "status_only"
     },
     {
@@ -2151,7 +2151,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-no-response.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-no-response.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -2168,7 +2168,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-no-response.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-no-response.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -2185,7 +2185,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-no-response.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-no-response.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -2202,7 +2202,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga2-no-response.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-no-response.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -2219,7 +2219,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga2-no-response.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-no-response.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -2236,7 +2236,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-no-response.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-no-response.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -2253,7 +2253,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-no-response.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-no-response.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -2270,7 +2270,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga2-no-response.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-no-response.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -2284,7 +2284,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59b/VSC-pace-ga2-no-response.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-no-response.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -2295,7 +2295,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59b/VSC-pace-ga2-no-response.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-no-response.json",
       "expect_outcome": "silent"
     },
     {
@@ -2306,7 +2306,7 @@
       "arm": "emrtd-dotnet",
       "cell": "VSC-PACE",
       "driver": "dotnet",
-      "profile": "profiles/a59b/VSC-pace-ga2-no-response.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-no-response.json",
       "expect_outcome": "status_only"
     },
     {
@@ -2317,7 +2317,7 @@
       "arm": "dmrtd",
       "cell": "VSC-PACE",
       "driver": "dart",
-      "profile": "profiles/a59b/VSC-pace-ga2-no-response.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-no-response.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -2331,7 +2331,7 @@
       "arm": "passauf",
       "cell": "VSC-PACE",
       "driver": "rust",
-      "profile": "profiles/a59b/VSC-pace-ga2-no-response.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-no-response.json",
       "expect_outcome": "surfaced",
       "expect_reason": "no answer: passauf v0.2.0 panics (caught at the call boundary), v0.2.1 returns CardLost"
     },
@@ -2346,7 +2346,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-timeout.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-timeout.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -2363,7 +2363,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-timeout.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-timeout.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -2380,7 +2380,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-timeout.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-timeout.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -2397,7 +2397,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga2-timeout.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-timeout.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -2414,7 +2414,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga2-timeout.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-timeout.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -2431,7 +2431,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-timeout.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-timeout.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -2448,7 +2448,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-timeout.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-timeout.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -2465,7 +2465,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga2-timeout.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-timeout.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -2479,7 +2479,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59b/VSC-pace-ga2-timeout.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-timeout.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -2490,7 +2490,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59b/VSC-pace-ga2-timeout.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-timeout.json",
       "expect_outcome": "silent"
     },
     {
@@ -2501,7 +2501,7 @@
       "arm": "emrtd-dotnet",
       "cell": "VSC-PACE",
       "driver": "dotnet",
-      "profile": "profiles/a59b/VSC-pace-ga2-timeout.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-timeout.json",
       "expect_outcome": "surfaced",
       "expect_reason": "timeout: the transport's read times out (IOException); emrtd-dotnet falls back to BAC only on CardException or CryptographicException, so the error reaches the caller"
     },
@@ -2513,7 +2513,7 @@
       "arm": "dmrtd",
       "cell": "VSC-PACE",
       "driver": "dart",
-      "profile": "profiles/a59b/VSC-pace-ga2-timeout.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-timeout.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -2527,7 +2527,7 @@
       "arm": "passauf",
       "cell": "VSC-PACE",
       "driver": "rust",
-      "profile": "profiles/a59b/VSC-pace-ga2-timeout.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-timeout.json",
       "expect_outcome": "surfaced",
       "expect_reason": "no answer: passauf v0.2.0 panics (caught at the call boundary), v0.2.1 returns CardLost"
     },
@@ -2542,7 +2542,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-transport-abort.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-transport-abort.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -2560,7 +2560,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-transport-abort.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-transport-abort.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -2577,7 +2577,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-transport-abort.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-transport-abort.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -2595,7 +2595,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga2-transport-abort.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-transport-abort.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -2612,7 +2612,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga2-transport-abort.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-transport-abort.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -2629,7 +2629,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-transport-abort.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-transport-abort.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -2646,7 +2646,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga2-transport-abort.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-transport-abort.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -2664,7 +2664,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga2-transport-abort.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-transport-abort.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -2678,7 +2678,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59b/VSC-pace-ga2-transport-abort.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-transport-abort.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -2689,7 +2689,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59b/VSC-pace-ga2-transport-abort.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-transport-abort.json",
       "expect_outcome": "surfaced",
       "expect_reason": "transport_abort: the connection is closed, so the BAC fallback after the PACE failure fails as well"
     },
@@ -2701,7 +2701,7 @@
       "arm": "emrtd-dotnet",
       "cell": "VSC-PACE",
       "driver": "dotnet",
-      "profile": "profiles/a59b/VSC-pace-ga2-transport-abort.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-transport-abort.json",
       "expect_outcome": "surfaced",
       "expect_reason": "transport_abort: the connection is closed, so the BAC fallback after the PACE failure fails as well"
     },
@@ -2713,7 +2713,7 @@
       "arm": "dmrtd",
       "cell": "VSC-PACE",
       "driver": "dart",
-      "profile": "profiles/a59b/VSC-pace-ga2-transport-abort.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-transport-abort.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -2727,7 +2727,7 @@
       "arm": "passauf",
       "cell": "VSC-PACE",
       "driver": "rust",
-      "profile": "profiles/a59b/VSC-pace-ga2-transport-abort.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga2-transport-abort.json",
       "expect_outcome": "surfaced",
       "expect_reason": "no answer: passauf v0.2.0 panics (caught at the call boundary), v0.2.1 returns CardLost"
     },
@@ -2742,7 +2742,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6300.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6300.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -2759,7 +2759,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6300.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6300.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -2776,7 +2776,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6300.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6300.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -2793,7 +2793,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga3-6300.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6300.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -2810,7 +2810,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga3-6300.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6300.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -2827,7 +2827,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6300.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6300.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -2844,7 +2844,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6300.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6300.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -2861,7 +2861,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga3-6300.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6300.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -2875,7 +2875,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59b/VSC-pace-ga3-6300.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6300.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -2886,7 +2886,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59b/VSC-pace-ga3-6300.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6300.json",
       "expect_outcome": "silent"
     },
     {
@@ -2897,7 +2897,7 @@
       "arm": "emrtd-dotnet",
       "cell": "VSC-PACE",
       "driver": "dotnet",
-      "profile": "profiles/a59b/VSC-pace-ga3-6300.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6300.json",
       "expect_outcome": "status_only"
     },
     {
@@ -2908,7 +2908,7 @@
       "arm": "dmrtd",
       "cell": "VSC-PACE",
       "driver": "dart",
-      "profile": "profiles/a59b/VSC-pace-ga3-6300.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6300.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -2922,7 +2922,7 @@
       "arm": "passauf",
       "cell": "VSC-PACE",
       "driver": "rust",
-      "profile": "profiles/a59b/VSC-pace-ga3-6300.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6300.json",
       "expect_outcome": "status_only"
     },
     {
@@ -2936,7 +2936,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6700.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6700.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -2953,7 +2953,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6700.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6700.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -2970,7 +2970,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6700.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6700.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -2987,7 +2987,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga3-6700.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6700.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -3004,7 +3004,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga3-6700.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6700.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -3021,7 +3021,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6700.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6700.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -3038,7 +3038,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6700.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6700.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -3055,7 +3055,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga3-6700.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6700.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -3069,7 +3069,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59b/VSC-pace-ga3-6700.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6700.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -3080,7 +3080,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59b/VSC-pace-ga3-6700.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6700.json",
       "expect_outcome": "silent"
     },
     {
@@ -3091,7 +3091,7 @@
       "arm": "emrtd-dotnet",
       "cell": "VSC-PACE",
       "driver": "dotnet",
-      "profile": "profiles/a59b/VSC-pace-ga3-6700.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6700.json",
       "expect_outcome": "status_only"
     },
     {
@@ -3102,7 +3102,7 @@
       "arm": "dmrtd",
       "cell": "VSC-PACE",
       "driver": "dart",
-      "profile": "profiles/a59b/VSC-pace-ga3-6700.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6700.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -3116,7 +3116,7 @@
       "arm": "passauf",
       "cell": "VSC-PACE",
       "driver": "rust",
-      "profile": "profiles/a59b/VSC-pace-ga3-6700.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6700.json",
       "expect_outcome": "status_only"
     },
     {
@@ -3130,7 +3130,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6800.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6800.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -3147,7 +3147,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6800.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6800.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -3164,7 +3164,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6800.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6800.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -3181,7 +3181,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga3-6800.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6800.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -3198,7 +3198,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga3-6800.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6800.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -3215,7 +3215,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6800.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6800.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -3232,7 +3232,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6800.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6800.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -3249,7 +3249,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga3-6800.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6800.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -3263,7 +3263,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59b/VSC-pace-ga3-6800.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6800.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -3274,7 +3274,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59b/VSC-pace-ga3-6800.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6800.json",
       "expect_outcome": "silent"
     },
     {
@@ -3285,7 +3285,7 @@
       "arm": "emrtd-dotnet",
       "cell": "VSC-PACE",
       "driver": "dotnet",
-      "profile": "profiles/a59b/VSC-pace-ga3-6800.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6800.json",
       "expect_outcome": "status_only"
     },
     {
@@ -3296,7 +3296,7 @@
       "arm": "dmrtd",
       "cell": "VSC-PACE",
       "driver": "dart",
-      "profile": "profiles/a59b/VSC-pace-ga3-6800.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6800.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -3310,7 +3310,7 @@
       "arm": "passauf",
       "cell": "VSC-PACE",
       "driver": "rust",
-      "profile": "profiles/a59b/VSC-pace-ga3-6800.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6800.json",
       "expect_outcome": "status_only"
     },
     {
@@ -3324,7 +3324,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6900.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6900.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -3341,7 +3341,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6900.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6900.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -3358,7 +3358,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6900.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6900.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -3375,7 +3375,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga3-6900.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6900.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -3392,7 +3392,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga3-6900.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6900.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -3409,7 +3409,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6900.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6900.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -3426,7 +3426,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6900.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6900.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -3443,7 +3443,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga3-6900.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6900.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -3457,7 +3457,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59b/VSC-pace-ga3-6900.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6900.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -3468,7 +3468,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59b/VSC-pace-ga3-6900.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6900.json",
       "expect_outcome": "silent"
     },
     {
@@ -3479,7 +3479,7 @@
       "arm": "emrtd-dotnet",
       "cell": "VSC-PACE",
       "driver": "dotnet",
-      "profile": "profiles/a59b/VSC-pace-ga3-6900.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6900.json",
       "expect_outcome": "status_only"
     },
     {
@@ -3490,7 +3490,7 @@
       "arm": "dmrtd",
       "cell": "VSC-PACE",
       "driver": "dart",
-      "profile": "profiles/a59b/VSC-pace-ga3-6900.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6900.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -3504,7 +3504,7 @@
       "arm": "passauf",
       "cell": "VSC-PACE",
       "driver": "rust",
-      "profile": "profiles/a59b/VSC-pace-ga3-6900.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6900.json",
       "expect_outcome": "status_only"
     },
     {
@@ -3518,7 +3518,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6982.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6982.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -3535,7 +3535,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6982.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6982.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -3552,7 +3552,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6982.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6982.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -3569,7 +3569,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga3-6982.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6982.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -3586,7 +3586,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga3-6982.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6982.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -3603,7 +3603,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6982.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6982.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -3620,7 +3620,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6982.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6982.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -3637,7 +3637,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga3-6982.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6982.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -3651,7 +3651,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59b/VSC-pace-ga3-6982.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6982.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -3662,7 +3662,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59b/VSC-pace-ga3-6982.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6982.json",
       "expect_outcome": "silent"
     },
     {
@@ -3673,7 +3673,7 @@
       "arm": "emrtd-dotnet",
       "cell": "VSC-PACE",
       "driver": "dotnet",
-      "profile": "profiles/a59b/VSC-pace-ga3-6982.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6982.json",
       "expect_outcome": "status_only"
     },
     {
@@ -3684,7 +3684,7 @@
       "arm": "dmrtd",
       "cell": "VSC-PACE",
       "driver": "dart",
-      "profile": "profiles/a59b/VSC-pace-ga3-6982.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6982.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -3698,7 +3698,7 @@
       "arm": "passauf",
       "cell": "VSC-PACE",
       "driver": "rust",
-      "profile": "profiles/a59b/VSC-pace-ga3-6982.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6982.json",
       "expect_outcome": "status_only"
     },
     {
@@ -3712,7 +3712,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6a00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6a00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -3729,7 +3729,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6a00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6a00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -3746,7 +3746,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6a00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6a00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -3763,7 +3763,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga3-6a00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6a00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -3780,7 +3780,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga3-6a00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6a00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -3797,7 +3797,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6a00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6a00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -3814,7 +3814,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6a00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6a00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -3831,7 +3831,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga3-6a00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6a00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -3845,7 +3845,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59b/VSC-pace-ga3-6a00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6a00.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -3856,7 +3856,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59b/VSC-pace-ga3-6a00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6a00.json",
       "expect_outcome": "silent"
     },
     {
@@ -3867,7 +3867,7 @@
       "arm": "emrtd-dotnet",
       "cell": "VSC-PACE",
       "driver": "dotnet",
-      "profile": "profiles/a59b/VSC-pace-ga3-6a00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6a00.json",
       "expect_outcome": "status_only"
     },
     {
@@ -3878,7 +3878,7 @@
       "arm": "dmrtd",
       "cell": "VSC-PACE",
       "driver": "dart",
-      "profile": "profiles/a59b/VSC-pace-ga3-6a00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6a00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -3892,7 +3892,7 @@
       "arm": "passauf",
       "cell": "VSC-PACE",
       "driver": "rust",
-      "profile": "profiles/a59b/VSC-pace-ga3-6a00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6a00.json",
       "expect_outcome": "status_only"
     },
     {
@@ -3906,7 +3906,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6a88.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6a88.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -3923,7 +3923,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6a88.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6a88.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -3940,7 +3940,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6a88.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6a88.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -3957,7 +3957,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga3-6a88.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6a88.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -3974,7 +3974,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga3-6a88.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6a88.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -3991,7 +3991,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6a88.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6a88.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -4008,7 +4008,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6a88.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6a88.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -4025,7 +4025,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga3-6a88.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6a88.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -4039,7 +4039,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59b/VSC-pace-ga3-6a88.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6a88.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -4050,7 +4050,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59b/VSC-pace-ga3-6a88.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6a88.json",
       "expect_outcome": "silent"
     },
     {
@@ -4061,7 +4061,7 @@
       "arm": "emrtd-dotnet",
       "cell": "VSC-PACE",
       "driver": "dotnet",
-      "profile": "profiles/a59b/VSC-pace-ga3-6a88.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6a88.json",
       "expect_outcome": "status_only"
     },
     {
@@ -4072,7 +4072,7 @@
       "arm": "dmrtd",
       "cell": "VSC-PACE",
       "driver": "dart",
-      "profile": "profiles/a59b/VSC-pace-ga3-6a88.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6a88.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -4086,7 +4086,7 @@
       "arm": "passauf",
       "cell": "VSC-PACE",
       "driver": "rust",
-      "profile": "profiles/a59b/VSC-pace-ga3-6a88.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6a88.json",
       "expect_outcome": "status_only"
     },
     {
@@ -4100,7 +4100,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6b00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6b00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -4117,7 +4117,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6b00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6b00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -4134,7 +4134,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6b00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6b00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -4151,7 +4151,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga3-6b00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6b00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -4168,7 +4168,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga3-6b00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6b00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -4185,7 +4185,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6b00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6b00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -4202,7 +4202,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6b00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6b00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -4219,7 +4219,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga3-6b00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6b00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -4233,7 +4233,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59b/VSC-pace-ga3-6b00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6b00.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -4244,7 +4244,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59b/VSC-pace-ga3-6b00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6b00.json",
       "expect_outcome": "silent"
     },
     {
@@ -4255,7 +4255,7 @@
       "arm": "emrtd-dotnet",
       "cell": "VSC-PACE",
       "driver": "dotnet",
-      "profile": "profiles/a59b/VSC-pace-ga3-6b00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6b00.json",
       "expect_outcome": "status_only"
     },
     {
@@ -4266,7 +4266,7 @@
       "arm": "dmrtd",
       "cell": "VSC-PACE",
       "driver": "dart",
-      "profile": "profiles/a59b/VSC-pace-ga3-6b00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6b00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -4280,7 +4280,7 @@
       "arm": "passauf",
       "cell": "VSC-PACE",
       "driver": "rust",
-      "profile": "profiles/a59b/VSC-pace-ga3-6b00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6b00.json",
       "expect_outcome": "status_only"
     },
     {
@@ -4294,7 +4294,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6c00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6c00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -4311,7 +4311,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6c00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6c00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -4328,7 +4328,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6c00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6c00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -4345,7 +4345,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga3-6c00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6c00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -4362,7 +4362,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga3-6c00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6c00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -4379,7 +4379,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6c00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6c00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -4396,7 +4396,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6c00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6c00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -4413,7 +4413,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga3-6c00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6c00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -4427,7 +4427,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59b/VSC-pace-ga3-6c00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6c00.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -4438,7 +4438,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59b/VSC-pace-ga3-6c00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6c00.json",
       "expect_outcome": "silent"
     },
     {
@@ -4449,7 +4449,7 @@
       "arm": "emrtd-dotnet",
       "cell": "VSC-PACE",
       "driver": "dotnet",
-      "profile": "profiles/a59b/VSC-pace-ga3-6c00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6c00.json",
       "expect_outcome": "not_applicable",
       "expect_reason": "6C00: emrtd-dotnet's transport resends the command once with its last byte set to SW2 (PcscTransport.Transmit, src/Emrtd/Transport.cs; the driver's vpcd transport does the same); the fault fires once, so the resend is a command after the fault and the run is not_applicable, reported apart"
     },
@@ -4461,7 +4461,7 @@
       "arm": "dmrtd",
       "cell": "VSC-PACE",
       "driver": "dart",
-      "profile": "profiles/a59b/VSC-pace-ga3-6c00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6c00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -4475,7 +4475,7 @@
       "arm": "passauf",
       "cell": "VSC-PACE",
       "driver": "rust",
-      "profile": "profiles/a59b/VSC-pace-ga3-6c00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6c00.json",
       "expect_outcome": "not_applicable",
       "expect_reason": "6C00: the library resends the command; the fault fires once, so the resend is a command after the fault and the run is not_applicable, reported apart"
     },
@@ -4490,7 +4490,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6e00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6e00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -4507,7 +4507,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6e00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6e00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -4524,7 +4524,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6e00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6e00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -4541,7 +4541,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga3-6e00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6e00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -4558,7 +4558,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga3-6e00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6e00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -4575,7 +4575,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6e00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6e00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -4592,7 +4592,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6e00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6e00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -4609,7 +4609,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga3-6e00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6e00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -4623,7 +4623,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59b/VSC-pace-ga3-6e00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6e00.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -4634,7 +4634,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59b/VSC-pace-ga3-6e00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6e00.json",
       "expect_outcome": "silent"
     },
     {
@@ -4645,7 +4645,7 @@
       "arm": "emrtd-dotnet",
       "cell": "VSC-PACE",
       "driver": "dotnet",
-      "profile": "profiles/a59b/VSC-pace-ga3-6e00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6e00.json",
       "expect_outcome": "status_only"
     },
     {
@@ -4656,7 +4656,7 @@
       "arm": "dmrtd",
       "cell": "VSC-PACE",
       "driver": "dart",
-      "profile": "profiles/a59b/VSC-pace-ga3-6e00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6e00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -4670,7 +4670,7 @@
       "arm": "passauf",
       "cell": "VSC-PACE",
       "driver": "rust",
-      "profile": "profiles/a59b/VSC-pace-ga3-6e00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6e00.json",
       "expect_outcome": "status_only"
     },
     {
@@ -4684,7 +4684,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6fff.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6fff.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -4701,7 +4701,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6fff.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6fff.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -4718,7 +4718,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6fff.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6fff.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -4735,7 +4735,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga3-6fff.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6fff.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -4752,7 +4752,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga3-6fff.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6fff.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -4769,7 +4769,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6fff.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6fff.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -4786,7 +4786,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-6fff.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6fff.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -4803,7 +4803,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga3-6fff.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6fff.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -4817,7 +4817,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59b/VSC-pace-ga3-6fff.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6fff.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -4828,7 +4828,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59b/VSC-pace-ga3-6fff.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6fff.json",
       "expect_outcome": "silent"
     },
     {
@@ -4839,7 +4839,7 @@
       "arm": "emrtd-dotnet",
       "cell": "VSC-PACE",
       "driver": "dotnet",
-      "profile": "profiles/a59b/VSC-pace-ga3-6fff.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6fff.json",
       "expect_outcome": "status_only"
     },
     {
@@ -4850,7 +4850,7 @@
       "arm": "dmrtd",
       "cell": "VSC-PACE",
       "driver": "dart",
-      "profile": "profiles/a59b/VSC-pace-ga3-6fff.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6fff.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -4864,7 +4864,7 @@
       "arm": "passauf",
       "cell": "VSC-PACE",
       "driver": "rust",
-      "profile": "profiles/a59b/VSC-pace-ga3-6fff.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-6fff.json",
       "expect_outcome": "status_only"
     },
     {
@@ -4878,7 +4878,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-no-response.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-no-response.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -4895,7 +4895,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-no-response.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-no-response.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -4912,7 +4912,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-no-response.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-no-response.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -4929,7 +4929,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga3-no-response.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-no-response.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -4946,7 +4946,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga3-no-response.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-no-response.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -4963,7 +4963,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-no-response.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-no-response.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -4980,7 +4980,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-no-response.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-no-response.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -4997,7 +4997,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga3-no-response.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-no-response.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -5011,7 +5011,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59b/VSC-pace-ga3-no-response.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-no-response.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -5022,7 +5022,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59b/VSC-pace-ga3-no-response.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-no-response.json",
       "expect_outcome": "silent"
     },
     {
@@ -5033,7 +5033,7 @@
       "arm": "emrtd-dotnet",
       "cell": "VSC-PACE",
       "driver": "dotnet",
-      "profile": "profiles/a59b/VSC-pace-ga3-no-response.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-no-response.json",
       "expect_outcome": "status_only"
     },
     {
@@ -5044,7 +5044,7 @@
       "arm": "dmrtd",
       "cell": "VSC-PACE",
       "driver": "dart",
-      "profile": "profiles/a59b/VSC-pace-ga3-no-response.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-no-response.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -5058,7 +5058,7 @@
       "arm": "passauf",
       "cell": "VSC-PACE",
       "driver": "rust",
-      "profile": "profiles/a59b/VSC-pace-ga3-no-response.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-no-response.json",
       "expect_outcome": "surfaced",
       "expect_reason": "no answer: passauf v0.2.0 panics (caught at the call boundary), v0.2.1 returns CardLost"
     },
@@ -5073,7 +5073,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-timeout.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-timeout.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -5090,7 +5090,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-timeout.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-timeout.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -5107,7 +5107,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-timeout.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-timeout.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -5124,7 +5124,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga3-timeout.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-timeout.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -5141,7 +5141,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga3-timeout.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-timeout.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -5158,7 +5158,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-timeout.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-timeout.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -5175,7 +5175,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-timeout.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-timeout.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -5192,7 +5192,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga3-timeout.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-timeout.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -5206,7 +5206,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59b/VSC-pace-ga3-timeout.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-timeout.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -5217,7 +5217,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59b/VSC-pace-ga3-timeout.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-timeout.json",
       "expect_outcome": "silent"
     },
     {
@@ -5228,7 +5228,7 @@
       "arm": "emrtd-dotnet",
       "cell": "VSC-PACE",
       "driver": "dotnet",
-      "profile": "profiles/a59b/VSC-pace-ga3-timeout.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-timeout.json",
       "expect_outcome": "surfaced",
       "expect_reason": "timeout: the transport's read times out (IOException); emrtd-dotnet falls back to BAC only on CardException or CryptographicException, so the error reaches the caller"
     },
@@ -5240,7 +5240,7 @@
       "arm": "dmrtd",
       "cell": "VSC-PACE",
       "driver": "dart",
-      "profile": "profiles/a59b/VSC-pace-ga3-timeout.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-timeout.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -5254,7 +5254,7 @@
       "arm": "passauf",
       "cell": "VSC-PACE",
       "driver": "rust",
-      "profile": "profiles/a59b/VSC-pace-ga3-timeout.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-timeout.json",
       "expect_outcome": "surfaced",
       "expect_reason": "no answer: passauf v0.2.0 panics (caught at the call boundary), v0.2.1 returns CardLost"
     },
@@ -5269,7 +5269,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-transport-abort.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-transport-abort.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -5287,7 +5287,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-transport-abort.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-transport-abort.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -5304,7 +5304,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-transport-abort.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-transport-abort.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -5322,7 +5322,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga3-transport-abort.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-transport-abort.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -5339,7 +5339,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga3-transport-abort.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-transport-abort.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -5356,7 +5356,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-transport-abort.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-transport-abort.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -5373,7 +5373,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga3-transport-abort.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-transport-abort.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -5391,7 +5391,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga3-transport-abort.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-transport-abort.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -5405,7 +5405,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59b/VSC-pace-ga3-transport-abort.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-transport-abort.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -5416,7 +5416,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59b/VSC-pace-ga3-transport-abort.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-transport-abort.json",
       "expect_outcome": "surfaced",
       "expect_reason": "transport_abort: the connection is closed, so the BAC fallback after the PACE failure fails as well"
     },
@@ -5428,7 +5428,7 @@
       "arm": "emrtd-dotnet",
       "cell": "VSC-PACE",
       "driver": "dotnet",
-      "profile": "profiles/a59b/VSC-pace-ga3-transport-abort.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-transport-abort.json",
       "expect_outcome": "surfaced",
       "expect_reason": "transport_abort: the connection is closed, so the BAC fallback after the PACE failure fails as well"
     },
@@ -5440,7 +5440,7 @@
       "arm": "dmrtd",
       "cell": "VSC-PACE",
       "driver": "dart",
-      "profile": "profiles/a59b/VSC-pace-ga3-transport-abort.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-transport-abort.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -5454,7 +5454,7 @@
       "arm": "passauf",
       "cell": "VSC-PACE",
       "driver": "rust",
-      "profile": "profiles/a59b/VSC-pace-ga3-transport-abort.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga3-transport-abort.json",
       "expect_outcome": "surfaced",
       "expect_reason": "no answer: passauf v0.2.0 panics (caught at the call boundary), v0.2.1 returns CardLost"
     },
@@ -5469,7 +5469,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6700.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6700.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -5486,7 +5486,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6700.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6700.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -5503,7 +5503,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6700.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6700.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -5520,7 +5520,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga4-6700.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6700.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -5537,7 +5537,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga4-6700.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6700.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -5554,7 +5554,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6700.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6700.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -5571,7 +5571,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6700.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6700.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -5588,7 +5588,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga4-6700.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6700.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -5602,7 +5602,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59b/VSC-pace-ga4-6700.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6700.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -5613,7 +5613,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59b/VSC-pace-ga4-6700.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6700.json",
       "expect_outcome": "silent"
     },
     {
@@ -5624,7 +5624,7 @@
       "arm": "emrtd-dotnet",
       "cell": "VSC-PACE",
       "driver": "dotnet",
-      "profile": "profiles/a59b/VSC-pace-ga4-6700.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6700.json",
       "expect_outcome": "status_only"
     },
     {
@@ -5635,7 +5635,7 @@
       "arm": "dmrtd",
       "cell": "VSC-PACE",
       "driver": "dart",
-      "profile": "profiles/a59b/VSC-pace-ga4-6700.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6700.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -5649,7 +5649,7 @@
       "arm": "passauf",
       "cell": "VSC-PACE",
       "driver": "rust",
-      "profile": "profiles/a59b/VSC-pace-ga4-6700.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6700.json",
       "expect_outcome": "status_only"
     },
     {
@@ -5663,7 +5663,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6800.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6800.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -5680,7 +5680,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6800.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6800.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -5697,7 +5697,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6800.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6800.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -5714,7 +5714,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga4-6800.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6800.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -5731,7 +5731,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga4-6800.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6800.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -5748,7 +5748,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6800.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6800.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -5765,7 +5765,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6800.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6800.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -5782,7 +5782,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga4-6800.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6800.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -5796,7 +5796,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59b/VSC-pace-ga4-6800.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6800.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -5807,7 +5807,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59b/VSC-pace-ga4-6800.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6800.json",
       "expect_outcome": "silent"
     },
     {
@@ -5818,7 +5818,7 @@
       "arm": "emrtd-dotnet",
       "cell": "VSC-PACE",
       "driver": "dotnet",
-      "profile": "profiles/a59b/VSC-pace-ga4-6800.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6800.json",
       "expect_outcome": "status_only"
     },
     {
@@ -5829,7 +5829,7 @@
       "arm": "dmrtd",
       "cell": "VSC-PACE",
       "driver": "dart",
-      "profile": "profiles/a59b/VSC-pace-ga4-6800.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6800.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -5843,7 +5843,7 @@
       "arm": "passauf",
       "cell": "VSC-PACE",
       "driver": "rust",
-      "profile": "profiles/a59b/VSC-pace-ga4-6800.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6800.json",
       "expect_outcome": "status_only"
     },
     {
@@ -5857,7 +5857,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6900.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6900.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -5874,7 +5874,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6900.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6900.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -5891,7 +5891,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6900.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6900.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -5908,7 +5908,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga4-6900.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6900.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -5925,7 +5925,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga4-6900.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6900.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -5942,7 +5942,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6900.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6900.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -5959,7 +5959,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6900.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6900.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -5976,7 +5976,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga4-6900.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6900.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -5990,7 +5990,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59b/VSC-pace-ga4-6900.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6900.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -6001,7 +6001,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59b/VSC-pace-ga4-6900.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6900.json",
       "expect_outcome": "silent"
     },
     {
@@ -6012,7 +6012,7 @@
       "arm": "emrtd-dotnet",
       "cell": "VSC-PACE",
       "driver": "dotnet",
-      "profile": "profiles/a59b/VSC-pace-ga4-6900.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6900.json",
       "expect_outcome": "status_only"
     },
     {
@@ -6023,7 +6023,7 @@
       "arm": "dmrtd",
       "cell": "VSC-PACE",
       "driver": "dart",
-      "profile": "profiles/a59b/VSC-pace-ga4-6900.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6900.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -6037,7 +6037,7 @@
       "arm": "passauf",
       "cell": "VSC-PACE",
       "driver": "rust",
-      "profile": "profiles/a59b/VSC-pace-ga4-6900.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6900.json",
       "expect_outcome": "status_only"
     },
     {
@@ -6051,7 +6051,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6982.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6982.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -6068,7 +6068,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6982.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6982.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -6085,7 +6085,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6982.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6982.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -6102,7 +6102,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga4-6982.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6982.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -6119,7 +6119,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga4-6982.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6982.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -6136,7 +6136,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6982.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6982.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -6153,7 +6153,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6982.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6982.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -6170,7 +6170,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga4-6982.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6982.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -6184,7 +6184,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59b/VSC-pace-ga4-6982.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6982.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -6195,7 +6195,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59b/VSC-pace-ga4-6982.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6982.json",
       "expect_outcome": "silent"
     },
     {
@@ -6206,7 +6206,7 @@
       "arm": "emrtd-dotnet",
       "cell": "VSC-PACE",
       "driver": "dotnet",
-      "profile": "profiles/a59b/VSC-pace-ga4-6982.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6982.json",
       "expect_outcome": "status_only"
     },
     {
@@ -6217,7 +6217,7 @@
       "arm": "dmrtd",
       "cell": "VSC-PACE",
       "driver": "dart",
-      "profile": "profiles/a59b/VSC-pace-ga4-6982.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6982.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -6231,7 +6231,7 @@
       "arm": "passauf",
       "cell": "VSC-PACE",
       "driver": "rust",
-      "profile": "profiles/a59b/VSC-pace-ga4-6982.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6982.json",
       "expect_outcome": "status_only"
     },
     {
@@ -6245,7 +6245,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6a00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6a00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -6262,7 +6262,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6a00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6a00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -6279,7 +6279,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6a00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6a00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -6296,7 +6296,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga4-6a00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6a00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -6313,7 +6313,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga4-6a00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6a00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -6330,7 +6330,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6a00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6a00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -6347,7 +6347,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6a00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6a00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -6364,7 +6364,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga4-6a00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6a00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -6378,7 +6378,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59b/VSC-pace-ga4-6a00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6a00.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -6389,7 +6389,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59b/VSC-pace-ga4-6a00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6a00.json",
       "expect_outcome": "silent"
     },
     {
@@ -6400,7 +6400,7 @@
       "arm": "emrtd-dotnet",
       "cell": "VSC-PACE",
       "driver": "dotnet",
-      "profile": "profiles/a59b/VSC-pace-ga4-6a00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6a00.json",
       "expect_outcome": "status_only"
     },
     {
@@ -6411,7 +6411,7 @@
       "arm": "dmrtd",
       "cell": "VSC-PACE",
       "driver": "dart",
-      "profile": "profiles/a59b/VSC-pace-ga4-6a00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6a00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -6425,7 +6425,7 @@
       "arm": "passauf",
       "cell": "VSC-PACE",
       "driver": "rust",
-      "profile": "profiles/a59b/VSC-pace-ga4-6a00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6a00.json",
       "expect_outcome": "status_only"
     },
     {
@@ -6439,7 +6439,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6a88.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6a88.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -6456,7 +6456,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6a88.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6a88.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -6473,7 +6473,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6a88.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6a88.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -6490,7 +6490,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga4-6a88.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6a88.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -6507,7 +6507,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga4-6a88.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6a88.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -6524,7 +6524,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6a88.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6a88.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -6541,7 +6541,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6a88.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6a88.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -6558,7 +6558,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga4-6a88.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6a88.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -6572,7 +6572,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59b/VSC-pace-ga4-6a88.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6a88.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -6583,7 +6583,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59b/VSC-pace-ga4-6a88.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6a88.json",
       "expect_outcome": "silent"
     },
     {
@@ -6594,7 +6594,7 @@
       "arm": "emrtd-dotnet",
       "cell": "VSC-PACE",
       "driver": "dotnet",
-      "profile": "profiles/a59b/VSC-pace-ga4-6a88.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6a88.json",
       "expect_outcome": "status_only"
     },
     {
@@ -6605,7 +6605,7 @@
       "arm": "dmrtd",
       "cell": "VSC-PACE",
       "driver": "dart",
-      "profile": "profiles/a59b/VSC-pace-ga4-6a88.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6a88.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -6619,7 +6619,7 @@
       "arm": "passauf",
       "cell": "VSC-PACE",
       "driver": "rust",
-      "profile": "profiles/a59b/VSC-pace-ga4-6a88.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6a88.json",
       "expect_outcome": "status_only"
     },
     {
@@ -6633,7 +6633,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6b00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6b00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -6650,7 +6650,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6b00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6b00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -6667,7 +6667,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6b00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6b00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -6684,7 +6684,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga4-6b00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6b00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -6701,7 +6701,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga4-6b00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6b00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -6718,7 +6718,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6b00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6b00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -6735,7 +6735,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6b00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6b00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -6752,7 +6752,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga4-6b00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6b00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -6766,7 +6766,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59b/VSC-pace-ga4-6b00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6b00.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -6777,7 +6777,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59b/VSC-pace-ga4-6b00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6b00.json",
       "expect_outcome": "silent"
     },
     {
@@ -6788,7 +6788,7 @@
       "arm": "emrtd-dotnet",
       "cell": "VSC-PACE",
       "driver": "dotnet",
-      "profile": "profiles/a59b/VSC-pace-ga4-6b00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6b00.json",
       "expect_outcome": "status_only"
     },
     {
@@ -6799,7 +6799,7 @@
       "arm": "dmrtd",
       "cell": "VSC-PACE",
       "driver": "dart",
-      "profile": "profiles/a59b/VSC-pace-ga4-6b00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6b00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -6813,7 +6813,7 @@
       "arm": "passauf",
       "cell": "VSC-PACE",
       "driver": "rust",
-      "profile": "profiles/a59b/VSC-pace-ga4-6b00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6b00.json",
       "expect_outcome": "status_only"
     },
     {
@@ -6827,7 +6827,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6c00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6c00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -6844,7 +6844,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6c00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6c00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -6861,7 +6861,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6c00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6c00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -6878,7 +6878,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga4-6c00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6c00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -6895,7 +6895,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga4-6c00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6c00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -6912,7 +6912,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6c00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6c00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -6929,7 +6929,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6c00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6c00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -6946,7 +6946,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga4-6c00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6c00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -6960,7 +6960,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59b/VSC-pace-ga4-6c00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6c00.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -6971,7 +6971,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59b/VSC-pace-ga4-6c00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6c00.json",
       "expect_outcome": "silent"
     },
     {
@@ -6982,7 +6982,7 @@
       "arm": "emrtd-dotnet",
       "cell": "VSC-PACE",
       "driver": "dotnet",
-      "profile": "profiles/a59b/VSC-pace-ga4-6c00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6c00.json",
       "expect_outcome": "not_applicable",
       "expect_reason": "6C00: emrtd-dotnet's transport resends the command once with its last byte set to SW2 (PcscTransport.Transmit, src/Emrtd/Transport.cs; the driver's vpcd transport does the same); the fault fires once, so the resend is a command after the fault and the run is not_applicable, reported apart"
     },
@@ -6994,7 +6994,7 @@
       "arm": "dmrtd",
       "cell": "VSC-PACE",
       "driver": "dart",
-      "profile": "profiles/a59b/VSC-pace-ga4-6c00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6c00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -7008,7 +7008,7 @@
       "arm": "passauf",
       "cell": "VSC-PACE",
       "driver": "rust",
-      "profile": "profiles/a59b/VSC-pace-ga4-6c00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6c00.json",
       "expect_outcome": "not_applicable",
       "expect_reason": "6C00: the library resends the command; the fault fires once, so the resend is a command after the fault and the run is not_applicable, reported apart"
     },
@@ -7023,7 +7023,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6e00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6e00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -7040,7 +7040,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6e00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6e00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -7057,7 +7057,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6e00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6e00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -7074,7 +7074,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga4-6e00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6e00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -7091,7 +7091,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga4-6e00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6e00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -7108,7 +7108,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6e00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6e00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -7125,7 +7125,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6e00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6e00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -7142,7 +7142,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga4-6e00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6e00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -7156,7 +7156,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59b/VSC-pace-ga4-6e00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6e00.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -7167,7 +7167,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59b/VSC-pace-ga4-6e00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6e00.json",
       "expect_outcome": "silent"
     },
     {
@@ -7178,7 +7178,7 @@
       "arm": "emrtd-dotnet",
       "cell": "VSC-PACE",
       "driver": "dotnet",
-      "profile": "profiles/a59b/VSC-pace-ga4-6e00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6e00.json",
       "expect_outcome": "status_only"
     },
     {
@@ -7189,7 +7189,7 @@
       "arm": "dmrtd",
       "cell": "VSC-PACE",
       "driver": "dart",
-      "profile": "profiles/a59b/VSC-pace-ga4-6e00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6e00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -7203,7 +7203,7 @@
       "arm": "passauf",
       "cell": "VSC-PACE",
       "driver": "rust",
-      "profile": "profiles/a59b/VSC-pace-ga4-6e00.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6e00.json",
       "expect_outcome": "status_only"
     },
     {
@@ -7217,7 +7217,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6fff.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6fff.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -7234,7 +7234,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6fff.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6fff.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -7251,7 +7251,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6fff.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6fff.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -7268,7 +7268,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga4-6fff.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6fff.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -7285,7 +7285,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga4-6fff.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6fff.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -7302,7 +7302,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6fff.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6fff.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -7319,7 +7319,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-6fff.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6fff.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -7336,7 +7336,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga4-6fff.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6fff.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -7350,7 +7350,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59b/VSC-pace-ga4-6fff.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6fff.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -7361,7 +7361,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59b/VSC-pace-ga4-6fff.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6fff.json",
       "expect_outcome": "silent"
     },
     {
@@ -7372,7 +7372,7 @@
       "arm": "emrtd-dotnet",
       "cell": "VSC-PACE",
       "driver": "dotnet",
-      "profile": "profiles/a59b/VSC-pace-ga4-6fff.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6fff.json",
       "expect_outcome": "status_only"
     },
     {
@@ -7383,7 +7383,7 @@
       "arm": "dmrtd",
       "cell": "VSC-PACE",
       "driver": "dart",
-      "profile": "profiles/a59b/VSC-pace-ga4-6fff.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6fff.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -7397,7 +7397,7 @@
       "arm": "passauf",
       "cell": "VSC-PACE",
       "driver": "rust",
-      "profile": "profiles/a59b/VSC-pace-ga4-6fff.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-6fff.json",
       "expect_outcome": "status_only"
     },
     {
@@ -7411,7 +7411,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-no-response.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-no-response.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -7428,7 +7428,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-no-response.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-no-response.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -7445,7 +7445,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-no-response.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-no-response.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -7462,7 +7462,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga4-no-response.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-no-response.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -7479,7 +7479,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga4-no-response.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-no-response.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -7496,7 +7496,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-no-response.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-no-response.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -7513,7 +7513,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-no-response.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-no-response.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -7530,7 +7530,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga4-no-response.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-no-response.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -7544,7 +7544,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59b/VSC-pace-ga4-no-response.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-no-response.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -7555,7 +7555,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59b/VSC-pace-ga4-no-response.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-no-response.json",
       "expect_outcome": "silent"
     },
     {
@@ -7566,7 +7566,7 @@
       "arm": "emrtd-dotnet",
       "cell": "VSC-PACE",
       "driver": "dotnet",
-      "profile": "profiles/a59b/VSC-pace-ga4-no-response.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-no-response.json",
       "expect_outcome": "status_only"
     },
     {
@@ -7577,7 +7577,7 @@
       "arm": "dmrtd",
       "cell": "VSC-PACE",
       "driver": "dart",
-      "profile": "profiles/a59b/VSC-pace-ga4-no-response.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-no-response.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -7591,7 +7591,7 @@
       "arm": "passauf",
       "cell": "VSC-PACE",
       "driver": "rust",
-      "profile": "profiles/a59b/VSC-pace-ga4-no-response.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-no-response.json",
       "expect_outcome": "surfaced",
       "expect_reason": "no answer: passauf v0.2.0 panics (caught at the call boundary), v0.2.1 returns CardLost"
     },
@@ -7606,7 +7606,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-timeout.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-timeout.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -7623,7 +7623,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-timeout.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-timeout.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -7640,7 +7640,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-timeout.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-timeout.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -7657,7 +7657,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga4-timeout.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-timeout.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -7674,7 +7674,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga4-timeout.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-timeout.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -7691,7 +7691,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-timeout.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-timeout.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -7708,7 +7708,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-timeout.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-timeout.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -7725,7 +7725,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga4-timeout.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-timeout.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -7739,7 +7739,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59b/VSC-pace-ga4-timeout.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-timeout.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -7750,7 +7750,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59b/VSC-pace-ga4-timeout.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-timeout.json",
       "expect_outcome": "silent"
     },
     {
@@ -7761,7 +7761,7 @@
       "arm": "emrtd-dotnet",
       "cell": "VSC-PACE",
       "driver": "dotnet",
-      "profile": "profiles/a59b/VSC-pace-ga4-timeout.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-timeout.json",
       "expect_outcome": "surfaced",
       "expect_reason": "timeout: the transport's read times out (IOException); emrtd-dotnet falls back to BAC only on CardException or CryptographicException, so the error reaches the caller"
     },
@@ -7773,7 +7773,7 @@
       "arm": "dmrtd",
       "cell": "VSC-PACE",
       "driver": "dart",
-      "profile": "profiles/a59b/VSC-pace-ga4-timeout.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-timeout.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -7787,7 +7787,7 @@
       "arm": "passauf",
       "cell": "VSC-PACE",
       "driver": "rust",
-      "profile": "profiles/a59b/VSC-pace-ga4-timeout.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-timeout.json",
       "expect_outcome": "surfaced",
       "expect_reason": "no answer: passauf v0.2.0 panics (caught at the call boundary), v0.2.1 returns CardLost"
     },
@@ -7802,7 +7802,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-transport-abort.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-transport-abort.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -7820,7 +7820,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-transport-abort.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-transport-abort.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -7837,7 +7837,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-transport-abort.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-transport-abort.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -7855,7 +7855,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga4-transport-abort.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-transport-abort.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -7872,7 +7872,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga4-transport-abort.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-transport-abort.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -7889,7 +7889,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-transport-abort.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-transport-abort.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -7906,7 +7906,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59b/VSC-pace-ga4-transport-abort.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-transport-abort.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -7924,7 +7924,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59b/VSC-pace-ga4-transport-abort.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-transport-abort.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -7938,7 +7938,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59b/VSC-pace-ga4-transport-abort.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-transport-abort.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -7949,7 +7949,7 @@
       "cell": "VSC-PACE",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59b/VSC-pace-ga4-transport-abort.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-transport-abort.json",
       "expect_outcome": "surfaced",
       "expect_reason": "transport_abort: the connection is closed, so the BAC fallback after the PACE failure fails as well"
     },
@@ -7961,7 +7961,7 @@
       "arm": "emrtd-dotnet",
       "cell": "VSC-PACE",
       "driver": "dotnet",
-      "profile": "profiles/a59b/VSC-pace-ga4-transport-abort.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-transport-abort.json",
       "expect_outcome": "surfaced",
       "expect_reason": "transport_abort: the connection is closed, so the BAC fallback after the PACE failure fails as well"
     },
@@ -7973,7 +7973,7 @@
       "arm": "dmrtd",
       "cell": "VSC-PACE",
       "driver": "dart",
-      "profile": "profiles/a59b/VSC-pace-ga4-transport-abort.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-transport-abort.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -7987,7 +7987,7 @@
       "arm": "passauf",
       "cell": "VSC-PACE",
       "driver": "rust",
-      "profile": "profiles/a59b/VSC-pace-ga4-transport-abort.json",
+      "profile": "profiles/independent-steps/VSC-pace-ga4-transport-abort.json",
       "expect_outcome": "surfaced",
       "expect_reason": "no answer: passauf v0.2.0 panics (caught at the call boundary), v0.2.1 returns CardLost"
     }

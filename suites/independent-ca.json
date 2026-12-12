@@ -1,8 +1,8 @@
 {
-  "suite_id": "a59-ca",
+  "suite_id": "independent-ca",
   "seed": 1,
   "n": 1,
-  "description": "Chip Authentication rejected at MSE:Set AT on the independent chip, 13 status words, every CA arm; expectations as on the harness chip (profiles/generate_a59_ca_profiles.py).",
+  "description": "Chip Authentication rejected at MSE:Set AT on the independent chip, 13 status words, every CA arm; expectations as on the harness chip (profiles/generate_independent_ca_profiles.py).",
   "entries": [
     {
       "scenario_id": "VSC-ca-mse-set-at-6300-gmrtd-8fea245-default",
@@ -15,7 +15,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6300.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6300.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -32,7 +32,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6300.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6300.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -49,7 +49,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6300.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6300.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -66,7 +66,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6300.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6300.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -83,7 +83,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6300.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6300.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -100,7 +100,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6300.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6300.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -117,7 +117,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6300.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6300.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -134,7 +134,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6300.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6300.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -148,7 +148,7 @@
       "cell": "VSC-CA",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6300.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6300.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -159,7 +159,7 @@
       "cell": "VSC-CA",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6300.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6300.json",
       "expect_outcome": "silent"
     },
     {
@@ -173,7 +173,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6700.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6700.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -190,7 +190,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6700.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6700.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -207,7 +207,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6700.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6700.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -224,7 +224,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6700.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6700.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -241,7 +241,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6700.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6700.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -258,7 +258,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6700.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6700.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -275,7 +275,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6700.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6700.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -292,7 +292,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6700.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6700.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -306,7 +306,7 @@
       "cell": "VSC-CA",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6700.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6700.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -317,7 +317,7 @@
       "cell": "VSC-CA",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6700.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6700.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -331,7 +331,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6800.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6800.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -348,7 +348,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6800.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6800.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -365,7 +365,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6800.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6800.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -382,7 +382,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6800.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6800.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -399,7 +399,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6800.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6800.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -416,7 +416,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6800.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6800.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -433,7 +433,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6800.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6800.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -450,7 +450,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6800.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6800.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -464,7 +464,7 @@
       "cell": "VSC-CA",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6800.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6800.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -475,7 +475,7 @@
       "cell": "VSC-CA",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6800.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6800.json",
       "expect_outcome": "silent"
     },
     {
@@ -489,7 +489,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6900.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6900.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -506,7 +506,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6900.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6900.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -523,7 +523,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6900.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6900.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -540,7 +540,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6900.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6900.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -557,7 +557,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6900.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6900.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -574,7 +574,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6900.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6900.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -591,7 +591,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6900.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6900.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -608,7 +608,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6900.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6900.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -622,7 +622,7 @@
       "cell": "VSC-CA",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6900.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6900.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -633,7 +633,7 @@
       "cell": "VSC-CA",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6900.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6900.json",
       "expect_outcome": "silent"
     },
     {
@@ -647,7 +647,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6982.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6982.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -664,7 +664,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6982.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6982.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -681,7 +681,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6982.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6982.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -698,7 +698,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6982.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6982.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -715,7 +715,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6982.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6982.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -732,7 +732,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6982.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6982.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -749,7 +749,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6982.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6982.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -766,7 +766,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6982.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6982.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -780,7 +780,7 @@
       "cell": "VSC-CA",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6982.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6982.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -791,7 +791,7 @@
       "cell": "VSC-CA",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6982.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6982.json",
       "expect_outcome": "silent"
     },
     {
@@ -805,7 +805,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6a00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6a00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -822,7 +822,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6a00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6a00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -839,7 +839,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6a00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6a00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -856,7 +856,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6a00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6a00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -873,7 +873,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6a00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6a00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -890,7 +890,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6a00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6a00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -907,7 +907,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6a00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6a00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -924,7 +924,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6a00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6a00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -938,7 +938,7 @@
       "cell": "VSC-CA",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6a00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6a00.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -949,7 +949,7 @@
       "cell": "VSC-CA",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6a00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6a00.json",
       "expect_outcome": "silent"
     },
     {
@@ -963,7 +963,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6a80.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6a80.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -980,7 +980,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6a80.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6a80.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -997,7 +997,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6a80.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6a80.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -1014,7 +1014,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6a80.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6a80.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1031,7 +1031,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6a80.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6a80.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1048,7 +1048,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6a80.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6a80.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -1065,7 +1065,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6a80.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6a80.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -1082,7 +1082,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6a80.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6a80.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1096,7 +1096,7 @@
       "cell": "VSC-CA",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6a80.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6a80.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -1107,7 +1107,7 @@
       "cell": "VSC-CA",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6a80.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6a80.json",
       "expect_outcome": "silent"
     },
     {
@@ -1121,7 +1121,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6a88.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6a88.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -1138,7 +1138,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6a88.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6a88.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -1155,7 +1155,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6a88.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6a88.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -1172,7 +1172,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6a88.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6a88.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1189,7 +1189,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6a88.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6a88.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1206,7 +1206,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6a88.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6a88.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -1223,7 +1223,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6a88.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6a88.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -1240,7 +1240,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6a88.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6a88.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1254,7 +1254,7 @@
       "cell": "VSC-CA",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6a88.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6a88.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -1265,7 +1265,7 @@
       "cell": "VSC-CA",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6a88.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6a88.json",
       "expect_outcome": "silent"
     },
     {
@@ -1279,7 +1279,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6b00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6b00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -1296,7 +1296,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6b00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6b00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -1313,7 +1313,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6b00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6b00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -1330,7 +1330,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6b00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6b00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1347,7 +1347,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6b00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6b00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1364,7 +1364,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6b00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6b00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -1381,7 +1381,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6b00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6b00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -1398,7 +1398,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6b00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6b00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1412,7 +1412,7 @@
       "cell": "VSC-CA",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6b00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6b00.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -1423,7 +1423,7 @@
       "cell": "VSC-CA",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6b00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6b00.json",
       "expect_outcome": "silent"
     },
     {
@@ -1437,7 +1437,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6c00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6c00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -1454,7 +1454,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6c00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6c00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -1471,7 +1471,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6c00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6c00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -1488,7 +1488,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6c00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6c00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1505,7 +1505,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6c00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6c00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1522,7 +1522,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6c00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6c00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -1539,7 +1539,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6c00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6c00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -1556,7 +1556,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6c00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6c00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1570,7 +1570,7 @@
       "cell": "VSC-CA",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6c00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6c00.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -1581,7 +1581,7 @@
       "cell": "VSC-CA",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6c00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6c00.json",
       "expect_outcome": "silent"
     },
     {
@@ -1595,7 +1595,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6e00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6e00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -1612,7 +1612,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6e00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6e00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -1629,7 +1629,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6e00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6e00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -1646,7 +1646,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6e00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6e00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1663,7 +1663,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6e00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6e00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1680,7 +1680,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6e00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6e00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -1697,7 +1697,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6e00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6e00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -1714,7 +1714,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6e00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6e00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1728,7 +1728,7 @@
       "cell": "VSC-CA",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6e00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6e00.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -1739,7 +1739,7 @@
       "cell": "VSC-CA",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6e00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6e00.json",
       "expect_outcome": "silent"
     },
     {
@@ -1753,7 +1753,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6f00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6f00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -1770,7 +1770,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6f00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6f00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -1787,7 +1787,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6f00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6f00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -1804,7 +1804,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6f00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6f00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1821,7 +1821,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6f00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6f00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1838,7 +1838,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6f00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6f00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -1855,7 +1855,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6f00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6f00.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -1872,7 +1872,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6f00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6f00.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1886,7 +1886,7 @@
       "cell": "VSC-CA",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6f00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6f00.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -1897,7 +1897,7 @@
       "cell": "VSC-CA",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6f00.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6f00.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -1911,7 +1911,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6fff.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6fff.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -1928,7 +1928,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6fff.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6fff.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -1945,7 +1945,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6fff.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6fff.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -1962,7 +1962,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6fff.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6fff.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1979,7 +1979,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6fff.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6fff.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -1996,7 +1996,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6fff.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6fff.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -2013,7 +2013,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6fff.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6fff.json",
       "expect_outcome": [
         "status_only",
         "not_applicable"
@@ -2030,7 +2030,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6fff.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6fff.json",
       "expect_outcome": [
         "surfaced",
         "not_applicable"
@@ -2044,7 +2044,7 @@
       "cell": "VSC-CA",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6fff.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6fff.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -2055,7 +2055,7 @@
       "cell": "VSC-CA",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/a59ca/VSC-ca-mse-set-at-6fff.json",
+      "profile": "profiles/independent-ca/VSC-ca-mse-set-at-6fff.json",
       "expect_outcome": "surfaced"
     }
   ]

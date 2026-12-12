@@ -94,7 +94,7 @@ Entry fields:
 | `expect_observation` | Observations pinned in addition to the outcome, for example `{"succeeded": true, "returned_error": false}` for a positive control |
 | `expect_reason` | Optional: why the entry expects this outcome, where it differs from the rest of its cell |
 | `n` | Optional: runs of this entry, instead of the manifest's `n` |
-| `source_suite` | Optional, in derived manifests (`heldout-passauf-v021`): the manifest the entry was copied from |
+| `source_suite` | Optional, in derived manifests (`passauf-v021`): the manifest the entry was copied from |
 
 `hushprobe list suites`, `list drivers` and `list coverage SUITE` print what the manifests hold, and
 `hushprobe generate` builds a new manifest from them ([user guide](USER-GUIDE.md)).

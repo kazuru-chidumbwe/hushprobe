@@ -437,7 +437,7 @@ def main() -> None:
                 repeat.append(e)
     write("independent-repeat", f"PACE positive control on the independent chip, {REPEAT_N} runs per library.", repeat)
 
-    write("heldout-passauf-v021", "passauf v0.2.1 (05098d8), built from drivers/rust-v0.2.1 "
+    write("passauf-v021", "passauf v0.2.1 (05098d8), built from drivers/rust-v0.2.1 "
           "(HUSHPROBE_PASSAUF_DRIVER=drivers/rust-v0.2.1): the passauf entries of the pace, independent and controls "
           "suites, and the PACE positive control 100 times.", passauf_v021({"pace": pace, "independent": independent, "controls": controls, "independent-repeat": repeat}))
 

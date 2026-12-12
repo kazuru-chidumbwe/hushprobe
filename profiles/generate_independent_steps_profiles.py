@@ -6,7 +6,7 @@ the 13 status words of profiles/generate_profiles.py and its 3 channel faults. S
 the independent chip (vsmartcard and OpenPACE, tools/vsmartcard/emrtd_card.py) can fail them. profiles/independent/
 holds the ICAO TR Part 4 cells (7 of them at steps 2 to 4); this adds the other 41 cells at steps 2 to 4: the 13
 status words minus the ICAO ones at each step, and the 3 channel faults (emrtd_card.py pace_channel). Writes
-profiles/a59b/*.json and suites/a59b-pace-steps.json.
+profiles/independent-steps/*.json and suites/independent-pace-steps.json.
 
 Expectation: every entry expects what the same library arm does on the independent cell at the same step with 6A80
 (VSC-pace-<step>-6a80 in suites/independent.json), since no reader branches on which status word ends PACE: each
@@ -46,7 +46,7 @@ def adjust(entry: dict, channel: str, sw: str) -> dict:
 
 
 def main() -> None:
-    out = ROOT / "profiles" / "a59b"
+    out = ROOT / "profiles" / "independent-steps"
     out.mkdir(exist_ok=True)
     for old in out.glob("*.json"):
         old.unlink()
@@ -73,14 +73,14 @@ def main() -> None:
                 n = {k: v for k, v in e.items() if k not in ("icao_p4", "expect_reason")}
                 n["scenario_id"] = e["scenario_id"].replace(ref_case, pid)
                 n["test_case"] = pid
-                n["profile"] = f"profiles/a59b/{pid}.json"
+                n["profile"] = f"profiles/independent-steps/{pid}.json"
                 entries.append(adjust(n, channel, sw))
-    suite = {"suite_id": "a59b-pace-steps", "seed": 1, "n": 1,
+    suite = {"suite_id": "independent-pace-steps", "seed": 1, "n": 1,
              "description": ("The 41 PACE failure kinds the independent chip fails at General Authenticate steps 2 to 4 "
                              "besides the ICAO cells (status words and channel faults); expectations from the 6A80 cell "
-                             "at the same step (profiles/generate_a59b_profiles.py)."),
+                             "at the same step (profiles/generate_independent_steps_profiles.py)."),
              "entries": entries}
-    (ROOT / "suites/a59b-pace-steps.json").write_text(json.dumps(suite, indent=2) + "\n", encoding="utf-8", newline="\n")
+    (ROOT / "suites/independent-pace-steps.json").write_text(json.dumps(suite, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(f"wrote {n_prof} profiles, {len(entries)} entries")
 
 

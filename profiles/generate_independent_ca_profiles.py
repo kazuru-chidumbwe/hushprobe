@@ -5,7 +5,7 @@ The harness chip rejects Chip Authentication at MSE:Set AT after BAC (profiles/c
 chip (vsmartcard and OpenPACE, tools/vsmartcard/emrtd_card.py) serves DG14 (the harness chip's CA sample,
 testdata/dg14/ca-v2-sample.hex, listed in EF.COM and in an SOD with its real hash, simulator/fixtures/vsc-sod-dg1-dg14.hex)
 and answers the first Chip Authentication command (MSE:Set AT 41A4 or MSE:Set KAT 41A6) with the status word, under
-the PACE secure-messaging channel. Writes profiles/a59ca/*.json and suites/a59-ca.json.
+the PACE secure-messaging channel. Writes profiles/independent-ca/*.json and suites/independent-ca.json.
 
 Each profile also carries the harness-chip "ca_injection" block (mse_set_at and the status word) as metadata: the
 drivers take the recorded fault point from it; the independent chip ignores it.
@@ -32,7 +32,7 @@ VSC_MRZ = {"document_number": "T22000129", "date_of_birth": "640812", "date_of_e
 
 
 def main() -> None:
-    out = ROOT / "profiles" / "a59ca"
+    out = ROOT / "profiles" / "independent-ca"
     out.mkdir(exist_ok=True)
     for old in out.glob("*.json"):
         old.unlink()
@@ -43,18 +43,18 @@ def main() -> None:
              "mechanism": "CA", "condition": "ca_reject_after_pace", "tier": "independent", "peer": "vsmartcard",
              "mrz": dict(VSC_MRZ), "vsmartcard": {"dg14": True, "ca_sw": sw},
              "ca_injection": {"ca_fail_on": "mse_set_at", "ca_sw": sw}}
-        rel = f"profiles/a59ca/{pid}.json"
+        rel = f"profiles/independent-ca/{pid}.json"
         (ROOT / rel).write_text(json.dumps(p, indent=2) + "\n", encoding="utf-8", newline="\n")
         expect = gs.expect_for(p, "CA")
         for e in gs.entries_for(rel, p, "VSC-CA", expect):
             if e["library"] in gs.INDEPENDENT_PACE_FLAKY:
                 e["expect_outcome"] = [e["expect_outcome"], gs.NA]
             entries.append(e)
-    suite = {"suite_id": "a59-ca", "seed": 1, "n": 1,
+    suite = {"suite_id": "independent-ca", "seed": 1, "n": 1,
              "description": ("Chip Authentication rejected at MSE:Set AT on the independent chip, 13 status words, every "
-                             "CA arm; expectations as on the harness chip (profiles/generate_a59_ca_profiles.py)."),
+                             "CA arm; expectations as on the harness chip (profiles/generate_independent_ca_profiles.py)."),
              "entries": entries}
-    (ROOT / "suites/a59-ca.json").write_text(json.dumps(suite, indent=2) + "\n", encoding="utf-8", newline="\n")
+    (ROOT / "suites/independent-ca.json").write_text(json.dumps(suite, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(f"wrote {len(STATUS_WORDS)} profiles, {len(entries)} entries")
 
 

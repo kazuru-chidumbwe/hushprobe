@@ -1,6 +1,6 @@
 {
-  "suite_id": "u6-jmrtd",
-  "description": "JMRTD 0.8.9, PACE step 4 completed by the independent chip and answered 9000 with a changed body (empty 7C, truncated 86, wrong token, no data), both integrators, with the PACE positive control. Expectations from the 0.8.9 source (profiles/generate_u6_profiles.py).",
+  "suite_id": "pace-body-jmrtd",
+  "description": "JMRTD 0.8.9, PACE step 4 completed by the independent chip and answered 9000 with a changed body (empty 7C, truncated 86, wrong token, no data), both integrators, with the PACE positive control. Expectations from the 0.8.9 source (profiles/generate_pace_body_profiles.py).",
   "seed": 1,
   "n": 1,
   "entries": [
@@ -12,7 +12,7 @@
       "cell": "VSC-PACE-GA4BODY",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/u6/VSC-pace-ga4body-empty-7c.json",
+      "profile": "profiles/pace-body/VSC-pace-ga4body-empty-7c.json",
       "expect_outcome": "silent"
     },
     {
@@ -23,7 +23,7 @@
       "cell": "VSC-PACE-GA4BODY",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/u6/VSC-pace-ga4body-empty-7c.json",
+      "profile": "profiles/pace-body/VSC-pace-ga4body-empty-7c.json",
       "expect_outcome": "silent"
     },
     {
@@ -34,7 +34,7 @@
       "cell": "VSC-PACE-GA4BODY",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/u6/VSC-pace-ga4body-truncated-86.json",
+      "profile": "profiles/pace-body/VSC-pace-ga4body-truncated-86.json",
       "expect_outcome": "silent"
     },
     {
@@ -45,7 +45,7 @@
       "cell": "VSC-PACE-GA4BODY",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/u6/VSC-pace-ga4body-truncated-86.json",
+      "profile": "profiles/pace-body/VSC-pace-ga4body-truncated-86.json",
       "expect_outcome": "silent"
     },
     {
@@ -56,7 +56,7 @@
       "cell": "VSC-PACE-GA4BODY",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/u6/VSC-pace-ga4body-wrong-token.json",
+      "profile": "profiles/pace-body/VSC-pace-ga4body-wrong-token.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -67,7 +67,7 @@
       "cell": "VSC-PACE-GA4BODY",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/u6/VSC-pace-ga4body-wrong-token.json",
+      "profile": "profiles/pace-body/VSC-pace-ga4body-wrong-token.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -78,7 +78,7 @@
       "cell": "VSC-PACE-GA4BODY",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/u6/VSC-pace-ga4body-no-data.json",
+      "profile": "profiles/pace-body/VSC-pace-ga4body-no-data.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -89,7 +89,7 @@
       "cell": "VSC-PACE-GA4BODY",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/u6/VSC-pace-ga4body-no-data.json",
+      "profile": "profiles/pace-body/VSC-pace-ga4body-no-data.json",
       "expect_outcome": "surfaced"
     },
     {

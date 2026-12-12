@@ -1,6 +1,6 @@
 {
-  "suite_id": "u7-bac",
-  "description": "A chip without PACE that serves LDS files after a failed BAC, read over BAC with the right and a wrong MRZ, every library entry. Expectations from source (profiles/generate_u7_profiles.py).",
+  "suite_id": "bac-only",
+  "description": "A chip without PACE that serves LDS files after a failed BAC, read over BAC with the right and a wrong MRZ, every library entry. Expectations from source (profiles/generate_bac_only_profiles.py).",
   "seed": 1,
   "n": 1,
   "entries": [
@@ -15,7 +15,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/u7/VSC-bac-only-success.json",
+      "profile": "profiles/bac-only/VSC-bac-only-success.json",
       "expect_outcome": "not_applicable"
     },
     {
@@ -29,7 +29,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/u7/VSC-bac-only-success.json",
+      "profile": "profiles/bac-only/VSC-bac-only-success.json",
       "expect_outcome": "not_applicable"
     },
     {
@@ -43,7 +43,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/u7/VSC-bac-only-success.json",
+      "profile": "profiles/bac-only/VSC-bac-only-success.json",
       "expect_outcome": "not_applicable"
     },
     {
@@ -57,7 +57,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/u7/VSC-bac-only-success.json",
+      "profile": "profiles/bac-only/VSC-bac-only-success.json",
       "expect_outcome": "not_applicable"
     },
     {
@@ -71,7 +71,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/u7/VSC-bac-only-success.json",
+      "profile": "profiles/bac-only/VSC-bac-only-success.json",
       "expect_outcome": "not_applicable"
     },
     {
@@ -85,7 +85,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/u7/VSC-bac-only-success.json",
+      "profile": "profiles/bac-only/VSC-bac-only-success.json",
       "expect_outcome": "not_applicable"
     },
     {
@@ -99,7 +99,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/u7/VSC-bac-only-success.json",
+      "profile": "profiles/bac-only/VSC-bac-only-success.json",
       "expect_outcome": "not_applicable"
     },
     {
@@ -113,7 +113,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/u7/VSC-bac-only-success.json",
+      "profile": "profiles/bac-only/VSC-bac-only-success.json",
       "expect_outcome": "not_applicable"
     },
     {
@@ -124,7 +124,7 @@
       "cell": "VSC-bac-only-success",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/u7/VSC-bac-only-success.json",
+      "profile": "profiles/bac-only/VSC-bac-only-success.json",
       "expect_outcome": "not_applicable"
     },
     {
@@ -135,7 +135,7 @@
       "cell": "VSC-bac-only-success",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/u7/VSC-bac-only-success.json",
+      "profile": "profiles/bac-only/VSC-bac-only-success.json",
       "expect_outcome": "not_applicable"
     },
     {
@@ -146,7 +146,7 @@
       "arm": "emrtd-dotnet",
       "cell": "VSC-bac-only-success",
       "driver": "dotnet",
-      "profile": "profiles/u7/VSC-bac-only-success.json",
+      "profile": "profiles/bac-only/VSC-bac-only-success.json",
       "expect_outcome": "not_applicable"
     },
     {
@@ -157,7 +157,7 @@
       "arm": "dmrtd",
       "cell": "VSC-bac-only-success",
       "driver": "dart",
-      "profile": "profiles/u7/VSC-bac-only-success.json",
+      "profile": "profiles/bac-only/VSC-bac-only-success.json",
       "expect_outcome": "not_applicable"
     },
     {
@@ -168,7 +168,7 @@
       "arm": "passauf",
       "cell": "VSC-bac-only-success",
       "driver": "rust",
-      "profile": "profiles/u7/VSC-bac-only-success.json",
+      "profile": "profiles/bac-only/VSC-bac-only-success.json",
       "expect_outcome": "not_applicable"
     },
     {
@@ -182,7 +182,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/u7/VSC-bac-only-wrong-mrz.json",
+      "profile": "profiles/bac-only/VSC-bac-only-wrong-mrz.json",
       "expect_outcome": "status_only"
     },
     {
@@ -196,7 +196,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/u7/VSC-bac-only-wrong-mrz.json",
+      "profile": "profiles/bac-only/VSC-bac-only-wrong-mrz.json",
       "expect_outcome": "status_only"
     },
     {
@@ -210,7 +210,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/u7/VSC-bac-only-wrong-mrz.json",
+      "profile": "profiles/bac-only/VSC-bac-only-wrong-mrz.json",
       "expect_outcome": "status_only"
     },
     {
@@ -224,7 +224,7 @@
       "gmrtd_pin": "8fea245",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/u7/VSC-bac-only-wrong-mrz.json",
+      "profile": "profiles/bac-only/VSC-bac-only-wrong-mrz.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -238,7 +238,7 @@
       "gmrtd_pin": "64bd6ab",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/u7/VSC-bac-only-wrong-mrz.json",
+      "profile": "profiles/bac-only/VSC-bac-only-wrong-mrz.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -252,7 +252,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": false,
-      "profile": "profiles/u7/VSC-bac-only-wrong-mrz.json",
+      "profile": "profiles/bac-only/VSC-bac-only-wrong-mrz.json",
       "expect_outcome": "status_only"
     },
     {
@@ -266,7 +266,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": true,
       "guard": false,
-      "profile": "profiles/u7/VSC-bac-only-wrong-mrz.json",
+      "profile": "profiles/bac-only/VSC-bac-only-wrong-mrz.json",
       "expect_outcome": "status_only"
     },
     {
@@ -280,7 +280,7 @@
       "gmrtd_pin": "b861835",
       "allow_bac_fallback": false,
       "guard": true,
-      "profile": "profiles/u7/VSC-bac-only-wrong-mrz.json",
+      "profile": "profiles/bac-only/VSC-bac-only-wrong-mrz.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -291,7 +291,7 @@
       "cell": "VSC-bac-only-wrong-mrz",
       "driver": "java",
       "integrator": "propagate",
-      "profile": "profiles/u7/VSC-bac-only-wrong-mrz.json",
+      "profile": "profiles/bac-only/VSC-bac-only-wrong-mrz.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -302,7 +302,7 @@
       "cell": "VSC-bac-only-wrong-mrz",
       "driver": "java",
       "integrator": "catch-continue",
-      "profile": "profiles/u7/VSC-bac-only-wrong-mrz.json",
+      "profile": "profiles/bac-only/VSC-bac-only-wrong-mrz.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -313,7 +313,7 @@
       "arm": "emrtd-dotnet",
       "cell": "VSC-bac-only-wrong-mrz",
       "driver": "dotnet",
-      "profile": "profiles/u7/VSC-bac-only-wrong-mrz.json",
+      "profile": "profiles/bac-only/VSC-bac-only-wrong-mrz.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -324,7 +324,7 @@
       "arm": "dmrtd",
       "cell": "VSC-bac-only-wrong-mrz",
       "driver": "dart",
-      "profile": "profiles/u7/VSC-bac-only-wrong-mrz.json",
+      "profile": "profiles/bac-only/VSC-bac-only-wrong-mrz.json",
       "expect_outcome": "surfaced"
     },
     {
@@ -335,7 +335,7 @@
       "arm": "passauf",
       "cell": "VSC-bac-only-wrong-mrz",
       "driver": "rust",
-      "profile": "profiles/u7/VSC-bac-only-wrong-mrz.json",
+      "profile": "profiles/bac-only/VSC-bac-only-wrong-mrz.json",
       "expect_outcome": "surfaced"
     }
   ]

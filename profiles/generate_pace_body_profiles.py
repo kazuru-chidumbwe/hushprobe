@@ -3,7 +3,7 @@
 
 The chip runs the real step 4 (it checks the reader's token and switches to the PACE session
 keys) and then answers 9000 with one of four bodies (tools/vsmartcard/emrtd_card.py, ga4_body).
-Writes profiles/u6/*.json and suites/u6-jmrtd.json. Expectations are written here, from the
+Writes profiles/pace-body/*.json and suites/pace-body-jmrtd.json. Expectations are written here, from the
 JMRTD 0.8.9 source.
 
 Source path (jmrtd-sources-0.8.9, scuba-smartcards 0.0.21 as shaded in the driver jar):
@@ -57,7 +57,7 @@ BODIES = {
 
 
 def main() -> None:
-    out = ROOT / "profiles" / "u6"
+    out = ROOT / "profiles" / "pace-body"
     out.mkdir(exist_ok=True)
     entries = []
     for body, (desc, exp_prop, exp_cc) in BODIES.items():
@@ -83,7 +83,7 @@ def main() -> None:
                 "cell": "VSC-PACE-GA4BODY",
                 "driver": "java",
                 "integrator": integrator,
-                "profile": f"profiles/u6/{pid}.json",
+                "profile": f"profiles/pace-body/{pid}.json",
                 "expect_outcome": exp,
             })
     for integrator in ("propagate", "catch-continue"):
@@ -100,16 +100,16 @@ def main() -> None:
             "expect_observation": {"succeeded": True, "returned_error": False},
         })
     suite = {
-        "suite_id": "u6-jmrtd",
+        "suite_id": "pace-body-jmrtd",
         "description": ("JMRTD 0.8.9, PACE step 4 completed by the independent chip and answered 9000 "
                         "with a changed body (empty 7C, truncated 86, wrong token, no data), both "
                         "integrators, with the PACE positive control. Expectations from the 0.8.9 source "
-                        "(profiles/generate_u6_profiles.py)."),
+                        "(profiles/generate_pace_body_profiles.py)."),
         "seed": 1,
         "n": 1,
         "entries": entries,
     }
-    (ROOT / "suites" / "u6-jmrtd.json").write_text(json.dumps(suite, indent=2) + "\n", encoding="utf-8", newline="\n")
+    (ROOT / "suites" / "pace-body-jmrtd.json").write_text(json.dumps(suite, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(f"{len(BODIES)} profiles, {len(entries)} entries")
 
 

@@ -4,8 +4,8 @@
 The independent chip serves no EF.CardAccess (card_access "none"), so every reader uses BAC. With a wrong MRZ
 the chip refuses EXTERNAL AUTHENTICATE; observe_refusals records that refusal as the delivered fault under
 "PACE", the key the drivers read for the access-control step. The chip serves LDS files in plain after a failed BAC
-(access_control "serve", vsmartcard as shipped); profiles/generate_u7b_profiles.py runs the same cells on a chip that
-serves and on one that enforces. Writes profiles/u7/*.json and suites/u7-bac.json.
+(access_control "serve", vsmartcard as shipped); profiles/generate_bac_only_access_profiles.py runs the same cells on a chip that
+serves and on one that enforces. Writes profiles/bac-only/*.json and suites/bac-only.json.
 
 Expectations for the wrong MRZ (the right MRZ is a positive control: not_applicable, read succeeds):
   gmrtd, every pin, default and opt-in fallback: performBac records the BAC error in Session.BacErr and
@@ -35,7 +35,7 @@ def expect_wrong(e: dict) -> str:
 
 
 def main() -> None:
-    out = ROOT / "profiles" / "u7"
+    out = ROOT / "profiles" / "bac-only"
     out.mkdir(exist_ok=True)
     cells = {
         "VSC-bac-only-success": ("Independent chip without PACE: BAC with the right MRZ", MRZ, "bac_only_success",
@@ -57,15 +57,15 @@ def main() -> None:
             n["scenario_id"] = e["scenario_id"].replace("VSC-pace-success", pid)
             n["test_case"] = pid
             n["cell"] = pid
-            n["profile"] = f"profiles/u7/{pid}.json"
+            n["profile"] = f"profiles/bac-only/{pid}.json"
             n["expect_outcome"] = "not_applicable" if pid.endswith("success") else expect_wrong(e)
             entries.append(n)
-    suite = {"suite_id": "u7-bac",
+    suite = {"suite_id": "bac-only",
              "description": ("A chip without PACE that serves LDS files after a failed BAC, read over BAC with the "
                              "right and a wrong MRZ, every library entry. Expectations from source "
-                             "(profiles/generate_u7_profiles.py)."),
+                             "(profiles/generate_bac_only_profiles.py)."),
              "seed": 1, "n": 1, "entries": entries}
-    (ROOT / "suites/u7-bac.json").write_text(json.dumps(suite, indent=2) + "\n", encoding="utf-8", newline="\n")
+    (ROOT / "suites/bac-only.json").write_text(json.dumps(suite, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(f"{len(entries)} entries")
 
 

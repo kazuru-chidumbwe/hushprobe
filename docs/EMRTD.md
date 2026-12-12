@@ -52,7 +52,7 @@ runs were reported apart.
   [ICAO-COVERAGE.md](ICAO-COVERAGE.md) maps each case to its profiles and suites and lists the cases left out.
 - **Controls:** a chip without PACE (BAC only), PACE with proprietary domain parameters, and PACE positive controls
   on the independent chip. The independent chip without PACE is also read with a wrong MRZ, once serving LDS files
-  after the failed BAC and once enforcing access control (`suites/u7-bac.json`, `suites/u7b-bac.json`). A harness chip whose profile configures no PACE failure refuses MSE:Set AT with 6A80
+  after the failed BAC and once enforcing access control (`suites/bac-only.json`, `suites/bac-only-access.json`). A harness chip whose profile configures no PACE failure refuses MSE:Set AT with 6A80
   (it cannot run the offered parameters) and records no delivered fault; an MSE for another protocol (Chip or
   Terminal Authentication) is answered 6A86 and never counts as PACE.
 

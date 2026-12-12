@@ -9,12 +9,12 @@ Each manifest lists runs (library, arm, profile) and the outcome the oracle is e
 | `controls.json` | No-injection and interoperability controls |
 | `independent.json` | Independent chip: PACE positive controls, PACE failures at each step, Active Authentication under secure messaging |
 | `independent-repeat.json` | Independent chip: the PACE positive control 100 times per library |
-| `a59b-pace-steps.json` | Independent chip: every other status word and channel fault at General Authenticate steps 2 to 4 |
-| `a59-ca.json` | Independent chip: Chip Authentication rejected under secure messaging, 13 status words |
-| `u6-jmrtd.json` | Independent chip: PACE step 4 answered 9000 with a changed body, JMRTD |
-| `u7-bac.json` | Independent chip without PACE, serving LDS files after a failed BAC: right and wrong MRZ |
-| `u7b-bac.json` | As `u7-bac.json`, on a serving and on an enforcing chip |
-| `heldout-passauf-v021.json` | passauf v0.2.1: the passauf entries of `pace`, `independent`, `controls` and `independent-repeat` |
+| `independent-pace-steps.json` | Independent chip: every other status word and channel fault at General Authenticate steps 2 to 4 |
+| `independent-ca.json` | Independent chip: Chip Authentication rejected under secure messaging, 13 status words |
+| `pace-body-jmrtd.json` | Independent chip: PACE step 4 answered 9000 with a changed body, JMRTD |
+| `bac-only.json` | Independent chip without PACE, serving LDS files after a failed BAC: right and wrong MRZ |
+| `bac-only-access.json` | As `bac-only.json`, on a serving and on an enforcing chip |
+| `passauf-v021.json` | passauf v0.2.1: the passauf entries of `pace`, `independent`, `controls` and `independent-repeat` |
 | `crosscheck-passauf.json`, `crosscheck-passauf-v021.json` | passauf (v0.2.0, v0.2.1) on both chips at all 16 PACE failure kinds of MSE:Set AT and step 1, in pairs (`hushprobe crosscheck`) |
 | `ios.json` | NFCPassportReader in the iOS Simulator |
 | `smoke.json` | One PACE profile across every Linux arm |

@@ -6,12 +6,12 @@ refuses plain access to LDS files with 6982 (Doc 9303 Part 11), so this runs eve
 "serving" (tools/vsmartcard/emrtd_card.py access_control "serve", the behaviour of a clone or an emulator) and
 "enforcing" (access_control "enforce", the default). Both chips have no EF.CardAccess, so every reader uses BAC. Wrong MRZ = document number T22000120 instead of T22000129; the chip's own
 refusal of EXTERNAL AUTHENTICATE is the delivered fault (observe_refusals "PACE", the access-control key the drivers
-read). Writes profiles/u7b/*.json and suites/u7b-bac.json.
+read). Writes profiles/bac-only-access/*.json and suites/bac-only-access.json.
 
 Right MRZ, both chips: positive control, not_applicable (the read succeeds; every reader uses secure messaging
 after BAC, so the enforcing chip serves it).
 
-Wrong MRZ, serving chip (as profiles/generate_u7_profiles.py):
+Wrong MRZ, serving chip (as profiles/generate_bac_only_profiles.py):
   gmrtd, every pin, default and opt-in fallback: performBac records the BAC error in Session.BacErr and returns nil
     ("NB errors are just recorded at this point"; reader.go at 8fea245, 64bd6ab, b861835), then readEfDir, readEfSod,
     readEfCom and readLDS1dgs read in plain and get the files: ReadDocument returns no error and the failure is only
@@ -52,7 +52,7 @@ def expect_wrong(e: dict, chip: str) -> str:
 
 
 def main() -> None:
-    out = ROOT / "profiles" / "u7b"
+    out = ROOT / "profiles" / "bac-only-access"
     out.mkdir(exist_ok=True)
     cells = {}
     for chip, (desc, extra) in CHIPS.items():
@@ -74,15 +74,15 @@ def main() -> None:
             n["scenario_id"] = e["scenario_id"].replace("VSC-pace-success", pid)
             n["test_case"] = pid
             n["cell"] = pid
-            n["profile"] = f"profiles/u7b/{pid}.json"
+            n["profile"] = f"profiles/bac-only-access/{pid}.json"
             n["expect_outcome"] = "not_applicable" if pid.endswith("success") else expect_wrong(e, chip)
             entries.append(n)
-    suite = {"suite_id": "u7b-bac",
+    suite = {"suite_id": "bac-only-access",
              "description": ("A chip without PACE that serves LDS files after a failed BAC and one that enforces "
                              "access control, right and wrong MRZ, every library entry. Expectations from source "
-                             "(profiles/generate_u7b_profiles.py)."),
+                             "(profiles/generate_bac_only_access_profiles.py)."),
              "seed": 1, "n": 1, "entries": entries}
-    (ROOT / "suites/u7b-bac.json").write_text(json.dumps(suite, indent=2) + "\n", encoding="utf-8", newline="\n")
+    (ROOT / "suites/bac-only-access.json").write_text(json.dumps(suite, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(f"{len(entries)} entries")
 
 
