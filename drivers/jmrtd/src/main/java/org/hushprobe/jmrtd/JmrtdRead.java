@@ -183,7 +183,12 @@ public final class JmrtdRead {
                 }
             }
         }
-        service.sendSelectApplet(paceDone);
+        try {
+            service.sendSelectApplet(paceDone);
+        } catch (Exception e) {
+            // The read routine cannot go on (e.g. the connection to the chip is gone): the caller gets the error.
+            throw new ReadFailure("select applet", e);
+        }
         if (!paceDone) {
             try {
                 service.doBAC(bacKey);

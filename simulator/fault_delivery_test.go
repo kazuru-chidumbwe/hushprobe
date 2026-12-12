@@ -236,3 +236,26 @@ func TestCaAndAaFailOnce(t *testing.T) {
 		t.Fatalf("unconfigured answered %X (after %d), want 6D00 and 0", got, c.aaAfter)
 	}
 }
+
+func TestInProcessLinkChannelFaults(t *testing.T) {
+	getChallenge := func(l *InProcessLink) []byte {
+		return l.Transceive(0x00, int(iso7816.INS_GET_CHALLENGE), 0x00, 0x00, nil, 8, nil)
+	}
+	for _, c := range []struct {
+		channel   string
+		laterLive bool // a later command is still answered
+	}{{"no_response", true}, {"timeout", true}, {"transport_abort", false}} {
+		cfg := ChipConfig{CardAccessHex: testCardAccess, PaceFailOn: "mse_set_at", PaceChannel: c.channel}
+		l := NewInProcessLink(NewDocumentChip(cfg, testPassword(t)))
+		got := l.Transceive(0x00, int(iso7816.INS_MANAGE_SE), 0xC1, 0xA4, nil, 0, nil)
+		if len(got) != 0 {
+			t.Errorf("%s: MSE:Set AT answered %X, want no status word", c.channel, got)
+		}
+		if !l.FaultDelivered("PACE") {
+			t.Errorf("%s: PACE fault not delivered", c.channel)
+		}
+		if later := getChallenge(l); (len(later) >= 2) != c.laterLive {
+			t.Errorf("%s: later GET CHALLENGE answered %X, want answered=%v", c.channel, later, c.laterLive)
+		}
+	}
+}

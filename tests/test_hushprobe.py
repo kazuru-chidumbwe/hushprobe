@@ -91,6 +91,12 @@ class CatalogueTests(unittest.TestCase):
         self.assertEqual(catalogue.cell_of({"mechanism": "AA", "id": "x", "peer": "vsmartcard",
                                             "vsmartcard": {"aa_sw": "6a80"}}),
                          catalogue.Cell("independent", "AA", "internal_authenticate", "6A80"))
+        self.assertEqual(catalogue.cell_of({"mechanism": "PACE", "id": "x", "peer": "vsmartcard", "vsmartcard":
+                                            {"pace_step": "ga2", "pace_sw": "6FFF", "pace_channel": "timeout"}}),
+                         catalogue.Cell("independent", "PACE", "ga2", "timeout"))
+        self.assertEqual(catalogue.cell_of({"mechanism": "CA", "id": "x", "peer": "vsmartcard",
+                                            "vsmartcard": {"dg14": True, "ca_sw": "6a80"}}),
+                         catalogue.Cell("independent", "CA", "mse_set_at", "6A80"))
         self.assertEqual(catalogue.cell_of({"mechanism": "PACE", "id": "CTRL-bac-only"}),
                          catalogue.Cell("harness", "PACE", "control", "CTRL-bac-only"))
 
@@ -609,7 +615,7 @@ class GenerateTests(unittest.TestCase):
 
     def test_pairs_without_an_entry_are_reported_not_invented(self):
         from hushprobe import generate
-        g = generate.generate(["harness:CA/*/*"], ["passauf/*"], "t")   # passauf has no Chip Authentication
+        g = generate.generate(["harness:CA/*/*"], ["passauf/default"], "t")   # passauf has no Chip Authentication
         self.assertEqual(g.suite["entries"], [])
         self.assertEqual(len(g.missing), 13)
 

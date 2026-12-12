@@ -39,6 +39,10 @@ def cell_of(profile: dict) -> Cell:
         v = profile.get("vsmartcard") or {}
         if mech == "AA" and v.get("aa_sw"):
             return Cell(peer, mech, "internal_authenticate", v["aa_sw"].upper())
+        if mech == "CA" and v.get("ca_sw"):
+            return Cell(peer, mech, "mse_set_at", v["ca_sw"].upper())
+        if v.get("pace_channel"):
+            return Cell(peer, mech, v.get("pace_step", ""), v["pace_channel"])
         if v.get("pace_sw"):
             return Cell(peer, mech, v.get("pace_step", ""), v["pace_sw"].upper())
         return control

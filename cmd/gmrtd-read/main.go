@@ -180,7 +180,8 @@ func openChip(p *profile.Profile, profilePath string, pass *password.Password, t
 			return nil, nil, err
 		}
 		cfg.Trusted = trusted
-		return simulator.NewDocumentChip(cfg, pass), func() {}, nil
+		// The link gives the in-process chip the channel faults chip-serve gives socket readers.
+		return simulator.NewInProcessLink(simulator.NewDocumentChip(cfg, pass)), func() {}, nil
 	case "vsmartcard":
 		root, err := os.Getwd()
 		if err != nil {

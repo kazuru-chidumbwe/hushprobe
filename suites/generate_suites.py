@@ -14,6 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 S, ST, SU, NA = "silent", "status_only", "surfaced", "not_applicable"
+REPEAT_N = 100
 
 # gmrtd arms: (variant, pin, allow_bac_fallback, guard)
 GMRTD_ARMS = {
@@ -110,19 +111,64 @@ def _add_v132(table: dict) -> None:
 
 
 
-def pace_expect(prof: dict) -> dict[str, str | None]:
-    """PACE expectations, with passauf's two exceptions to its BAC fallback:
-    - a missing or short response (the three channel faults) makes passauf panic; the driver catches the
-      panic at the call boundary, as passauf's own FFI does (src/ffi/mod.rs), and returns it as an error;
-    - status word 6C00 at MSE:Set AT makes passauf resend the command without end; the driver's 120 s
-      call limit ends the run, and nothing reaches the caller."""
-    expect = dict(EXPECT["PACE"])
+# How the chips of HushProbe 1.0.1 deliver a PACE fault changes three kinds of cell (docs/EMRTD.md):
+#
+# - 6C00 ("resend with the right length", ISO/IEC 7816-4): passauf resends the command (v0.2.0 while the answer is
+#   6Cxx, src/iso7816.rs secure_exchange; v0.2.1 once). The fault fires once per run, so the resend is a command
+#   after the fault: the harness chip answers it 6985, the independent chip passes it to OpenPACE, which completes
+#   the step (recovered by resend). Either way the fault does not count as delivered: not_applicable, reported apart.
+#   No other library resent a PACE, CA or AA command in any recorded run.
+# - timeout (no answer; each driver's own read times out after 30 s): emrtd-dotnet falls back to BAC only on
+#   CardException or CryptographicException (src/Emrtd/DocumentReader.cs, PACE catch); the transport's IOException
+#   leaves DocumentReader.Read, as PcscTransport's PC/SC exceptions would: surfaced. Every other arm reads a missing
+#   answer as it read the empty frame (gmrtd: no response bytes; JMRTD: CardServiceException; dmrtd: ComProviderError;
+#   passauf: no response), and the chip answers the commands that follow: unchanged.
+# - transport_abort (the chip closes the connection): every command after the fault fails too, so an arm that
+#   recovered by falling back to BAC can no longer read. gmrtd with BAC fallback records the BAC error and then
+#   fails to read EF.SOD, so ReadDocument returns an error (reader.go performBac, readEfSod); JMRTD
+#   catch-and-continue fails at the applet selection before BAC (drivers/jmrtd JmrtdRead.readWithPace); emrtd-dotnet
+#   gets the IOException as for timeout: surfaced. Arms that already returned an error at PACE are unchanged.
+# - passauf, every channel fault: a missing answer makes v0.2.0 panic (caught at the call boundary, as passauf's own
+#   FFI does, src/ffi/mod.rs) and v0.2.1 return SessionError::CardLost: surfaced.
+TIMEOUT_SURFACED = {"emrtd-dotnet"}
+ABORT_SURFACED = {"emrtd-dotnet", "catch-continue", "8fea245-default", "64bd6ab-allow-fallback",
+                  "b861835-allow-fallback"}
+REASON_6C00 = ("6C00: the library resends the command; the fault fires once, so the resend is a command after the "
+               "fault and the run is not_applicable, reported apart")
+REASON_TIMEOUT = ("timeout: the transport's read times out (IOException); emrtd-dotnet falls back to BAC only on "
+                  "CardException or CryptographicException, so the error reaches the caller")
+REASON_ABORT = "transport_abort: the connection is closed, so the BAC fallback after the PACE failure fails as well"
+REASON_CHANNEL_PASSAUF = "no answer: passauf v0.2.0 panics (caught at the call boundary), v0.2.1 returns CardLost"
+
+
+def pace_fault_expect(expect: dict, channel: str, sw: str) -> tuple[dict, dict[str, str]]:
+    """PACE expectations for one fault kind, and the reason for each arm the 1.0.1 chips change (see above)."""
+    out, reasons = dict(expect), {}
+
+    def set_(arm: str, outcome: str, reason: str) -> None:
+        if out.get(arm) is not None:
+            out[arm], reasons[arm] = outcome, reason
+
+    if channel and channel != "sw":
+        set_("passauf", SU, REASON_CHANNEL_PASSAUF)
+        for arm in TIMEOUT_SURFACED if channel == "timeout" else ABORT_SURFACED if channel == "transport_abort" else ():
+            set_(arm, SU, REASON_TIMEOUT if channel == "timeout" else REASON_ABORT)
+    elif sw.upper() == "6C00":
+        set_("passauf", NA, REASON_6C00)
+    return out, reasons
+
+
+def pace_expect(prof: dict) -> tuple[dict, dict[str, str]]:
     inj = prof.get("injection", {})
-    if inj.get("pace_channel"):
-        expect["passauf"] = SU
-    elif inj.get("pace_fail_on") == "mse_set_at" and inj.get("pace_sw", "").upper() == "6C00":
-        expect["passauf"] = S
-    return expect
+    return pace_fault_expect(EXPECT["PACE"], inj.get("pace_channel", ""), inj.get("pace_sw", ""))
+
+
+def with_reasons(entries: list[dict], reasons: dict[str, str]) -> list[dict]:
+    for e in entries:
+        r = reasons.get(e.get("arm", e["variant"]))
+        if r:
+            e["expect_reason"] = r
+    return entries
 
 
 def expect_for(prof: dict, mechanism: str) -> dict[str, str | None]:
@@ -274,6 +320,40 @@ def ios_entries() -> list[dict]:
     return out
 
 
+# passauf v0.2.1 (05098d8) fixes the panic on a missing answer (73e9384: read_document returns SessionError::CardLost)
+# and the endless 6C resend (53b3650: one resend). Every other expectation is as for v0.2.0.
+V021_REASONS = {
+    "channel": "v0.2.1: no answer becomes ExchangeError::NoResponse and read_document returns SessionError::CardLost "
+               "(src/iso7816.rs secure_exchange, src/session.rs), no panic",
+    "6C00": "v0.2.1: 6C resent once (src/iso7816.rs secure_exchange); the fault fires once, so the resend is a command "
+            "after the fault and the run is not_applicable, reported apart",
+}
+
+
+def passauf_v021(suites: dict[str, list[dict]]) -> list[dict]:
+    """The passauf entries of the named suites, for the v0.2.1 build; source_suite names where each came from."""
+    out = []
+    for source, entries in suites.items():
+        for e in entries:
+            if e["library"] != "passauf":
+                continue
+            # icao_p4 stays with the source suite (docs/ICAO-COVERAGE.md lists the suites that run each case)
+            n = {k: v for k, v in e.items() if k not in ("expect_reason", "icao_p4")}
+            n["scenario_id"] = e["scenario_id"].replace("-passauf-default", "-passauf021-default")
+            if e.get("n"):
+                n["scenario_id"] += "-repeat"
+            n["variant"] = "v0.2.1"
+            n["source_suite"] = source
+            prof = json.loads((ROOT / e["profile"]).read_text(encoding="utf-8"))
+            inj, vs = prof.get("injection", {}), prof.get("vsmartcard", {})
+            if inj.get("pace_channel") or vs.get("pace_channel"):
+                n["expect_reason"] = V021_REASONS["channel"]
+            elif (inj.get("pace_sw") or vs.get("pace_sw") or "").upper() == "6C00":
+                n["expect_reason"] = V021_REASONS["6C00"]
+            out.append(n)
+    return out
+
+
 def write(suite_id: str, description: str, entries: list[dict]) -> None:
     doc = {"suite_id": suite_id, "description": description, "seed": 1, "n": 1, "entries": entries}
     path = ROOT / "suites" / f"{suite_id}.json"
@@ -282,8 +362,9 @@ def write(suite_id: str, description: str, entries: list[dict]) -> None:
 
 
 def main() -> None:
-    pace = [e for rel, p in load_profiles("pace") for e in entries_for(rel, p, "PACE", pace_expect(p))]
-    write("pace", "PACE failure injected at two points, eight failure kinds; gmrtd at both pins, guard, opt-in; JMRTD integrator patterns.", pace)
+    pace = [e for rel, p in load_profiles("pace") for e in with_reasons(entries_for(rel, p, "PACE", pace_expect(p)[0]),
+                                                                         pace_expect(p)[1])]
+    write("pace", "PACE failure injected at two points, 16 failure kinds; gmrtd at both pins, guard, opt-in; JMRTD integrator patterns.", pace)
 
     ca_aa = [e for rel, p in load_profiles("ca") for e in entries_for(rel, p, "CA", expect_for(p, "CA"))]
     ca_aa += [e for rel, p in load_profiles("aa") for e in entries_for(rel, p, "AA", expect_for(p, "AA"))]
@@ -299,8 +380,8 @@ def main() -> None:
     independent = []
     for rel, p in load_profiles("independent"):
         if p["mechanism"] == "PACE" and p.get("vsmartcard", {}).get("pace_step"):
-            # PACE failed by the independent chip at one step. The chip offers no BAC, so arms
-            # that fall back after the failure cannot finish the read; see INDEPENDENT_PACE_FAULT.
+            # PACE failed by the independent chip at one step. The chip also answers BAC (install_bac),
+            # so every arm meets the same choice as on the harness chip; see INDEPENDENT_PACE_FAULT.
             entries = entries_for(rel, p, "VSC-PACE", INDEPENDENT_PACE_FAULT)
             for e in entries:
                 if e["library"] in INDEPENDENT_PACE_FLAKY:
@@ -327,6 +408,23 @@ def main() -> None:
                     e["expect_outcome"] = [e["expect_outcome"], NA]
             independent += entries
     write("independent", "Independent vsmartcard/OpenPACE chip: PACE positive control; AA rejected under secure messaging.", independent)
+
+    # PACE positive control repeated per library: how often each library fails PACE for real against the independent
+    # chip (INDEPENDENT_PACE_FLAKY).
+    repeat_arms = {"8fea245-default", "64bd6ab-default", "b861835-default", "propagate", "emrtd-dotnet", "dmrtd", "passauf"}
+    repeat = []
+    for rel, p in load_profiles("independent"):
+        if p["id"] != "VSC-pace-success":
+            continue
+        for e in entries_for(rel, p, "VSC-PACE-REPEAT", INDEPENDENT_EXPECT["PACE"]):
+            if e.get("arm", e["variant"]) in repeat_arms:
+                e["n"] = REPEAT_N
+                repeat.append(e)
+    write("independent-repeat", f"PACE positive control on the independent chip, {REPEAT_N} runs per library.", repeat)
+
+    write("heldout-passauf-v021", "passauf v0.2.1 (05098d8), built from drivers/rust-v0.2.1 "
+          "(HUSHPROBE_PASSAUF_DRIVER=drivers/rust-v0.2.1): the passauf entries of the pace, independent and controls "
+          "suites, and the PACE positive control 100 times.", passauf_v021({"pace": pace, "independent": independent, "controls": controls, "independent-repeat": repeat}))
 
     write("ios", "NFCPassportReader in the iOS Simulator: every harness and independent-chip profile (.github/workflows/ios.yml).",
           ios_entries())

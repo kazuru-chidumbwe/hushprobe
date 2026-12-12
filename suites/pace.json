@@ -1,6 +1,6 @@
 {
   "suite_id": "pace",
-  "description": "PACE failure injected at two points, eight failure kinds; gmrtd at both pins, guard, opt-in; JMRTD integrator patterns.",
+  "description": "PACE failure injected at two points, 16 failure kinds; gmrtd at both pins, guard, opt-in; JMRTD integrator patterns.",
   "seed": 1,
   "n": 1,
   "entries": [
@@ -1685,7 +1685,8 @@
       "cell": "PACE",
       "driver": "rust",
       "profile": "profiles/pace/PACE-general-authenticate-6c00.json",
-      "expect_outcome": "status_only"
+      "expect_outcome": "not_applicable",
+      "expect_reason": "6C00: the library resends the command; the fault fires once, so the resend is a command after the fault and the run is not_applicable, reported apart"
     },
     {
       "scenario_id": "PACE-general-authenticate-6e00-gmrtd-8fea245-default",
@@ -2366,7 +2367,8 @@
       "cell": "PACE",
       "driver": "rust",
       "profile": "profiles/pace/PACE-general-authenticate-no-response.json",
-      "expect_outcome": "surfaced"
+      "expect_outcome": "surfaced",
+      "expect_reason": "no answer: passauf v0.2.0 panics (caught at the call boundary), v0.2.1 returns CardLost"
     },
     {
       "scenario_id": "PACE-general-authenticate-timeout-gmrtd-8fea245-default",
@@ -2511,7 +2513,8 @@
       "cell": "PACE",
       "driver": "dotnet",
       "profile": "profiles/pace/PACE-general-authenticate-timeout.json",
-      "expect_outcome": "status_only"
+      "expect_outcome": "surfaced",
+      "expect_reason": "timeout: the transport's read times out (IOException); emrtd-dotnet falls back to BAC only on CardException or CryptographicException, so the error reaches the caller"
     },
     {
       "scenario_id": "PACE-general-authenticate-timeout-dmrtd-default",
@@ -2533,7 +2536,8 @@
       "cell": "PACE",
       "driver": "rust",
       "profile": "profiles/pace/PACE-general-authenticate-timeout.json",
-      "expect_outcome": "surfaced"
+      "expect_outcome": "surfaced",
+      "expect_reason": "no answer: passauf v0.2.0 panics (caught at the call boundary), v0.2.1 returns CardLost"
     },
     {
       "scenario_id": "PACE-general-authenticate-transport-abort-gmrtd-8fea245-default",
@@ -2547,7 +2551,8 @@
       "allow_bac_fallback": false,
       "guard": false,
       "profile": "profiles/pace/PACE-general-authenticate-transport-abort.json",
-      "expect_outcome": "status_only"
+      "expect_outcome": "surfaced",
+      "expect_reason": "transport_abort: the connection is closed, so the BAC fallback after the PACE failure fails as well"
     },
     {
       "scenario_id": "PACE-general-authenticate-transport-abort-gmrtd-64bd6ab-default",
@@ -2575,7 +2580,8 @@
       "allow_bac_fallback": true,
       "guard": false,
       "profile": "profiles/pace/PACE-general-authenticate-transport-abort.json",
-      "expect_outcome": "status_only"
+      "expect_outcome": "surfaced",
+      "expect_reason": "transport_abort: the connection is closed, so the BAC fallback after the PACE failure fails as well"
     },
     {
       "scenario_id": "PACE-general-authenticate-transport-abort-gmrtd-8fea245-guard",
@@ -2631,7 +2637,8 @@
       "allow_bac_fallback": true,
       "guard": false,
       "profile": "profiles/pace/PACE-general-authenticate-transport-abort.json",
-      "expect_outcome": "status_only"
+      "expect_outcome": "surfaced",
+      "expect_reason": "transport_abort: the connection is closed, so the BAC fallback after the PACE failure fails as well"
     },
     {
       "scenario_id": "PACE-general-authenticate-transport-abort-gmrtd-b861835-guard",
@@ -2667,7 +2674,8 @@
       "driver": "java",
       "integrator": "catch-continue",
       "profile": "profiles/pace/PACE-general-authenticate-transport-abort.json",
-      "expect_outcome": "silent"
+      "expect_outcome": "surfaced",
+      "expect_reason": "transport_abort: the connection is closed, so the BAC fallback after the PACE failure fails as well"
     },
     {
       "scenario_id": "PACE-general-authenticate-transport-abort-emrtd-dotnet-default",
@@ -2678,7 +2686,8 @@
       "cell": "PACE",
       "driver": "dotnet",
       "profile": "profiles/pace/PACE-general-authenticate-transport-abort.json",
-      "expect_outcome": "status_only"
+      "expect_outcome": "surfaced",
+      "expect_reason": "transport_abort: the connection is closed, so the BAC fallback after the PACE failure fails as well"
     },
     {
       "scenario_id": "PACE-general-authenticate-transport-abort-dmrtd-default",
@@ -2700,7 +2709,8 @@
       "cell": "PACE",
       "driver": "rust",
       "profile": "profiles/pace/PACE-general-authenticate-transport-abort.json",
-      "expect_outcome": "surfaced"
+      "expect_outcome": "surfaced",
+      "expect_reason": "no answer: passauf v0.2.0 panics (caught at the call boundary), v0.2.1 returns CardLost"
     },
     {
       "scenario_id": "PACE-mse-set-at-6300-gmrtd-8fea245-default",
@@ -4396,7 +4406,8 @@
       "cell": "PACE",
       "driver": "rust",
       "profile": "profiles/pace/PACE-mse-set-at-6c00.json",
-      "expect_outcome": "silent"
+      "expect_outcome": "not_applicable",
+      "expect_reason": "6C00: the library resends the command; the fault fires once, so the resend is a command after the fault and the run is not_applicable, reported apart"
     },
     {
       "scenario_id": "PACE-mse-set-at-6e00-gmrtd-8fea245-default",
@@ -5077,7 +5088,8 @@
       "cell": "PACE",
       "driver": "rust",
       "profile": "profiles/pace/PACE-mse-set-at-no-response.json",
-      "expect_outcome": "surfaced"
+      "expect_outcome": "surfaced",
+      "expect_reason": "no answer: passauf v0.2.0 panics (caught at the call boundary), v0.2.1 returns CardLost"
     },
     {
       "scenario_id": "PACE-mse-set-at-timeout-gmrtd-8fea245-default",
@@ -5222,7 +5234,8 @@
       "cell": "PACE",
       "driver": "dotnet",
       "profile": "profiles/pace/PACE-mse-set-at-timeout.json",
-      "expect_outcome": "status_only"
+      "expect_outcome": "surfaced",
+      "expect_reason": "timeout: the transport's read times out (IOException); emrtd-dotnet falls back to BAC only on CardException or CryptographicException, so the error reaches the caller"
     },
     {
       "scenario_id": "PACE-mse-set-at-timeout-dmrtd-default",
@@ -5244,7 +5257,8 @@
       "cell": "PACE",
       "driver": "rust",
       "profile": "profiles/pace/PACE-mse-set-at-timeout.json",
-      "expect_outcome": "surfaced"
+      "expect_outcome": "surfaced",
+      "expect_reason": "no answer: passauf v0.2.0 panics (caught at the call boundary), v0.2.1 returns CardLost"
     },
     {
       "scenario_id": "PACE-mse-set-at-transport-abort-gmrtd-8fea245-default",
@@ -5258,7 +5272,8 @@
       "allow_bac_fallback": false,
       "guard": false,
       "profile": "profiles/pace/PACE-mse-set-at-transport-abort.json",
-      "expect_outcome": "status_only"
+      "expect_outcome": "surfaced",
+      "expect_reason": "transport_abort: the connection is closed, so the BAC fallback after the PACE failure fails as well"
     },
     {
       "scenario_id": "PACE-mse-set-at-transport-abort-gmrtd-64bd6ab-default",
@@ -5286,7 +5301,8 @@
       "allow_bac_fallback": true,
       "guard": false,
       "profile": "profiles/pace/PACE-mse-set-at-transport-abort.json",
-      "expect_outcome": "status_only"
+      "expect_outcome": "surfaced",
+      "expect_reason": "transport_abort: the connection is closed, so the BAC fallback after the PACE failure fails as well"
     },
     {
       "scenario_id": "PACE-mse-set-at-transport-abort-gmrtd-8fea245-guard",
@@ -5342,7 +5358,8 @@
       "allow_bac_fallback": true,
       "guard": false,
       "profile": "profiles/pace/PACE-mse-set-at-transport-abort.json",
-      "expect_outcome": "status_only"
+      "expect_outcome": "surfaced",
+      "expect_reason": "transport_abort: the connection is closed, so the BAC fallback after the PACE failure fails as well"
     },
     {
       "scenario_id": "PACE-mse-set-at-transport-abort-gmrtd-b861835-guard",
@@ -5378,7 +5395,8 @@
       "driver": "java",
       "integrator": "catch-continue",
       "profile": "profiles/pace/PACE-mse-set-at-transport-abort.json",
-      "expect_outcome": "silent"
+      "expect_outcome": "surfaced",
+      "expect_reason": "transport_abort: the connection is closed, so the BAC fallback after the PACE failure fails as well"
     },
     {
       "scenario_id": "PACE-mse-set-at-transport-abort-emrtd-dotnet-default",
@@ -5389,7 +5407,8 @@
       "cell": "PACE",
       "driver": "dotnet",
       "profile": "profiles/pace/PACE-mse-set-at-transport-abort.json",
-      "expect_outcome": "status_only"
+      "expect_outcome": "surfaced",
+      "expect_reason": "transport_abort: the connection is closed, so the BAC fallback after the PACE failure fails as well"
     },
     {
       "scenario_id": "PACE-mse-set-at-transport-abort-dmrtd-default",
@@ -5411,7 +5430,8 @@
       "cell": "PACE",
       "driver": "rust",
       "profile": "profiles/pace/PACE-mse-set-at-transport-abort.json",
-      "expect_outcome": "surfaced"
+      "expect_outcome": "surfaced",
+      "expect_reason": "no answer: passauf v0.2.0 panics (caught at the call boundary), v0.2.1 returns CardLost"
     }
   ]
 }

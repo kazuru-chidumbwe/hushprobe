@@ -9,6 +9,11 @@ Each profile describes one chip behaviour: which mechanism is targeted, which st
 | `aa/` | Harness chip: Active Authentication rejected at INTERNAL AUTHENTICATE |
 | `controls/` | No PACE on offer (BAC only); PACE with proprietary domain parameters |
 | `independent/` | Independent chip: PACE positive controls, PACE failing at each step, AA rejected under secure messaging |
+| `a59b/` | Independent chip: the other status words and the channel faults at General Authenticate steps 2 to 4 (`generate_a59b_profiles.py`) |
+| `a59ca/` | Independent chip: Chip Authentication rejected under secure messaging, 13 status words (`generate_a59_ca_profiles.py`) |
+| `crosscheck-passauf/` | Independent chip: the other status words and the channel faults at MSE:Set AT and step 1 (`generate_crosscheck_passauf_profiles.py`) |
+| `u6/` | Independent chip: PACE step 4 answered 9000 with a changed body (`generate_u6_profiles.py`) |
+| `u7/`, `u7b/` | Independent chip without PACE: BAC with the right and a wrong MRZ, serving or enforcing (`generate_u7_profiles.py`, `generate_u7b_profiles.py`) |
 
 Profiles that reproduce an ICAO inspection-system conformity case carry its ID in `icao_p4`.
 
