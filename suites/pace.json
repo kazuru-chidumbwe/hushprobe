@@ -1663,7 +1663,8 @@
       "cell": "PACE",
       "driver": "dotnet",
       "profile": "profiles/pace/PACE-general-authenticate-6c00.json",
-      "expect_outcome": "status_only"
+      "expect_outcome": "not_applicable",
+      "expect_reason": "6C00: emrtd-dotnet's transport resends the command once with its last byte set to SW2 (PcscTransport.Transmit, src/Emrtd/Transport.cs; the driver's vpcd transport does the same); the fault fires once, so the resend is a command after the fault and the run is not_applicable, reported apart"
     },
     {
       "scenario_id": "PACE-general-authenticate-6c00-dmrtd-default",
@@ -4384,7 +4385,8 @@
       "cell": "PACE",
       "driver": "dotnet",
       "profile": "profiles/pace/PACE-mse-set-at-6c00.json",
-      "expect_outcome": "status_only"
+      "expect_outcome": "not_applicable",
+      "expect_reason": "6C00: emrtd-dotnet's transport resends the command once with its last byte set to SW2 (PcscTransport.Transmit, src/Emrtd/Transport.cs; the driver's vpcd transport does the same); the fault fires once, so the resend is a command after the fault and the run is not_applicable, reported apart"
     },
     {
       "scenario_id": "PACE-mse-set-at-6c00-dmrtd-default",

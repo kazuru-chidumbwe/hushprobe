@@ -117,7 +117,9 @@ def _add_v132(table: dict) -> None:
 #   6Cxx, src/iso7816.rs secure_exchange; v0.2.1 once). The fault fires once per run, so the resend is a command
 #   after the fault: the harness chip answers it 6985, the independent chip passes it to OpenPACE, which completes
 #   the step (recovered by resend). Either way the fault does not count as delivered: not_applicable, reported apart.
-#   No other library resent a PACE, CA or AA command in any recorded run.
+#   emrtd-dotnet resends once on 6Cxx with its last byte set to SW2 (PcscTransport.Transmit, src/Emrtd/Transport.cs
+#   at 0433b3a; drivers/dotnet VpcdTransport.Transmit follows the same rule): the same reasoning makes its 6C00 cells
+#   not_applicable. No other library resent a PACE, CA or AA command in any recorded run.
 # - timeout (no answer; each driver's own read times out after 30 s): emrtd-dotnet falls back to BAC only on
 #   CardException or CryptographicException (src/Emrtd/DocumentReader.cs, PACE catch); the transport's IOException
 #   leaves DocumentReader.Read, as PcscTransport's PC/SC exceptions would: surfaced. Every other arm reads a missing
@@ -135,6 +137,10 @@ ABORT_SURFACED = {"emrtd-dotnet", "catch-continue", "8fea245-default", "64bd6ab-
                   "b861835-allow-fallback"}
 REASON_6C00 = ("6C00: the library resends the command; the fault fires once, so the resend is a command after the "
                "fault and the run is not_applicable, reported apart")
+REASON_6C00_DOTNET = ("6C00: emrtd-dotnet's transport resends the command once with its last byte set to SW2 "
+                      "(PcscTransport.Transmit, src/Emrtd/Transport.cs; the driver's vpcd transport does the same); the "
+                      "fault fires once, so the resend is a command after the fault and the run is not_applicable, "
+                      "reported apart")
 REASON_TIMEOUT = ("timeout: the transport's read times out (IOException); emrtd-dotnet falls back to BAC only on "
                   "CardException or CryptographicException, so the error reaches the caller")
 REASON_ABORT = "transport_abort: the connection is closed, so the BAC fallback after the PACE failure fails as well"
@@ -155,6 +161,7 @@ def pace_fault_expect(expect: dict, channel: str, sw: str) -> tuple[dict, dict[s
             set_(arm, SU, REASON_TIMEOUT if channel == "timeout" else REASON_ABORT)
     elif sw.upper() == "6C00":
         set_("passauf", NA, REASON_6C00)
+        set_("emrtd-dotnet", NA, REASON_6C00_DOTNET)
     return out, reasons
 
 

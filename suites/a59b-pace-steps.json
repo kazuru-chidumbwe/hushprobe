@@ -1723,7 +1723,8 @@
       "cell": "VSC-PACE",
       "driver": "dotnet",
       "profile": "profiles/a59b/VSC-pace-ga2-6c00.json",
-      "expect_outcome": "status_only"
+      "expect_outcome": "not_applicable",
+      "expect_reason": "6C00: emrtd-dotnet's transport resends the command once with its last byte set to SW2 (PcscTransport.Transmit, src/Emrtd/Transport.cs; the driver's vpcd transport does the same); the fault fires once, so the resend is a command after the fault and the run is not_applicable, reported apart"
     },
     {
       "scenario_id": "VSC-pace-ga2-6c00-dmrtd-default",
@@ -4449,7 +4450,8 @@
       "cell": "VSC-PACE",
       "driver": "dotnet",
       "profile": "profiles/a59b/VSC-pace-ga3-6c00.json",
-      "expect_outcome": "status_only"
+      "expect_outcome": "not_applicable",
+      "expect_reason": "6C00: emrtd-dotnet's transport resends the command once with its last byte set to SW2 (PcscTransport.Transmit, src/Emrtd/Transport.cs; the driver's vpcd transport does the same); the fault fires once, so the resend is a command after the fault and the run is not_applicable, reported apart"
     },
     {
       "scenario_id": "VSC-pace-ga3-6c00-dmrtd-default",
@@ -6981,7 +6983,8 @@
       "cell": "VSC-PACE",
       "driver": "dotnet",
       "profile": "profiles/a59b/VSC-pace-ga4-6c00.json",
-      "expect_outcome": "status_only"
+      "expect_outcome": "not_applicable",
+      "expect_reason": "6C00: emrtd-dotnet's transport resends the command once with its last byte set to SW2 (PcscTransport.Transmit, src/Emrtd/Transport.cs; the driver's vpcd transport does the same); the fault fires once, so the resend is a command after the fault and the run is not_applicable, reported apart"
     },
     {
       "scenario_id": "VSC-pace-ga4-6c00-dmrtd-default",
