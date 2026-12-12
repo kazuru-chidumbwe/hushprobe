@@ -12,6 +12,14 @@ public final class VpcdSocket {
     /// Connects to the broker and announces the run, then powers the chip up.
     public init(port: UInt16, runId: String, profile: String) throws {
         fd = socket(AF_INET, SOCK_STREAM, 0)
+        // A read waits at most 30 s, as in the .NET and JMRTD drivers: a timed-out recv returns -1, so
+        // readExactly throws as it does for a closed socket. A send on a closed connection returns
+        // EPIPE instead of raising SIGPIPE.
+        var timeout = timeval(tv_sec: 30, tv_usec: 0)
+        var noSigPipe: Int32 = 1
+        guard setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &timeout, socklen_t(MemoryLayout<timeval>.size)) == 0,
+              setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &noSigPipe, socklen_t(MemoryLayout<Int32>.size)) == 0
+        else { throw SocketError.io("setsockopt") }
         var addr = sockaddr_in()
         addr.sin_family = sa_family_t(AF_INET)
         addr.sin_port = port.bigEndian
