@@ -12,7 +12,8 @@ every record.
 `chip-serve` writes `{"fault_delivered": {...}, "after_fault": {...}, "sessions": N}` per mechanism
 (`FaultDelivered` and `AfterFault` in `simulator/document_chip.go`). The fault fires once per run: a reset starts a
 new chip session that keeps the fault state. Any later command of the faulted mechanism is answered 6985 and
-counted in `after_fault`, and `fault_delivered` is then false, so the run is `not_applicable` and reported apart.
+counted in `after_fault` (a protected one whose secure messaging does not verify is answered 6988 and counted the
+same way), and `fault_delivered` is then false, so the run is `not_applicable` and reported apart.
 
 - **PACE:** true once the chip has answered the targeted command with the injected failure, MSE:Set AT (P1P2 C1A4)
   or the first General Authenticate depending on the profile (`PaceBacTransceiver` in
@@ -39,7 +40,8 @@ The card writes the same report (`Report.mark`) as soon as it sends an injected 
 fault at MSE:Set AT or at the targeted General Authenticate step, a changed step 4 response body (`ga4_body`), or
 an Active Authentication or Chip Authentication rejection. The fault fires once per card process, so a reset does
 not re-arm it. A later command of the faulted mechanism reaches the card's own implementation and is counted in
-`after_fault` (`Report.note_after`), which makes `fault_delivered` false; when the first such command resends the
+`after_fault` (`Report.note_after`); a protected Chip or Active Authentication command that fails the secure
+messaging check is counted as well (`install_after_fault`). Either makes `fault_delivered` false; when the first such command resends the
 failed one and the card answers 9000, the report also says `recovered_by_resend`. With `observe_refusals`, the card's own refusals (a
 status word other than 9000 or 61XX to PACE General Authenticate, BAC EXTERNAL AUTHENTICATE or INTERNAL
 AUTHENTICATE) are recorded the same way, so a wrong-key case is classified like an injected one.

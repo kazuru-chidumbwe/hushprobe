@@ -29,7 +29,8 @@ Each injected fault fires once per library run, on both chips. The fault state s
 library that resets the card and starts again does not meet the fault a second time. A later command of the
 faulted mechanism (a resend, or the step started again) is counted in the report's `after_fault`, and the fault is
 then not counted as delivered: the run is `not_applicable` and reported apart, because it tested something the
-profile did not configure. The harness chip answers such a command 6985. The independent chip passes it to its own
+profile did not configure. A protected command counts whether or not its secure messaging verifies; one that
+does not is rejected by both chips. Otherwise the harness chip answers such a command 6985. The independent chip passes it to its own
 implementation; when the first of them resends the failed command and is answered 9000, the resend completed the
 step and the report says `recovered_by_resend`. Run records carry both counts, and `hushprobe run` prints how many
 runs were reported apart.

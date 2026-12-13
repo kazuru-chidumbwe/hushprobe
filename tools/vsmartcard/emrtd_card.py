@@ -311,22 +311,40 @@ def install_access_control(os_, emrtd_df) -> None:
     os_.execute = enforcing_execute
 
 
-def install_ca_after_fault(os_, report: "Report") -> None:
-    """Count Chip Authentication's General Authenticate after the injected CA failure.
+def after_fault_mechanism(msg: bytes) -> str | None:
+    """The mechanism a protected command belongs to, for the after-fault count: Chip Authentication's
+    MSE:Set AT or KAT (P1P2 41A4, 41A6) and General Authenticate, Active Authentication's INTERNAL
+    AUTHENTICATE. PACE's General Authenticate comes without secure messaging and is counted by the PACE
+    wrapper instead."""
+    if len(msg) < 4 or not (msg[0] & 0x0C):
+        return None
+    if msg[1] == 0x86 or (msg[1] == 0x22 and msg[2] == 0x41 and msg[3] in (0xA4, 0xA6)):
+        return "CA"
+    if msg[1] == 0x88:
+        return "AA"
+    return None
 
-    A reader that goes on after the injected MSE failure sends General Authenticate under secure messaging: a
-    later command of the faulted mechanism. It reaches the card and is counted in after_fault, as for PACE.
-    PACE's General Authenticate comes without secure messaging and is counted by the PACE wrapper instead."""
+
+def install_after_fault(os_, report: "Report") -> None:
+    """Count a protected Chip or Active Authentication command after that mechanism's injected failure,
+    whether or not its secure messaging verifies, as the harness chip does.
+
+    The MSE and INTERNAL AUTHENTICATE handlers count the commands that reach them (with resend_ok). This hook
+    counts the rest: Chip Authentication's General Authenticate, which a reader that goes on after the
+    injected MSE failure sends, and any of these commands that the secure messaging check rejects before a
+    handler sees it."""
     inner = os_.execute
 
-    def ca_after_fault_execute(msg: bytes) -> bytes:
-        follows_fault = report.delivered.get("CA") and len(msg) >= 2 and bool(msg[0] & 0x0C) and msg[1] == 0x86
+    def after_fault_execute(msg: bytes) -> bytes:
+        mechanism = after_fault_mechanism(msg)
+        follows_fault = mechanism is not None and bool(report.delivered.get(mechanism))
+        counted = report.after.get(mechanism, 0) if follows_fault else 0
         answer = inner(msg)
-        if follows_fault:
-            report.note_after("CA")
+        if follows_fault and report.after.get(mechanism, 0) == counted:
+            report.note_after(mechanism)
         return answer
 
-    os_.execute = ca_after_fault_execute
+    os_.execute = after_fault_execute
 
 
 def hexfile(name: str) -> bytes:
@@ -455,7 +473,9 @@ def main() -> None:
             return real_mse_ca(p1, p2, data)
 
         os_.ins2handler[0x22] = failing_ca_mse
-        install_ca_after_fault(os_, report)
+
+    if vs.get("aa_sw") or vs.get("ca_sw"):
+        install_after_fault(os_, report)
 
     hold = {"answer": True, "abort": False}
     if pace_channel:

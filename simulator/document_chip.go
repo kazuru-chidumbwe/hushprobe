@@ -181,6 +181,7 @@ func (t *DocumentChip) Transceive(cla, ins, p1, p2 int, data []byte, le int, enc
 	if t.sm != nil && (claB&iso7816.CLA_MASK) == iso7816.CLA_MASK {
 		cmd, err := t.sm.UnwrapSmCommand(claB, insB, p1B, p2B, data)
 		if err != nil {
+			t.countRejectedAfterFault(insB, p1B, p2B)
 			return []byte{0x69, 0x88}
 		}
 		return t.dispatchSM(cmd)
@@ -270,6 +271,22 @@ func (t *DocumentChip) dispatchSM(cmd *PlainCommand) []byte {
 		return []byte{0x6F, 0x00}
 	}
 	return out
+}
+
+// countRejectedAfterFault counts a protected command of a faulted mechanism that fails the secure
+// messaging check (answered 6988) as dispatchSM counts it when it verifies: a later command of the
+// faulted mechanism is counted whether or not its secure messaging verifies, on both chips.
+func (t *DocumentChip) countRejectedAfterFault(ins, p1, p2 byte) {
+	switch {
+	case ins == iso7816.INS_MANAGE_SE && p1 == 0x41 && (p2 == 0xA4 || p2 == 0xA6) && len(t.caSW) == 2 && t.caAttempts > 0:
+		t.caAttempts++
+		t.caAfter++
+	case ins == iso7816.INS_GENERAL_AUTHENTICATE && len(t.caSW) == 2 && t.caAttempts > 0:
+		t.caAfter++
+	case ins == iso7816.INS_INTERNAL_AUTHENTICATE && len(t.aaSW) == 2 && t.aaAttempts > 0:
+		t.aaAttempts++
+		t.aaAfter++
+	}
 }
 
 // caGeneralAuthenticate completes Chip Authentication on the trusted chip: it derives the new

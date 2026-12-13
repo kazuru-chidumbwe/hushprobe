@@ -277,6 +277,89 @@ func TestCaGeneralAuthenticateAfterFault(t *testing.T) {
 	}
 }
 
+// A later command of the faulted mechanism whose secure messaging does not verify is answered 6988
+// and counted, as it is when it verifies (a reader whose send counter fell behind, as JMRTD's after a
+// 6700 or 6Fxx answer).
+func TestAfterFaultCountedWhenSecureMessagingFails(t *testing.T) {
+	newChip := func(cfg ChipConfig) *DocumentChip {
+		sm, err := NewChipSM3DES(bytes.Repeat([]byte{0x11}, 16), bytes.Repeat([]byte{0x22}, 16))
+		if err != nil {
+			t.Fatal(err)
+		}
+		cfg.CardAccessHex = testCardAccess
+		c := NewDocumentChip(cfg, testPassword(t))
+		c.sm = sm // secure messaging as after BAC
+		return c
+	}
+	badMAC := []byte{0x8E, 0x08, 0, 0, 0, 0, 0, 0, 0, 0}
+	rejected := func(c *DocumentChip, ins, p1, p2 byte) {
+		t.Helper()
+		if got := c.Transceive(0x0C, int(ins), int(p1), int(p2), badMAC, 0, nil); !bytes.Equal(got, []byte{0x69, 0x88}) {
+			t.Fatalf("INS %02X with a wrong MAC answered %X, want 6988", ins, got)
+		}
+	}
+	mse := &PlainCommand{INS: iso7816.INS_MANAGE_SE, P1: 0x41, P2: 0xA4}
+	ia := &PlainCommand{INS: iso7816.INS_INTERNAL_AUTHENTICATE, Data: bytes.Repeat([]byte{0x33}, 8)}
+
+	// CA: General Authenticate, then MSE:Set AT and KAT again, each rejected at secure messaging.
+	c := newChip(ChipConfig{CaSW: "6700"})
+	c.dispatchSM(mse)
+	if !c.FaultDelivered("CA") {
+		t.Fatal("the MSE failure is not reported as delivered")
+	}
+	rejected(c, iso7816.INS_GENERAL_AUTHENTICATE, 0x00, 0x00)
+	if c.FaultDelivered("CA") || c.AfterFault("CA") != 1 {
+		t.Fatalf("rejected General Authenticate: delivered %v after %d, want false and 1",
+			c.FaultDelivered("CA"), c.AfterFault("CA"))
+	}
+	rejected(c, iso7816.INS_MANAGE_SE, 0x41, 0xA4)
+	rejected(c, iso7816.INS_MANAGE_SE, 0x41, 0xA6)
+	if c.AfterFault("CA") != 3 || c.CaAttempts() != 3 {
+		t.Fatalf("rejected MSE:Set AT and KAT: after %d attempts %d, want 3 and 3", c.AfterFault("CA"), c.CaAttempts())
+	}
+
+	// AA: INTERNAL AUTHENTICATE again, rejected at secure messaging.
+	a := newChip(ChipConfig{AaSW: "6F00"})
+	a.dispatchSM(ia)
+	if !a.FaultDelivered("AA") {
+		t.Fatal("the INTERNAL AUTHENTICATE failure is not reported as delivered")
+	}
+	rejected(a, iso7816.INS_INTERNAL_AUTHENTICATE, 0x00, 0x00)
+	if a.FaultDelivered("AA") || a.AfterFault("AA") != 1 {
+		t.Fatalf("rejected INTERNAL AUTHENTICATE: delivered %v after %d, want false and 1",
+			a.FaultDelivered("AA"), a.AfterFault("AA"))
+	}
+
+	// Not counted: before the fault, without a configured fault, another mechanism's or another command.
+	for _, x := range []struct {
+		name string
+		cfg  ChipConfig
+		ins  byte
+		p1   byte
+		p2   byte
+	}{
+		{"CA configured, General Authenticate before the MSE", ChipConfig{CaSW: "6700"}, iso7816.INS_GENERAL_AUTHENTICATE, 0, 0},
+		{"AA configured, INTERNAL AUTHENTICATE before the fault", ChipConfig{AaSW: "6F00"}, iso7816.INS_INTERNAL_AUTHENTICATE, 0, 0},
+		{"no fault, General Authenticate", ChipConfig{}, iso7816.INS_GENERAL_AUTHENTICATE, 0, 0},
+		{"no fault, INTERNAL AUTHENTICATE", ChipConfig{}, iso7816.INS_INTERNAL_AUTHENTICATE, 0, 0},
+		{"AA configured, General Authenticate", ChipConfig{AaSW: "6F00"}, iso7816.INS_GENERAL_AUTHENTICATE, 0, 0},
+	} {
+		u := newChip(x.cfg)
+		rejected(u, x.ins, x.p1, x.p2)
+		if u.AfterFault("CA") != 0 || u.AfterFault("AA") != 0 || u.CaAttempts() != 0 {
+			t.Fatalf("%s: counted CA %d AA %d attempts %d", x.name, u.AfterFault("CA"), u.AfterFault("AA"), u.CaAttempts())
+		}
+	}
+	// After the CA fault, a rejected READ BINARY is not a CA command.
+	r := newChip(ChipConfig{CaSW: "6700"})
+	r.dispatchSM(mse)
+	rejected(r, iso7816.INS_READ_BINARY, 0x00, 0x00)
+	if r.AfterFault("CA") != 0 || !r.FaultDelivered("CA") {
+		t.Fatalf("rejected READ BINARY after the CA fault: after %d delivered %v, want 0 and true",
+			r.AfterFault("CA"), r.FaultDelivered("CA"))
+	}
+}
+
 func TestInProcessLinkChannelFaults(t *testing.T) {
 	getChallenge := func(l *InProcessLink) []byte {
 		return l.Transceive(0x00, int(iso7816.INS_GET_CHALLENGE), 0x00, 0x00, nil, 8, nil)
