@@ -303,6 +303,10 @@ def ios_expect(prof: dict) -> str:
         mse = inj.get("pace_fail_on", "mse_set_at") == "mse_set_at" if inj else vs.get("pace_step") == "mse"
         if mse and not channel and (inj.get("pace_sw") or vs.get("pace_sw", "")).endswith("00"):
             return NA  # SW2 00 at MSE:Set AT reads as success, so General Authenticate follows the fault
+    if mechanism == "CA":
+        sw = (prof.get("ca_injection") or {}).get("ca_sw") or (prof.get("vsmartcard") or {}).get("ca_sw", "")
+        if sw.endswith("00"):
+            return NA  # as for PACE: SW2 00 at MSE:Set AT reads as success, so General Authenticate follows the fault
     return ST  # PACE falls back to BAC; CA is recorded in chipAuthenticationStatus
 
 

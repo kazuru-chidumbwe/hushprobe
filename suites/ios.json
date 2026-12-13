@@ -337,7 +337,7 @@
       "cell": "CA",
       "driver": "ios",
       "profile": "profiles/ca/CA-mse-set-at-6300.json",
-      "expect_outcome": "status_only",
+      "expect_outcome": "not_applicable",
       "icao_p4": "ISO7816_G_15a"
     },
     {
@@ -348,7 +348,7 @@
       "cell": "CA",
       "driver": "ios",
       "profile": "profiles/ca/CA-mse-set-at-6700.json",
-      "expect_outcome": "status_only",
+      "expect_outcome": "not_applicable",
       "icao_p4": "ISO7816_G_15b"
     },
     {
@@ -359,7 +359,7 @@
       "cell": "CA",
       "driver": "ios",
       "profile": "profiles/ca/CA-mse-set-at-6800.json",
-      "expect_outcome": "status_only",
+      "expect_outcome": "not_applicable",
       "icao_p4": "ISO7816_G_15c"
     },
     {
@@ -370,7 +370,7 @@
       "cell": "CA",
       "driver": "ios",
       "profile": "profiles/ca/CA-mse-set-at-6900.json",
-      "expect_outcome": "status_only",
+      "expect_outcome": "not_applicable",
       "icao_p4": "ISO7816_G_15d"
     },
     {
@@ -391,7 +391,7 @@
       "cell": "CA",
       "driver": "ios",
       "profile": "profiles/ca/CA-mse-set-at-6a00.json",
-      "expect_outcome": "status_only",
+      "expect_outcome": "not_applicable",
       "icao_p4": "ISO7816_G_15e"
     },
     {
@@ -422,7 +422,7 @@
       "cell": "CA",
       "driver": "ios",
       "profile": "profiles/ca/CA-mse-set-at-6b00.json",
-      "expect_outcome": "status_only",
+      "expect_outcome": "not_applicable",
       "icao_p4": "ISO7816_G_15f"
     },
     {
@@ -433,7 +433,7 @@
       "cell": "CA",
       "driver": "ios",
       "profile": "profiles/ca/CA-mse-set-at-6c00.json",
-      "expect_outcome": "status_only",
+      "expect_outcome": "not_applicable",
       "icao_p4": "ISO7816_G_15g"
     },
     {
@@ -444,7 +444,7 @@
       "cell": "CA",
       "driver": "ios",
       "profile": "profiles/ca/CA-mse-set-at-6e00.json",
-      "expect_outcome": "status_only",
+      "expect_outcome": "not_applicable",
       "icao_p4": "ISO7816_G_15h"
     },
     {
@@ -455,7 +455,7 @@
       "cell": "CA",
       "driver": "ios",
       "profile": "profiles/ca/CA-mse-set-at-6f00.json",
-      "expect_outcome": "status_only",
+      "expect_outcome": "not_applicable",
       "icao_p4": "ISO7816_G_15i"
     },
     {
