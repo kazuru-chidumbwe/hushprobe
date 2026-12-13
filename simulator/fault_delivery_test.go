@@ -237,6 +237,46 @@ func TestCaAndAaFailOnce(t *testing.T) {
 	}
 }
 
+func TestCaGeneralAuthenticateAfterFault(t *testing.T) {
+	newChip := func(caSW string) *DocumentChip {
+		sm, err := NewChipSM3DES(bytes.Repeat([]byte{0x11}, 16), bytes.Repeat([]byte{0x22}, 16))
+		if err != nil {
+			t.Fatal(err)
+		}
+		c := NewDocumentChip(ChipConfig{CardAccessHex: testCardAccess, CaSW: caSW}, testPassword(t))
+		c.sm = sm // secure messaging as after BAC
+		return c
+	}
+	mse := &PlainCommand{INS: iso7816.INS_MANAGE_SE, P1: 0x41, P2: 0xA4}
+	ga := &PlainCommand{INS: iso7816.INS_GENERAL_AUTHENTICATE, Data: []byte{0x7C, 0x00}}
+
+	// The reader goes on after the injected MSE failure: its General Authenticate is counted.
+	c := newChip("6A80")
+	c.dispatchSM(mse)
+	if !c.FaultDelivered("CA") {
+		t.Fatal("the MSE failure is not reported as delivered")
+	}
+	c.dispatchSM(ga)
+	if c.FaultDelivered("CA") || c.AfterFault("CA") != 1 {
+		t.Fatalf("General Authenticate after the fault: delivered %v after %d, want false and 1",
+			c.FaultDelivered("CA"), c.AfterFault("CA"))
+	}
+
+	// No CA fault configured: a General Authenticate is not counted.
+	u := newChip("")
+	u.dispatchSM(ga)
+	if u.AfterFault("CA") != 0 {
+		t.Fatalf("unconfigured chip counted %d commands after a fault", u.AfterFault("CA"))
+	}
+
+	// Configured but MSE not yet sent: not counted.
+	b := newChip("6A80")
+	b.dispatchSM(ga)
+	if b.AfterFault("CA") != 0 {
+		t.Fatalf("General Authenticate before the MSE counted %d", b.AfterFault("CA"))
+	}
+}
+
 func TestInProcessLinkChannelFaults(t *testing.T) {
 	getChallenge := func(l *InProcessLink) []byte {
 		return l.Transceive(0x00, int(iso7816.INS_GET_CHALLENGE), 0x00, 0x00, nil, 8, nil)

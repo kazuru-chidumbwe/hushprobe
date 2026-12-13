@@ -311,6 +311,24 @@ def install_access_control(os_, emrtd_df) -> None:
     os_.execute = enforcing_execute
 
 
+def install_ca_after_fault(os_, report: "Report") -> None:
+    """Count Chip Authentication's General Authenticate after the injected CA failure.
+
+    A reader that goes on after the injected MSE failure sends General Authenticate under secure messaging: a
+    later command of the faulted mechanism. It reaches the card and is counted in after_fault, as for PACE.
+    PACE's General Authenticate comes without secure messaging and is counted by the PACE wrapper instead."""
+    inner = os_.execute
+
+    def ca_after_fault_execute(msg: bytes) -> bytes:
+        follows_fault = report.delivered.get("CA") and len(msg) >= 2 and bool(msg[0] & 0x0C) and msg[1] == 0x86
+        answer = inner(msg)
+        if follows_fault:
+            report.note_after("CA")
+        return answer
+
+    os_.execute = ca_after_fault_execute
+
+
 def hexfile(name: str) -> bytes:
     return bytes.fromhex((FIXTURES / name).read_text(encoding="utf-8").strip())
 
@@ -437,6 +455,7 @@ def main() -> None:
             return real_mse_ca(p1, p2, data)
 
         os_.ins2handler[0x22] = failing_ca_mse
+        install_ca_after_fault(os_, report)
 
     hold = {"answer": True, "abort": False}
     if pace_channel:

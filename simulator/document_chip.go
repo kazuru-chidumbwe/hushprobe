@@ -242,6 +242,11 @@ func (t *DocumentChip) dispatchSM(cmd *PlainCommand) []byte {
 		}
 	case cmd.INS == iso7816.INS_GENERAL_AUTHENTICATE && t.caArmed:
 		return t.caGeneralAuthenticate(cmd)
+	case cmd.INS == iso7816.INS_GENERAL_AUTHENTICATE && len(t.caSW) == 2 && t.caAttempts > 0:
+		// A reader that goes on after the injected MSE failure sends Chip Authentication's General
+		// Authenticate: a later command of the faulted mechanism, answered 6985 and counted, as for PACE.
+		t.caAfter++
+		rsp = []byte{0x69, 0x85}
 	case cmd.INS == iso7816.INS_INTERNAL_AUTHENTICATE:
 		t.aaAttempts++
 		if len(t.aaSW) != 2 && t.trusted && t.aaKey != nil && len(cmd.Data) == 8 {
