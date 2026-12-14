@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2 (unreleased)
+
+- A TLS baseline follows an arm across releases: a run of `mbedtls368-nohost` against a baseline recorded on `mbedtls362-nohost` takes that arm's expectations, as a WebAuthn arm `library@release` already did, so `--expect` shows what a newer release changed. The fallback applies only when exactly one baseline arm differs from the run in the release alone; otherwise the run has no expectation, as before.
+
 ## 1.0.1 (2026-12-12)
 
 - `--expect` fails a run that has a case the expectations file does not name, and a run that did not make a case the file names (a note instead when `--library`, `--arm` or `--case` narrows the run). The file replaces the suite's own expectations for every case. Before, such cases were skipped and the run could pass.

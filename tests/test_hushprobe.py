@@ -250,6 +250,29 @@ class RunnerTests(unittest.TestCase):
             self.assertEqual([r.as_expected for r in recs], [True, False])
             self.assertFalse(res.ok)
 
+    def test_tls_baseline_follows_the_arm_across_releases(self):
+        def rec(arm, case, outcome, accepted):
+            return records.CaseRecord("tls", case, arm.split("-")[0], arm, case, {}, outcome, "", accepted=accepted)
+        with tempfile.TemporaryDirectory() as t:
+            f = Path(t) / "exp.json"
+            runner.write_expectations(runner.RunResult("tls", Path(t), [
+                rec("mbedtls362-nohost", "T-HOST", "silent", True), rec("mbedtls362-nohost", "T-EXP", "surfaced", False),
+                rec("mbedtls362-required", "T-HOST", "surfaced", False)]), f)
+            new = [rec("mbedtls368-nohost", "T-HOST", "surfaced", False),
+                   rec("mbedtls368-nohost", "T-EXP", "surfaced", False)]
+            res = runner.RunResult("tls", Path(t), new)
+            self.assertEqual(runner.apply_expectations(res, f, complete=False), [
+                f"1 cases in {f} were not run: mbedtls362-required|T-HOST"])
+            self.assertEqual([r.expected for r in new], [["silent"], ["surfaced"]])
+            self.assertEqual([r.as_expected for r in new], [False, True])
+            # two baseline arms one release apart from the run: no guess, the run has no expectation
+            runner.write_expectations(runner.RunResult("tls", Path(t), [
+                rec("mbedtls362-nohost", "T-EXP", "surfaced", False),
+                rec("mbedtls365-nohost", "T-EXP", "surfaced", False)]), f)
+            res = runner.RunResult("tls", Path(t), [rec("mbedtls368-nohost", "T-EXP", "surfaced", False)])
+            runner.apply_expectations(res, f, complete=False)
+            self.assertIsNone(res.records[0].expected)
+
     def test_quiet_still_prints_the_cases_that_differ(self):
         import argparse
         with tempfile.TemporaryDirectory() as t:

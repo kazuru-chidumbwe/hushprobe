@@ -73,7 +73,7 @@ hushprobe run SUITE [--library NAME] [--arm NAME] [--case ID] [--n N] [--expect 
 | `--arm NAME` | Only this arm (the variant, or `library/variant`) |
 | `--case ID` | Only this test case |
 | `--n N` | Runs per entry (eMRTD; default the manifest's `n`) |
-| `--expect FILE` | Compare with this expectations file or suite instead of the suite's own `expect_outcome` |
+| `--expect FILE` | Compare with this expectations file or suite instead of the suite's own `expect_outcome`; a WebAuthn arm `library@release`, and a TLS arm that differs only in its release (`mbedtls368-nohost` against `mbedtls362-nohost`), take the baseline arm's expectations |
 | `--record-expectations FILE` | Write today's outcomes as a baseline; refused (nothing written, exit 1) when the run had no records, an error, or an invalid or failed run |
 | `--skip-doctor` | Do not check toolchains before the run |
 | `--timeout SECONDS` | Stop a run that takes longer and report it as a harness error, never as an outcome. eMRTD: each run (default 600 s; the drivers already stop a library call after 120 s). WebAuthn and TLS: the whole runner (default 3600 s) |

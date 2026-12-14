@@ -35,6 +35,11 @@ stays visible. gmrtd runs at three pins, passauf at two, and NFCPassportReader c
    from its expectation in the library's source before anything is recorded.
 5. Update [LIBRARIES.md](LIBRARIES.md), [THIRD-PARTY.md](../THIRD-PARTY.md) and the CHANGELOG.
 
+To see what a newer release changed, record a baseline on the older arm and run the newer one against it with
+`--expect`. A WebAuthn arm `library@release` and a TLS arm whose name differs only in the release
+(`mbedtls362-nohost`, `mbedtls368-nohost`) take the older arm's expectations, and each case that changed is printed
+as `DIFFERS`.
+
 ## When a baseline may change
 
 In every domain the expectations are the `expect_outcome` fields of the suite entries, each with the reason

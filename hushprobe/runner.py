@@ -369,11 +369,26 @@ def expectations_of(entries: list[dict]) -> dict[str, dict]:
     return out
 
 
+def _release_free(arm: str) -> str:
+    """A TLS arm names its library's release (mbedtls362-nohost); without it, the same arm in every release."""
+    lib, sep, mode = arm.partition("-")
+    return lib.rstrip("0123456789") + sep + mode
+
+
 def set_expectations(result: RunResult, exp: dict) -> set[str]:
-    """Give each record the expectation of its key; return the keys of exp that some record used."""
+    """Give each record the expectation of its key; return the keys of exp that some record used. A TLS run
+    without a key of its own takes the key of the one baseline arm that differs from it only in the release."""
     used: set[str] = set()
+    releases: dict[str, list[str]] = {}
+    for key in exp:
+        arm, _, case = key.rpartition("|")
+        releases.setdefault(f"{_release_free(arm)}|{case}", []).append(key)
     for r in result.records:
-        for key in (f"{r.arm}|{r.case}", f"{r.library}|{r.case}"):
+        keys = [f"{r.arm}|{r.case}", f"{r.library}|{r.case}"]
+        same = releases.get(f"{_release_free(r.arm)}|{r.case}", []) if r.domain == "tls" else []
+        if len(same) == 1:
+            keys.append(same[0])
+        for key in keys:
             if key in exp:
                 v = exp[key]
                 acc = v.get("accepted") if isinstance(v, dict) else None
