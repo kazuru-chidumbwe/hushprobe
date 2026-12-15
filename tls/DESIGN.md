@@ -73,7 +73,7 @@ Each driver connects to `127.0.0.1:<port>` with the reference name as SNI and ve
 
 | Library | Version | Arm | Caller choice |
 | --- | --- | --- | --- |
-| OpenSSL (C) | 3.5 (Debian 13; 3.5.9 at release) | `openssl-strict` | `SSL_VERIFY_PEER`, `SSL_set1_host` |
+| OpenSSL (C) | 3.5 (Debian 13; 3.5.10 at release) | `openssl-strict` | `SSL_VERIFY_PEER`, `SSL_set1_host` |
 | | | `openssl-nohost` | `SSL_VERIFY_PEER`, no `SSL_set1_host` |
 | | | `openssl-none` | `SSL_VERIFY_NONE`, `SSL_set1_host`, caller reads `SSL_get_verify_result` |
 | | 3.0.22 (built from the release tarball) | `openssl30-strict`, `openssl30-nohost`, `openssl30-none` | as the three arms above, the same driver linked statically against 3.0.22 |

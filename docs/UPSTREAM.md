@@ -15,13 +15,13 @@ Every defect found with HushProbe was reported to the library's maintainers firs
 | passauf | Errors give a status word only as hex ([#18](https://github.com/aveao/passauf/pull/18)); a failed PACE falls back to BAC with nothing in the result for the caller ([#19](https://github.com/aveao/passauf/pull/19)) | Merged, released in v0.3.0 (`DocumentRead.warnings`, `ReadOptions::require_pace`) |
 | NFCPassportReader | `TagReader.send()` checks success and error the wrong way round (third-party [#272](https://github.com/AndyQ/NFCPassportReader/pull/272), confirmed with HushProbe) | Applied by the maintainer, 3.0.0 |
 | fido2-net-lib | WebAuthn Level 3 cross-origin and backup-state checks ([#689](https://github.com/passwordless-lib/fido2-net-lib/issues/689)) | [#690](https://github.com/passwordless-lib/fido2-net-lib/pull/690), merged, released in 4.3.0 |
+| SimpleWebAuthn | Registration accepts an unexpected cross-origin response (discussion [#815](https://github.com/MasterKale/SimpleWebAuthn/discussions/815)) | Fixed in v14.2.0 through [#825](https://github.com/MasterKale/SimpleWebAuthn/issues/825), opened by another team |
 
 Open: dmrtd [#51](https://github.com/ZeroPass/dmrtd/issues/51) and [#52](https://github.com/ZeroPass/dmrtd/issues/52)
 (fix proposed in [#54](https://github.com/ZeroPass/dmrtd/pull/54)), emrtd-dotnet
 [#3](https://github.com/chamnan/emrtd-dotnet/issues/3) (fix proposed in [#4](https://github.com/chamnan/emrtd-dotnet/pull/4)), NFCPassportReader [#285](https://github.com/AndyQ/NFCPassportReader/pull/285)
 (opt-ins to fail a read on Chip or Active Authentication failure; `NFCPR_VERSION=3.0.1-optin` builds it),
 py_webauthn [#289](https://github.com/duo-labs/py_webauthn/issues/289) and [#294](https://github.com/duo-labs/py_webauthn/issues/294), java-webauthn-server
-[#526](https://github.com/Yubico/java-webauthn-server/issues/526), SimpleWebAuthn discussion
-[#815](https://github.com/MasterKale/SimpleWebAuthn/discussions/815) (now tracked in
-[#825](https://github.com/MasterKale/SimpleWebAuthn/issues/825)), and a comment on GnuTLS
+[#526](https://github.com/Yubico/java-webauthn-server/issues/526) (third-party fix proposed in
+[#538](https://github.com/Yubico/java-webauthn-server/pull/538)), and a comment on GnuTLS
 [#808](https://gitlab.com/gnutls/gnutls/-/issues/808).
