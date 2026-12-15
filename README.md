@@ -199,13 +199,13 @@ they are described here.
 
 If you use HushProbe, please cite the archived release. The DOI below resolves to the latest version; Zenodo lists a DOI for each version.
 
-> Seke Kazuru. HushProbe, version 1.0.1. Zenodo, 2026. https://doi.org/10.5281/zenodo.24784033
+> Seke Kazuru. HushProbe, version 1.0.2. Zenodo, 2026. https://doi.org/10.5281/zenodo.24784033
 
 ```bibtex
 @software{kazuru_hushprobe_2026,
   author    = {Kazuru, Seke},
   title     = {{HushProbe}},
-  version   = {1.0.1},
+  version   = {1.0.2},
   year      = {2026},
   publisher = {Zenodo},
   doi       = {10.5281/zenodo.24784033},

@@ -206,7 +206,7 @@ The repository is also a GitHub Action (`action.yml`) that runs a suite from the
 XML and SARIF into the workspace. It runs the library releases the image pins; it has no `--source`, so to test
 your own gmrtd checkout run `hushprobe run --source` (above) in your workflow instead. Inputs: `suite` (default `smoke`), `library`, `arm`, `case`, `expect` (an
 expectations file in the workspace), `output-dir` (default `hushprobe-out`) and `image` (default
-`ghcr.io/kazuru-chidumbwe/hushprobe:1.0.1`). Outputs: `junit` and `sarif`, the paths of the two files.
+`ghcr.io/kazuru-chidumbwe/hushprobe:1.0.2`). Outputs: `junit` and `sarif`, the paths of the two files.
 `examples/github-workflow.yml` is a complete workflow.
 
 ## 8. Check the tool itself

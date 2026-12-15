@@ -5,4 +5,4 @@ library drivers, classifies each run with the caller-boundary oracle (``classifi
 and explains, replays, reports and cross-checks the results.
 """
 
-__version__ = "1.0.1"
+__version__ = "1.0.2"
