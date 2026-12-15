@@ -21,6 +21,7 @@ string emsg = "", ver = "";
 SslPolicyErrors seen = SslPolicyErrors.None;
 string chainStatus = "";
 
+// SslStream checks no revocation by default; a chain policy's own default (Online) would replace that, so NoCheck keeps it.
 var policy = new X509ChainPolicy
 {
     TrustMode = X509ChainTrustMode.CustomRootTrust,
