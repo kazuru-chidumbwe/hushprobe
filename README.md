@@ -187,8 +187,8 @@ with a summary of every step and its exit code.
 ## Defects reported upstream
 
 Every defect found with HushProbe was reported to the library's maintainers first. Fixes have landed in gmrtd,
-JMRTD, vsmartcard, passauf, NFCPassportReader and fido2-net-lib; [docs/UPSTREAM.md](docs/UPSTREAM.md) lists each
-report, its fix, and the reports still open.
+JMRTD, vsmartcard, passauf, NFCPassportReader and fido2-net-lib, and SimpleWebAuthn fixed the same gap through another
+team's report; [docs/UPSTREAM.md](docs/UPSTREAM.md) lists each report, its fix, and the reports still open.
 
 ## Security
 
